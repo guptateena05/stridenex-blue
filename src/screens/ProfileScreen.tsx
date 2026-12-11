@@ -1,0 +1,711 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import {
+  Award,
+  Bell,
+  Bookmark,
+  ChevronRight,
+  CircleCheck,
+  CircleQuestionMark,
+  FileText,
+  FolderLock,
+  LogOut,
+  Pencil,
+  Settings,
+} from 'lucide-react-native';
+import { MainStackParamList, MainTabParamList } from '@/navigation/types';
+import { useApp } from '@/context/AppContext';
+import {
+  AVAILABILITY_LABELS,
+  CATEGORY_LABELS,
+  CITY_LABELS,
+  PAY_UNIT_LABELS,
+} from '@/i18n/translations';
+import { LanguageToggle } from '@/components/LanguageToggle';
+import { CityName } from '@/types';
+import { borderRadius, colors, spacing, typography } from '@/theme';
+
+type ProfileNavProp = CompositeNavigationProp<
+  BottomTabNavigationProp<MainTabParamList, 'ProfileTab'>,
+  NativeStackNavigationProp<MainStackParamList>
+>;
+
+export const ProfileScreen: React.FC = () => {
+  const navigation = useNavigation<ProfileNavProp>();
+  const {
+    language,
+    t,
+    userProfile,
+    applications,
+    savedJobIds,
+    workItems,
+    notifications,
+    settings,
+    refreshProfileFromServer,
+    toggleAvailabilityStatus,
+    logout,
+  } = useApp();
+
+  const [togglingAvailability, setTogglingAvailability] = useState(false);
+
+  useEffect(() => {
+    refreshProfileFromServer();
+  }, [refreshProfileFromServer]);
+
+  const completedWorkCount = useMemo(
+    () => workItems.filter(w => w.stage === 'completed').length,
+    [workItems],
+  );
+
+  const initials = `${userProfile.firstName.charAt(0)}${userProfile.lastName.charAt(0)}`.toUpperCase();
+
+  const cityDisplay =
+    CITY_LABELS[language][userProfile.city as CityName] ||
+    userProfile.city ||
+    '—';
+
+  const tradeDisplay =
+    userProfile.primaryTrade || CATEGORY_LABELS[language][userProfile.skill];
+
+  const experienceLabel =
+    userProfile.yearsOfExperience > 0
+      ? `${userProfile.yearsOfExperience} ${language === 'hi' ? 'साल' : 'Years'}`
+      : t.editProfile.expFresher;
+
+  const preferredCityValue =
+    settings.preferredCity === 'All'
+      ? cityDisplay
+      : CITY_LABELS[language][settings.preferredCity] || settings.preferredCity;
+
+  const skillsText =
+    language === 'hi' ? userProfile.skillsListHi : userProfile.skillsListEn;
+
+  const payUnitDisplay =
+    PAY_UNIT_LABELS[language][userProfile.expectedPayUnit] ||
+    t.common.perMonth;
+
+  const formattedExpectedSalary =
+    userProfile.expectedSalary > 0
+      ? `₹${userProfile.expectedSalary.toLocaleString('en-IN')} / ${payUnitDisplay}`
+      : '—';
+
+  const isAvailable = userProfile.availabilityStatus === 'Available for Work';
+
+  const handleToggleAvailability = async () => {
+    setTogglingAvailability(true);
+    try {
+      await toggleAvailabilityStatus();
+    } catch (err) {
+      Alert.alert(
+        t.profile.availabilityLabel,
+        err instanceof Error ? err.message : 'Could not update status',
+      );
+    } finally {
+      setTogglingAvailability(false);
+    }
+  };
+
+  const handleLogout = () => {
+    Alert.alert(t.profile.logoutConfirmTitle, t.profile.logoutConfirmMsg, [
+      { text: t.common.cancel, style: 'cancel' },
+      {
+        text: t.profile.logout,
+        style: 'destructive',
+        onPress: () => {
+          logout();
+        },
+      },
+    ]);
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {/* Clean White Top Bar */}
+      <View style={styles.topHeader}>
+        <Text style={styles.topHeaderTitle}>{t.profile.title}</Text>
+        <LanguageToggle compactPill />
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Featured Blue Digital Profile Card */}
+        <View style={styles.blueCard}>
+          <View style={styles.identityRow}>
+            <View style={styles.avatarSquare}>
+              <Text style={styles.avatarText}>{initials || 'U'}</Text>
+            </View>
+
+            <View style={styles.identityBody}>
+              <Text style={styles.workerName}>
+                {userProfile.firstName} {userProfile.lastName}
+              </Text>
+              <Text style={styles.workerPhone}>
+                +91 {userProfile.mobile} • {cityDisplay}
+              </Text>
+              <View style={styles.verifiedRow}>
+                <Award size={14} color="#FFFFFF" />
+                <Text style={styles.verifiedText}>
+                  {tradeDisplay} • {t.profile.verifiedWorker}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Interactive Availability Status Pill (PDF 5.3) */}
+          <TouchableOpacity
+            onPress={handleToggleAvailability}
+            disabled={togglingAvailability}
+            activeOpacity={0.85}
+            style={[
+              styles.availabilityPill,
+              isAvailable ? styles.availOnline : styles.availBusy,
+            ]}
+          >
+            {togglingAvailability ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <CircleCheck
+                size={15}
+                color={isAvailable ? '#A7F3D0' : '#FDE68A'}
+              />
+            )}
+            <Text style={styles.availabilityText}>
+              {AVAILABILITY_LABELS[language][userProfile.availabilityStatus]}
+            </Text>
+          </TouchableOpacity>
+
+          <View style={styles.blueDivider} />
+
+          <View style={styles.statsRow}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('MyApplications')}
+              style={styles.statCol}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.statNumber}>{applications.length}</Text>
+              <Text style={styles.statLabel}>{t.profile.statApplied}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate('SavedJobs')}
+              style={styles.statCol}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.statNumber}>{savedJobIds.length}</Text>
+              <Text style={styles.statLabel}>{t.profile.statSaved}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate('WorkTab')}
+              style={styles.statCol}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.statNumber}>{completedWorkCount}</Text>
+              <Text style={styles.statLabel}>{t.profile.statCompleted}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Personal Information Card */}
+        <View style={styles.infoCard}>
+          <View style={styles.infoHeaderRow}>
+            <Text style={styles.infoCardTitle}>
+              {t.profile.personalInfoTitle}
+            </Text>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('EditProfile')}
+              activeOpacity={0.75}
+            >
+              <Text style={styles.editLinkText}>
+                {t.profile.menuEditProfile}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.cardDivider} />
+
+          <View style={styles.gridRow}>
+            <View style={styles.gridCol}>
+              <Text style={styles.fieldLabel}>{t.profile.firstNameLabel}</Text>
+              <Text style={styles.fieldValue}>{userProfile.firstName}</Text>
+            </View>
+            <View style={styles.gridCol}>
+              <Text style={styles.fieldLabel}>{t.profile.lastNameLabel}</Text>
+              <Text style={styles.fieldValue}>
+                {userProfile.lastName || '—'}
+              </Text>
+            </View>
+          </View>
+
+          <View style={[styles.gridRow, styles.gridRowGap]}>
+            <View style={styles.gridCol}>
+              <Text style={styles.fieldLabel}>{t.profile.mobileLabel}</Text>
+              <Text style={styles.fieldValue}>+91 {userProfile.mobile}</Text>
+            </View>
+            <View style={styles.gridCol}>
+              <Text style={styles.fieldLabel}>{t.profile.locationLabel}</Text>
+              <Text style={styles.fieldValue}>{cityDisplay}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Work Information Card */}
+        <View style={styles.infoCard}>
+          <Text style={styles.infoCardTitle}>{t.profile.workInfoTitle}</Text>
+
+          <View style={styles.cardDivider} />
+
+          <View style={styles.gridRow}>
+            <View style={styles.gridCol}>
+              <Text style={styles.fieldLabel}>
+                {t.profile.workCategoryLabel}
+              </Text>
+              <Text style={styles.fieldValue}>{tradeDisplay}</Text>
+            </View>
+            <View style={styles.gridCol}>
+              <Text style={styles.fieldLabel}>{t.profile.experienceLabel}</Text>
+              <Text style={styles.fieldValue}>{experienceLabel}</Text>
+            </View>
+          </View>
+
+          <View style={[styles.gridRow, styles.gridRowGap]}>
+            <View style={styles.gridCol}>
+              <Text style={styles.fieldLabel}>
+                {t.profile.preferredLocationLabel}
+              </Text>
+              <Text style={styles.fieldValue}>{preferredCityValue}</Text>
+            </View>
+            <View style={styles.gridCol}>
+              <Text style={styles.fieldLabel}>
+                {t.profile.expectedSalaryLabel}
+              </Text>
+              <Text style={styles.salaryValue}>{formattedExpectedSalary}</Text>
+            </View>
+          </View>
+
+          <View style={styles.skillsDivider} />
+          <Text style={styles.fieldLabel}>{t.profile.skillsLabel}</Text>
+          <Text style={styles.skillsValue}>{skillsText}</Text>
+        </View>
+
+        {/* Document Locker Summary Card (PDF 5.6) */}
+        <View style={styles.infoCard}>
+          <View style={styles.infoHeaderRow}>
+            <View style={styles.docTitleRow}>
+              <FolderLock size={17} color={colors.primary.DEFAULT} />
+              <Text style={styles.infoCardTitle}>
+                {t.profile.documentsTitle}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('EditProfile')}
+              activeOpacity={0.75}
+            >
+              <Text style={styles.editLinkText}>
+                {t.profile.addDocumentBtn}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.cardDivider} />
+
+          {userProfile.documents.length > 0 ? (
+            userProfile.documents.map((doc, idx) => (
+              <View key={doc.name || idx} style={styles.docRow}>
+                <Text style={styles.docType}>{doc.document_type}</Text>
+                <Text style={styles.docNum}>
+                  {doc.masked_number || doc.uploaded_on || t.common.verified}
+                </Text>
+              </View>
+            ))
+          ) : (
+            <Text style={styles.emptyDocText}>{t.profile.noDocumentsText}</Text>
+          )}
+        </View>
+
+        {/* Action Menu Card */}
+        <View style={styles.menuCard}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('EditProfile')}
+            style={styles.menuRow}
+            activeOpacity={0.8}
+          >
+            <View style={styles.menuIconWrap}>
+              <Pencil size={18} color={colors.primary.DEFAULT} />
+            </View>
+            <Text style={styles.menuTitle}>{t.profile.menuEditProfile}</Text>
+            <ChevronRight size={18} color={colors.text.muted} />
+          </TouchableOpacity>
+
+          <View style={styles.menuDivider} />
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate('SavedJobs')}
+            style={styles.menuRow}
+            activeOpacity={0.8}
+          >
+            <View style={styles.menuIconWrap}>
+              <Bookmark size={18} color={colors.primary.DEFAULT} />
+            </View>
+            <Text style={styles.menuTitle}>{t.profile.menuSavedJobs}</Text>
+            <Text style={styles.menuCount}>{savedJobIds.length}</Text>
+            <ChevronRight size={18} color={colors.text.muted} />
+          </TouchableOpacity>
+
+          <View style={styles.menuDivider} />
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate('MyApplications')}
+            style={styles.menuRow}
+            activeOpacity={0.8}
+          >
+            <View style={styles.menuIconWrap}>
+              <FileText size={18} color={colors.primary.DEFAULT} />
+            </View>
+            <Text style={styles.menuTitle}>{t.profile.menuApplications}</Text>
+            <Text style={styles.menuCount}>{applications.length}</Text>
+            <ChevronRight size={18} color={colors.text.muted} />
+          </TouchableOpacity>
+
+          <View style={styles.menuDivider} />
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Notifications')}
+            style={styles.menuRow}
+            activeOpacity={0.8}
+          >
+            <View style={styles.menuIconWrap}>
+              <Bell size={18} color={colors.primary.DEFAULT} />
+            </View>
+            <Text style={styles.menuTitle}>{t.profile.menuNotifications}</Text>
+            <Text style={styles.menuCount}>{notifications.length}</Text>
+            <ChevronRight size={18} color={colors.text.muted} />
+          </TouchableOpacity>
+
+          <View style={styles.menuDivider} />
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Settings')}
+            style={styles.menuRow}
+            activeOpacity={0.8}
+          >
+            <View style={styles.menuIconWrap}>
+              <Settings size={18} color={colors.primary.DEFAULT} />
+            </View>
+            <Text style={styles.menuTitle}>{t.profile.menuSettings}</Text>
+            <ChevronRight size={18} color={colors.text.muted} />
+          </TouchableOpacity>
+
+          <View style={styles.menuDivider} />
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate('HelpSupport')}
+            style={styles.menuRow}
+            activeOpacity={0.8}
+          >
+            <View style={styles.menuIconWrap}>
+              <CircleQuestionMark size={18} color={colors.primary.DEFAULT} />
+            </View>
+            <Text style={styles.menuTitle}>{t.profile.menuHelp}</Text>
+            <ChevronRight size={18} color={colors.text.muted} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Logout Button */}
+        <TouchableOpacity
+          onPress={handleLogout}
+          activeOpacity={0.85}
+          style={styles.logoutBtn}
+        >
+          <LogOut size={18} color={colors.status.dangerText} />
+          <Text style={styles.logoutText}>{t.profile.logout}</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+  topHeader: {
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  topHeaderTitle: {
+    fontSize: 21,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  scrollContent: {
+    backgroundColor: colors.background.light,
+    padding: spacing.md,
+    paddingBottom: spacing.xl,
+  },
+  blueCard: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md + 2,
+    shadowColor: colors.primary.DEFAULT,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  identityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  avatarSquare: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    fontSize: 22,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  identityBody: {
+    flex: 1,
+  },
+  workerName: {
+    fontSize: 19,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.inverse,
+  },
+  workerPhone: {
+    fontSize: typography.fontSize.xs + 1,
+    color: '#DBEAFE',
+    marginTop: 2,
+    fontWeight: typography.fontWeight.medium,
+  },
+  verifiedRow: {
+    marginTop: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  verifiedText: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.inverse,
+  },
+  availabilityPill: {
+    marginTop: 12,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+  },
+  availOnline: {
+    backgroundColor: 'rgba(16, 185, 129, 0.28)',
+  },
+  availBusy: {
+    backgroundColor: 'rgba(245, 158, 11, 0.28)',
+  },
+  availabilityText: {
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+  },
+  blueDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    marginVertical: 14,
+  },
+  statsRow: {
+    flexDirection: 'row',
+  },
+  statCol: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statNumber: {
+    fontSize: 20,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.inverse,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#DBEAFE',
+    marginTop: 2,
+    fontWeight: typography.fontWeight.medium,
+  },
+  infoCard: {
+    marginTop: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  infoHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  docTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  infoCardTitle: {
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  editLinkText: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  cardDivider: {
+    height: 1,
+    backgroundColor: colors.divider,
+    marginVertical: 12,
+  },
+  gridRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  gridRowGap: {
+    marginTop: 14,
+  },
+  gridCol: {
+    flex: 1,
+  },
+  fieldLabel: {
+    fontSize: typography.fontSize.xs,
+    color: colors.text.muted,
+    fontWeight: typography.fontWeight.medium,
+  },
+  fieldValue: {
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginTop: 3,
+  },
+  salaryValue: {
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.status.successText,
+    marginTop: 3,
+  },
+  skillsDivider: {
+    height: 1,
+    backgroundColor: colors.divider,
+    marginTop: 14,
+    marginBottom: 10,
+  },
+  skillsValue: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.primary,
+    marginTop: 4,
+    lineHeight: 20,
+  },
+  docRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+  },
+  docType: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  docNum: {
+    fontSize: typography.fontSize.xs + 1,
+    color: colors.text.secondary,
+  },
+  emptyDocText: {
+    fontSize: typography.fontSize.xs + 1,
+    color: colors.text.muted,
+  },
+  menuCard: {
+    marginTop: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    gap: 12,
+  },
+  menuIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: colors.primary.light,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuTitle: {
+    flex: 1,
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  menuCount: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.secondary,
+    marginRight: 2,
+  },
+  menuDivider: {
+    height: 1,
+    backgroundColor: colors.divider,
+  },
+  logoutBtn: {
+    marginTop: spacing.md,
+    backgroundColor: '#FFF5F5',
+    borderColor: colors.status.dangerBorder,
+    borderWidth: 1,
+    borderRadius: borderRadius['2xl'],
+    paddingVertical: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  logoutText: {
+    color: colors.status.dangerText,
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
+  },
+});

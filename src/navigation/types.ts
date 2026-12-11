@@ -1,0 +1,38 @@
+import { JobCategoryId } from '@/types';
+
+export type AuthStackParamList = {
+  Register: undefined;
+  Login: undefined;
+};
+
+export type OnboardingStackParamList = {
+  Onboarding: undefined;
+};
+
+export type MainTabParamList = {
+  HomeTab: undefined;
+  FindJobsTab:
+    | {
+        initialCategory?: JobCategoryId | 'all';
+        initialTrade?: string;
+        initialCity?: string;
+        initialSort?: 'newest' | 'salary' | 'nearby';
+      }
+    | undefined;
+  WorkTab: undefined;
+  ProfileTab: undefined;
+};
+
+export type MainStackParamList = {
+  MainTabs: undefined;
+  JobCategories: undefined;
+  JobDetails: { jobId: string };
+  ApplyJob: { jobId: string };
+  ApplicationSuccess: { applicationId: string; jobId: string };
+  SavedJobs: undefined;
+  MyApplications: undefined;
+  Notifications: undefined;
+  EditProfile: undefined;
+  HelpSupport: undefined;
+  Settings: undefined;
+};

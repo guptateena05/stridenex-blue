@@ -1,0 +1,504 @@
+import React from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import {
+  Award,
+  Bookmark,
+  Briefcase,
+  CircleCheck,
+  Clock,
+  IndianRupee,
+  MapPin,
+  ShieldCheck,
+} from 'lucide-react-native';
+import { MainStackParamList } from '@/navigation/types';
+import { useApp } from '@/context/AppContext';
+import {
+  CATEGORY_LABELS,
+  CITY_LABELS,
+  SHIFT_LABELS,
+  STATUS_LABELS,
+} from '@/i18n/translations';
+import { CategoryIcon } from '@/components/CategoryIcon';
+import { formatSalaryRange } from '@/components/JobCard';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { borderRadius, colors, spacing, typography } from '@/theme';
+
+type Props = NativeStackScreenProps<MainStackParamList, 'JobDetails'>;
+
+export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
+  const {
+    language,
+    t,
+    jobs,
+    isJobSaved,
+    toggleSaveJob,
+    getApplicationForJob,
+  } = useApp();
+
+  const job = jobs.find(j => j.id === route.params.jobId) || jobs[0];
+  const saved = isJobSaved(job.id);
+  const existingApp = getApplicationForJob(job.id);
+
+  const title = language === 'hi' ? job.titleHi : job.titleEn;
+  const company = language === 'hi' ? job.companyHi : job.companyEn;
+  const area = language === 'hi' ? job.areaHi : job.areaEn;
+  const cityLabel = CITY_LABELS[language][job.city];
+  const categoryLabel = CATEGORY_LABELS[language][job.category];
+  const workingHours = language === 'hi' ? job.workingHoursHi : job.workingHoursEn;
+  const shiftLabel = SHIFT_LABELS[language][job.shift];
+  const experience = language === 'hi' ? job.experienceHi : job.experienceEn;
+  const description = language === 'hi' ? job.descriptionHi : job.descriptionEn;
+  const requirements =
+    language === 'hi' ? job.requirementsHi : job.requirementsEn;
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <ScreenHeader
+        title={t.jobDetails.title}
+        onBack={() => navigation.goBack()}
+        rightSlot={
+          <TouchableOpacity
+            onPress={() => toggleSaveJob(job.id)}
+            style={styles.headerBookmarkBtn}
+          >
+            <Bookmark
+              size={20}
+              color={saved ? colors.primary.DEFAULT : colors.text.primary}
+              fill={saved ? colors.primary.DEFAULT : 'transparent'}
+            />
+          </TouchableOpacity>
+        }
+      />
+
+      <ScrollView
+        style={styles.scrollContainer}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Top Overview Card */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroTop}>
+            <CategoryIcon category={job.category} size={28} boxSize={58} />
+            <View style={styles.heroTextCol}>
+              <Text style={styles.companyName}>{company}</Text>
+              <Text style={styles.jobTitle}>{title}</Text>
+              <View style={styles.badgeRow}>
+                <View style={styles.categoryBadge}>
+                  <Text style={styles.categoryBadgeText}>{categoryLabel}</Text>
+                </View>
+                <View style={styles.vacanciesBadge}>
+                  <Text style={styles.vacanciesText}>
+                    {job.vacancies} {t.common.vacancies}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Verified Strip */}
+          <View style={styles.verifiedStrip}>
+            <ShieldCheck size={16} color={colors.status.successText} />
+            <Text style={styles.verifiedStripText}>
+              {t.jobDetails.verifiedNote}
+            </Text>
+          </View>
+        </View>
+
+        {/* Salary Highlight */}
+        <View style={styles.salaryCard}>
+          <View style={styles.salaryIconWrap}>
+            <IndianRupee size={22} color={colors.primary.DEFAULT} />
+          </View>
+          <View>
+            <Text style={styles.salaryLabel}>{t.jobDetails.salaryTitle}</Text>
+            <Text style={styles.salaryValue}>
+              {formatSalaryRange(job, t.common.perMonth, t.common.perDay)}
+            </Text>
+          </View>
+        </View>
+
+        {/* Key Fact Grid */}
+        <View style={styles.infoCard}>
+          <View style={styles.infoRow}>
+            <View style={styles.infoIcon}>
+              <MapPin size={19} color={colors.primary.DEFAULT} />
+            </View>
+            <View style={styles.infoBody}>
+              <Text style={styles.infoLabel}>{t.jobDetails.locationTitle}</Text>
+              <Text style={styles.infoValue}>
+                {area}, {cityLabel}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.infoRow}>
+            <View style={styles.infoIcon}>
+              <Clock size={19} color={colors.primary.DEFAULT} />
+            </View>
+            <View style={styles.infoBody}>
+              <Text style={styles.infoLabel}>{t.jobDetails.hoursTitle}</Text>
+              <Text style={styles.infoValue}>{workingHours}</Text>
+            </View>
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.infoRow}>
+            <View style={styles.infoIcon}>
+              <Briefcase size={19} color={colors.primary.DEFAULT} />
+            </View>
+            <View style={styles.infoBody}>
+              <Text style={styles.infoLabel}>{t.jobDetails.shiftTitle}</Text>
+              <Text style={styles.infoValue}>{shiftLabel}</Text>
+            </View>
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.infoRow}>
+            <View style={styles.infoIcon}>
+              <Award size={19} color={colors.primary.DEFAULT} />
+            </View>
+            <View style={styles.infoBody}>
+              <Text style={styles.infoLabel}>
+                {t.jobDetails.experienceTitle}
+              </Text>
+              <Text style={styles.infoValue}>{experience}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Work Description */}
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>
+            {t.jobDetails.descriptionTitle}
+          </Text>
+          <Text style={styles.descriptionText}>{description}</Text>
+        </View>
+
+        {/* Requirements */}
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>
+            {t.jobDetails.requirementsTitle}
+          </Text>
+          {requirements.map((req, index) => (
+            <View key={index} style={styles.reqItem}>
+              <CircleCheck size={17} color={colors.status.successText} />
+              <Text style={styles.reqText}>{req}</Text>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+
+      {/* Fixed Bottom Action Bar */}
+      <View style={styles.bottomBar}>
+        <TouchableOpacity
+          onPress={() => toggleSaveJob(job.id)}
+          activeOpacity={0.85}
+          style={[styles.saveBtn, saved && styles.saveBtnActive]}
+        >
+          <Bookmark
+            size={20}
+            color={colors.primary.DEFAULT}
+            fill={saved ? colors.primary.DEFAULT : 'transparent'}
+          />
+          <Text style={styles.saveBtnText}>
+            {saved ? t.common.saved : t.common.saveJob}
+          </Text>
+        </TouchableOpacity>
+
+        {existingApp ? (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('MyApplications')}
+            activeOpacity={0.85}
+            style={styles.appliedBtn}
+          >
+            <CircleCheck size={20} color={colors.status.successText} />
+            <Text style={styles.appliedBtnText}>
+              {STATUS_LABELS[language][existingApp.status]}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('ApplyJob', { jobId: job.id })}
+            activeOpacity={0.88}
+            style={styles.applyBtn}
+          >
+            <Text style={styles.applyBtnText}>{t.common.applyNow}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+  scrollContainer: {
+    flex: 1,
+    backgroundColor: colors.background.light,
+  },
+  headerBookmarkBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrollContent: {
+    padding: spacing.md,
+    paddingBottom: 100,
+  },
+  heroCard: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+  },
+  heroTextCol: {
+    flex: 1,
+  },
+  companyName: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.secondary,
+  },
+  jobTitle: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginTop: 4,
+    lineHeight: 26,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 10,
+  },
+  categoryBadge: {
+    backgroundColor: colors.primary.light,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.lg,
+  },
+  categoryBadgeText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  vacanciesBadge: {
+    backgroundColor: colors.accent.light,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.lg,
+  },
+  vacanciesText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.accent.dark,
+  },
+  verifiedStrip: {
+    marginTop: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.status.successBg,
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  verifiedStripText: {
+    flex: 1,
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.status.successText,
+  },
+  salaryCard: {
+    marginTop: spacing.md,
+    backgroundColor: colors.primary.light,
+    borderColor: colors.primary.soft,
+    borderWidth: 1,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  salaryIconWrap: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  salaryLabel: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.dark,
+  },
+  salaryValue: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+    marginTop: 2,
+  },
+  infoCard: {
+    marginTop: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 6,
+  },
+  infoIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.primary.light,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  infoBody: {
+    flex: 1,
+  },
+  infoLabel: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.muted,
+  },
+  infoValue: {
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginTop: 2,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.divider,
+    marginVertical: 8,
+  },
+  sectionCard: {
+    marginTop: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  sectionTitle: {
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginBottom: 8,
+  },
+  descriptionText: {
+    fontSize: typography.fontSize.sm + 1,
+    color: colors.text.secondary,
+    lineHeight: 22,
+  },
+  reqItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 8,
+  },
+  reqText: {
+    flex: 1,
+    fontSize: typography.fontSize.sm + 1,
+    color: colors.text.primary,
+    fontWeight: typography.fontWeight.medium,
+  },
+  bottomBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    gap: 12,
+  },
+  saveBtn: {
+    flex: 1,
+    borderRadius: borderRadius.xl,
+    borderWidth: 1.5,
+    borderColor: colors.primary.DEFAULT,
+    backgroundColor: colors.surface,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  saveBtnActive: {
+    backgroundColor: colors.primary.light,
+  },
+  saveBtnText: {
+    color: colors.primary.DEFAULT,
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+  },
+  applyBtn: {
+    flex: 1.4,
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: borderRadius.xl,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  applyBtnText: {
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
+  },
+  appliedBtn: {
+    flex: 1.4,
+    backgroundColor: colors.status.successBg,
+    borderColor: colors.status.successBorder,
+    borderWidth: 1.5,
+    borderRadius: borderRadius.xl,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  appliedBtnText: {
+    color: colors.status.successText,
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+  },
+});

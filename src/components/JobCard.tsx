@@ -1,0 +1,351 @@
+import React from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  Bookmark,
+  CircleCheck,
+  Clock,
+  MapPin,
+  ShieldCheck,
+} from 'lucide-react-native';
+import { JobListing } from '@/types';
+import { borderRadius, colors, spacing, typography } from '@/theme';
+import { useApp } from '@/context/AppContext';
+import {
+  CATEGORY_LABELS,
+  CITY_LABELS,
+  SHIFT_LABELS,
+} from '@/i18n/translations';
+import { CategoryIcon } from './CategoryIcon';
+
+interface JobCardProps {
+  job: JobListing;
+  onPress: () => void;
+  compact?: boolean;
+}
+
+export const formatSalaryRange = (
+  job: JobListing,
+  perMonthText: string,
+  perDayText: string,
+): string => {
+  const min = job.salaryMin.toLocaleString('en-IN');
+  const max = job.salaryMax.toLocaleString('en-IN');
+  const suffix = job.salaryPeriod === 'day' ? perDayText : perMonthText;
+  return `₹${min} - ₹${max} ${suffix}`;
+};
+
+export const JobCard: React.FC<JobCardProps> = ({
+  job,
+  onPress,
+  compact = false,
+}) => {
+  const { language, t, isJobSaved, toggleSaveJob, hasAppliedToJob } = useApp();
+  const saved = isJobSaved(job.id);
+  const applied = hasAppliedToJob(job.id);
+
+  const title = language === 'hi' ? job.titleHi : job.titleEn;
+  const company = language === 'hi' ? job.companyHi : job.companyEn;
+  const area = language === 'hi' ? job.areaHi : job.areaEn;
+  const cityLabel = CITY_LABELS[language][job.city];
+  const categoryLabel = CATEGORY_LABELS[language][job.category];
+  const shiftLabel = SHIFT_LABELS[language][job.shift];
+  const experience = language === 'hi' ? job.experienceHi : job.experienceEn;
+
+  const postedLabel =
+    job.postedDaysAgo === 0
+      ? t.common.today
+      : job.postedDaysAgo === 1
+      ? t.common.yesterday
+      : `${job.postedDaysAgo} ${t.common.daysAgo}`;
+
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        compact && styles.compactCard,
+        pressed && styles.cardPressed,
+      ]}
+    >
+      <View style={styles.topRow}>
+        <CategoryIcon category={job.category} size={22} boxSize={46} />
+
+        <View style={styles.headerMeta}>
+          <View style={styles.companyRow}>
+            <Text style={styles.companyName} numberOfLines={1}>
+              {company}
+            </Text>
+            {job.verified && (
+              <View style={styles.verifiedBadge}>
+                <ShieldCheck size={12} color={colors.status.successText} />
+                <Text style={styles.verifiedText}>{t.common.verified}</Text>
+              </View>
+            )}
+          </View>
+          <Text style={styles.title} numberOfLines={2}>
+            {title}
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          onPress={() => toggleSaveJob(job.id)}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={[styles.bookmarkBtn, saved && styles.bookmarkBtnActive]}
+          accessibilityLabel={saved ? t.common.saved : t.common.saveJob}
+        >
+          <Bookmark
+            size={18}
+            color={saved ? colors.primary.DEFAULT : colors.text.muted}
+            fill={saved ? colors.primary.DEFAULT : 'transparent'}
+          />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.salaryBox}>
+        <Text
+          style={[styles.salaryText, compact && styles.salaryTextCompact]}
+        >
+          {formatSalaryRange(job, t.common.perMonth, t.common.perDay)}
+        </Text>
+        <Text style={styles.postedText}>{postedLabel}</Text>
+      </View>
+
+      <View style={styles.detailsRow}>
+        <View style={styles.detailChip}>
+          <MapPin size={14} color={colors.primary.DEFAULT} />
+          <Text style={styles.detailChipText} numberOfLines={1}>
+            {area}, {cityLabel}
+          </Text>
+        </View>
+        <View style={styles.detailChip}>
+          <Clock size={14} color={colors.text.secondary} />
+          <Text style={styles.detailChipText} numberOfLines={1}>
+            {shiftLabel}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.footerRow}>
+        <View style={styles.tagRow}>
+          <View style={styles.categoryTag}>
+            <Text style={styles.categoryTagText}>{categoryLabel}</Text>
+          </View>
+          <View style={styles.expTag}>
+            <Text style={styles.expTagText}>{experience}</Text>
+          </View>
+        </View>
+
+        {applied ? (
+          <View style={styles.appliedPill}>
+            <CircleCheck size={14} color={colors.status.successText} />
+            <Text style={styles.appliedPillText}>{t.common.applied}</Text>
+          </View>
+        ) : (
+          <TouchableOpacity
+            onPress={onPress}
+            activeOpacity={0.85}
+            style={styles.applyPill}
+          >
+            <Text style={styles.applyPillText}>{t.common.applyNow}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    </Pressable>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+    marginBottom: spacing.sm + 4,
+  },
+  compactCard: {
+    width: 312,
+    marginRight: spacing.sm + 4,
+    marginBottom: 4,
+  },
+  cardPressed: {
+    opacity: 0.94,
+    transform: [{ scale: 0.99 }],
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  headerMeta: {
+    flex: 1,
+  },
+  companyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 4,
+  },
+  companyName: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.secondary,
+    maxWidth: '72%',
+  },
+  verifiedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: colors.status.successBg,
+    borderRadius: borderRadius.full,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  verifiedText: {
+    fontSize: 10,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.status.successText,
+  },
+  title: {
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    lineHeight: 22,
+  },
+  bookmarkBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background.light,
+  },
+  bookmarkBtnActive: {
+    backgroundColor: colors.primary.light,
+  },
+  salaryBox: {
+    marginTop: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: borderRadius.xl,
+    backgroundColor: colors.primary.light,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: 8,
+    rowGap: 4,
+  },
+  salaryText: {
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+    flexShrink: 1,
+  },
+  salaryTextCompact: {
+    fontSize: typography.fontSize.sm + 1,
+  },
+  postedText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.primary.dark,
+    flexShrink: 0,
+  },
+  detailsRow: {
+    marginTop: 10,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  detailChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    maxWidth: '100%',
+  },
+  detailChipText: {
+    fontSize: typography.fontSize.xs + 1,
+    color: colors.text.secondary,
+    fontWeight: typography.fontWeight.medium,
+  },
+  footerRow: {
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  tagRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    flex: 1,
+  },
+  categoryTag: {
+    backgroundColor: '#F1F5F9',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: borderRadius.md,
+  },
+  categoryTagText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.primary,
+  },
+  expTag: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: borderRadius.md,
+  },
+  expTagText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.medium,
+    color: colors.text.secondary,
+  },
+  applyPill: {
+    backgroundColor: colors.primary.DEFAULT,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: borderRadius.xl,
+  },
+  applyPillText: {
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+  },
+  appliedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.status.successBg,
+    borderColor: colors.status.successBorder,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: borderRadius.xl,
+  },
+  appliedPillText: {
+    color: colors.status.successText,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+  },
+});

@@ -1,0 +1,550 @@
+import axios, { AxiosError } from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  AvailabilityStatus,
+  CityOption,
+  FileUploadAsset,
+  Language,
+  LocationMode,
+  PayUnit,
+  TradeCategoryOption,
+  WorkerCertificationRow,
+  WorkerDocumentRow,
+  WorkerHistoryRow,
+  WorkerProfileApiData,
+  WorkerSkillRow,
+} from '@/types';
+
+export const API_DOMAIN = 'https://devstridenex.quantcloud.in';
+export const API_METHOD_BASE = `${API_DOMAIN}/api/method/`;
+
+export const BLUE_ENDPOINTS = {
+  // 3. Master Lookups
+  GET_TRADE_CATEGORIES:
+    'stridenex_app.stridenex_blue.doctype.trade_category.trade_category.get_trade_categories',
+  GET_CITIES:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.get_cities',
+  // 4. Auth
+  SEND_OTP: 'stridenex_app.stridenex_blue.auth.send_otp',
+  VERIFY_OTP: 'stridenex_app.stridenex_blue.auth.verify_otp',
+  REGISTER: 'stridenex_app.stridenex_blue.auth.register',
+  LOGIN: 'stridenex_app.stridenex_blue.auth.login',
+  REGISTER_DEVICE_TOKEN:
+    'stridenex_app.stridenex_blue.auth.register_device_token',
+  LOGOUT: 'stridenex_app.stridenex_blue.auth.logout',
+  // 5. Worker Profile
+  GET_PROFILE:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.get_profile',
+  UPDATE_PROFILE:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.update_profile',
+  UPDATE_AVAILABILITY:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.update_availability',
+  UPDATE_LANGUAGE:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.update_language',
+  UPDATE_LOCATION:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.update_location',
+  UPLOAD_DOCUMENT:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.upload_document',
+  // 5.2 Built-in Frappe file upload for resume, profile_photo, certificate_file
+  UPLOAD_FILE: 'upload_file',
+} as const;
+
+export const CREDENTIAL_KEYS = {
+  API_KEY: '@stridenex_blue_api_key',
+  API_SECRET: '@stridenex_blue_api_secret',
+  WORKER_ID: '@stridenex_blue_worker_id',
+} as const;
+
+const GUEST_ROUTES = new Set<string>([
+  BLUE_ENDPOINTS.GET_TRADE_CATEGORIES,
+  BLUE_ENDPOINTS.GET_CITIES,
+  BLUE_ENDPOINTS.SEND_OTP,
+  BLUE_ENDPOINTS.VERIFY_OTP,
+  BLUE_ENDPOINTS.REGISTER,
+  BLUE_ENDPOINTS.LOGIN,
+]);
+
+export interface FrappeEnvelope<T> {
+  status: 'success' | 'error';
+  message: string;
+  data: T;
+}
+
+const api = axios.create({
+  baseURL: API_METHOD_BASE,
+  timeout: 30000,
+  headers: {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  },
+});
+
+api.interceptors.request.use(async config => {
+  const url = config.url || '';
+  if (!GUEST_ROUTES.has(url)) {
+    const [apiKey, apiSecret] = await Promise.all([
+      AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
+      AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
+    ]);
+    if (apiKey && apiSecret) {
+      config.headers.Authorization = `token ${apiKey.trim()}:${apiSecret.trim()}`;
+    }
+  }
+  return config;
+});
+
+function extractApiError(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    const axErr = err as AxiosError<{
+      message?: { message?: string; status?: string } | string;
+      exception?: string;
+      _server_messages?: string;
+    }>;
+    const msgObj = axErr.response?.data?.message;
+    if (msgObj && typeof msgObj === 'object' && msgObj.message) {
+      return msgObj.message;
+    }
+    if (typeof msgObj === 'string' && msgObj.trim()) {
+      return msgObj;
+    }
+    if (axErr.response?.data?._server_messages) {
+      try {
+        const parsed = JSON.parse(axErr.response.data._server_messages);
+        if (Array.isArray(parsed) && parsed[0]) {
+          const inner = JSON.parse(parsed[0]);
+          if (inner?.message) return String(inner.message);
+        }
+      } catch {
+        // fallback below
+      }
+    }
+    if (axErr.message) return axErr.message;
+  }
+  if (err instanceof Error) return err.message;
+  return 'Request failed. Please try again.';
+}
+
+function unwrapEnvelope<T>(raw: unknown): FrappeEnvelope<T> {
+  const envelope = (raw as { message?: FrappeEnvelope<T> })?.message;
+  if (!envelope) {
+    throw new Error('Unexpected response from server.');
+  }
+  if (envelope.status === 'error') {
+    throw new Error(envelope.message || 'Operation failed');
+  }
+  return envelope;
+}
+
+let cachedTradeCategories: TradeCategoryOption[] | null = null;
+let tradeCategoriesInFlight: Promise<TradeCategoryOption[]> | null = null;
+let lastTradeFetchAttemptAt = 0;
+const TRADE_CATEGORIES_MIN_INTERVAL_MS = 60_000;
+const citiesCache = new Map<string, CityOption[]>();
+const citiesInFlight = new Map<string, Promise<CityOption[]>>();
+
+// 3.1 Get Active Trade Categories (Guest) - cached, deduplicated & rate-limited
+export async function getTradeCategories(
+  forceRefresh = false,
+): Promise<TradeCategoryOption[]> {
+  if (!forceRefresh && cachedTradeCategories !== null) {
+    return cachedTradeCategories;
+  }
+  if (tradeCategoriesInFlight) {
+    return tradeCategoriesInFlight;
+  }
+
+  const now = Date.now();
+  if (now - lastTradeFetchAttemptAt < TRADE_CATEGORIES_MIN_INTERVAL_MS) {
+    return cachedTradeCategories ?? [];
+  }
+  lastTradeFetchAttemptAt = now;
+
+  const req = (async () => {
+    try {
+      const res = await api.get(BLUE_ENDPOINTS.GET_TRADE_CATEGORIES);
+      const env = unwrapEnvelope<TradeCategoryOption[]>(res.data);
+      const list = Array.isArray(env.data) ? env.data : [];
+      cachedTradeCategories = list;
+      return list;
+    } catch (err) {
+      throw new Error(extractApiError(err));
+    } finally {
+      tradeCategoriesInFlight = null;
+    }
+  })();
+
+  tradeCategoriesInFlight = req;
+  return req;
+}
+
+// 3.2 Search Cities (Guest) - cached & deduplicated by search + limit
+export async function getCities(
+  search = '',
+  limit = 20,
+): Promise<CityOption[]> {
+  const cleanSearch = search.trim();
+  const cacheKey = `${cleanSearch.toLowerCase()}::${limit}`;
+  const cached = citiesCache.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+  const existing = citiesInFlight.get(cacheKey);
+  if (existing) {
+    return existing;
+  }
+
+  const req = (async () => {
+    try {
+      const res = await api.get(BLUE_ENDPOINTS.GET_CITIES, {
+        params: { search: cleanSearch, limit },
+      });
+      const env = unwrapEnvelope<CityOption[]>(res.data);
+      const list = Array.isArray(env.data) ? env.data : [];
+      citiesCache.set(cacheKey, list);
+      return list;
+    } catch (err) {
+      throw new Error(extractApiError(err));
+    } finally {
+      citiesInFlight.delete(cacheKey);
+    }
+  })();
+
+  citiesInFlight.set(cacheKey, req);
+  return req;
+}
+
+// 4.1 Send Mobile OTP (Registration)
+export async function sendRegistrationOtp(mobile_no: string): Promise<{
+  mobile_no: string;
+  expires_in_sec: number;
+  message: string;
+}> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.SEND_OTP, { mobile_no });
+    const env = unwrapEnvelope<{ mobile_no: string; expires_in_sec: number }>(
+      res.data,
+    );
+    return { ...env.data, message: env.message };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// 4.2 Verify Mobile OTP (Registration Step)
+export async function verifyRegistrationOtp(
+  mobile_no: string,
+  otp: string,
+  first_name?: string,
+  last_name?: string,
+): Promise<{
+  mobile_no: string;
+  verified: boolean;
+  verified_token: string;
+  expires_in_sec: number;
+  message: string;
+}> {
+  try {
+    const body: Record<string, string> = { mobile_no, otp };
+    if (first_name?.trim()) {
+      body.first_name = first_name.trim();
+    }
+    if (last_name?.trim()) {
+      body.last_name = last_name.trim();
+    }
+    const res = await api.post(BLUE_ENDPOINTS.VERIFY_OTP, body);
+    const env = unwrapEnvelope<{
+      mobile_no: string;
+      verified: boolean;
+      verified_token: string;
+      expires_in_sec: number;
+    }>(res.data);
+    return { ...env.data, message: env.message };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+export interface RegisterPayload {
+  first_name: string;
+  last_name?: string;
+  mobile_no: string;
+  verified_token: string;
+  email?: string;
+  password: string;
+  confirm_password: string;
+  primary_trade?: string;
+}
+
+export interface AuthSessionResponse {
+  user: string;
+  worker_id: string;
+  full_name: string;
+  preferred_language: Language;
+  api_key: string;
+  api_secret: string;
+}
+
+// 4.3 Complete Registration
+export async function registerWorker(
+  payload: RegisterPayload,
+): Promise<AuthSessionResponse> {
+  try {
+    const body: Record<string, string> = {
+      first_name: payload.first_name,
+      mobile_no: payload.mobile_no,
+      verified_token: payload.verified_token,
+      password: payload.password,
+      confirm_password: payload.confirm_password,
+    };
+    if (payload.last_name?.trim()) {
+      body.last_name = payload.last_name.trim();
+    }
+    if (payload.email?.trim()) {
+      body.email = payload.email.trim();
+    }
+    if (payload.primary_trade?.trim()) {
+      body.primary_trade = payload.primary_trade.trim();
+    }
+
+    const res = await api.post(BLUE_ENDPOINTS.REGISTER, body);
+    const env = unwrapEnvelope<AuthSessionResponse>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// 4.4 Login (Mobile Number or Email + Password, No OTP)
+export async function loginWorker(
+  usr: string,
+  password: string,
+): Promise<AuthSessionResponse> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.LOGIN, {
+      usr: usr.trim(),
+      password,
+    });
+    const env = unwrapEnvelope<AuthSessionResponse>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// 4.5 Register FCM Device Token
+export async function registerDeviceToken(payload: {
+  fcm_token: string;
+  platform?: 'android' | 'ios' | 'web' | 'other';
+  device_id?: string;
+  device_info?: string;
+}): Promise<{ name: string; platform: string }> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.REGISTER_DEVICE_TOKEN, payload);
+    const env = unwrapEnvelope<{ name: string; platform: string }>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// 4.6 Logout
+export async function logoutWorker(payload?: {
+  fcm_token?: string;
+  revoke_token?: boolean;
+}): Promise<{ revoked: boolean }> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.LOGOUT, payload || {});
+    const env = unwrapEnvelope<{ revoked: boolean }>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// 5.1 Get Worker Profile
+export async function getWorkerProfile(): Promise<WorkerProfileApiData> {
+  try {
+    const res = await api.get(BLUE_ENDPOINTS.GET_PROFILE);
+    const env = unwrapEnvelope<WorkerProfileApiData>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+const ALLOWED_PROFILE_FILE_EXT_REGEX = /\.(pdf|jpe?g|png|docx?)$/i;
+
+export function isAllowedProfileFileExtension(fileNameOrUrl: string): boolean {
+  const clean = fileNameOrUrl.trim().split('?')[0].split('#')[0];
+  if (!clean) return false;
+  return ALLOWED_PROFILE_FILE_EXT_REGEX.test(clean);
+}
+
+// 5.2 Built-in Frappe Private File Upload (resume, profile_photo, certificate_file)
+export async function uploadFrappeFile(
+  file: FileUploadAsset,
+  isPrivate = true,
+): Promise<string> {
+  const targetName = file.name || file.uri;
+  if (!isAllowedProfileFileExtension(targetName)) {
+    throw new Error(
+      'Unsupported file format. Allowed: .pdf, .jpg, .jpeg, .png, .doc, .docx',
+    );
+  }
+  try {
+    const formData = new FormData();
+    formData.append('file', file as unknown as Blob);
+    formData.append('is_private', isPrivate ? '1' : '0');
+
+    const res = await api.post(BLUE_ENDPOINTS.UPLOAD_FILE, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    const fileUrl = (res.data as { message?: { file_url?: string } })?.message
+      ?.file_url;
+    if (!fileUrl || typeof fileUrl !== 'string') {
+      throw new Error('File upload did not return file_url.');
+    }
+    return fileUrl;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+export interface UpdateProfilePayload {
+  full_name?: string;
+  primary_trade?: string;
+  secondary_trades?: string;
+  years_of_experience?: number;
+  headline?: string;
+  expected_pay_amount?: number;
+  expected_pay_unit?: PayUnit;
+  preferred_shift?: string;
+  max_travel_km?: number;
+  languages_spoken?: string;
+  profile_photo?: string;
+  resume?: string;
+  skills?: WorkerSkillRow[];
+  certifications?: WorkerCertificationRow[];
+  work_history?: WorkerHistoryRow[];
+}
+
+// 5.2 Update Worker Profile
+export async function updateWorkerProfile(
+  payload: UpdateProfilePayload,
+): Promise<WorkerProfileApiData> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.UPDATE_PROFILE, payload);
+    const env = unwrapEnvelope<WorkerProfileApiData>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// 5.3 Update Availability Status
+export async function updateWorkerAvailability(
+  availability_status: AvailabilityStatus,
+): Promise<{ availability_status: AvailabilityStatus }> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.UPDATE_AVAILABILITY, {
+      availability_status,
+    });
+    const env = unwrapEnvelope<{ availability_status: AvailabilityStatus }>(
+      res.data,
+    );
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// 5.4 Update Preferred Language
+export async function updateWorkerLanguage(
+  preferred_language: Language,
+): Promise<{ preferred_language: Language }> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.UPDATE_LANGUAGE, {
+      preferred_language,
+    });
+    const env = unwrapEnvelope<{ preferred_language: Language }>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+export interface UpdateLocationPayload {
+  location_mode: LocationMode;
+  city?: string;
+  district?: string;
+  state?: string;
+  area_locality?: string;
+  latitude?: number;
+  longitude?: number;
+  max_travel_km?: number;
+}
+
+// 5.5 Update Location
+export async function updateWorkerLocation(
+  payload: UpdateLocationPayload,
+): Promise<{
+  location_mode: LocationMode;
+  city: string;
+  district: string | null;
+  state: string | null;
+  area_locality: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  max_travel_km: number;
+}> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.UPDATE_LOCATION, payload);
+    const env = unwrapEnvelope<{
+      location_mode: LocationMode;
+      city: string;
+      district: string | null;
+      state: string | null;
+      area_locality: string | null;
+      latitude: number | null;
+      longitude: number | null;
+      max_travel_km: number;
+    }>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// 5.6 Upload Document to Document Locker
+export async function uploadWorkerDocument(payload: {
+  document_type: WorkerDocumentRow['document_type'];
+  masked_number?: string;
+  document_file?: string;
+  file?: FileUploadAsset;
+}): Promise<WorkerDocumentRow[]> {
+  try {
+    if (payload.file) {
+      const formData = new FormData();
+      formData.append('document_type', payload.document_type);
+      if (payload.masked_number) {
+        formData.append('masked_number', payload.masked_number);
+      }
+      formData.append('file', payload.file as unknown as Blob);
+      const res = await api.post(BLUE_ENDPOINTS.UPLOAD_DOCUMENT, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const env = unwrapEnvelope<WorkerDocumentRow[]>(res.data);
+      return env.data;
+    }
+
+    const res = await api.post(BLUE_ENDPOINTS.UPLOAD_DOCUMENT, {
+      document_type: payload.document_type,
+      masked_number: payload.masked_number || undefined,
+      document_file: payload.document_file,
+    });
+    const env = unwrapEnvelope<WorkerDocumentRow[]>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}

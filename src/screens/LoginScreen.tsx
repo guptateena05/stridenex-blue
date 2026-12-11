@@ -1,0 +1,313 @@
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Eye, EyeOff } from 'lucide-react-native';
+import Logo from '@/assets/images/Logo.png';
+import { AuthStackParamList } from '@/navigation/types';
+import { useApp } from '@/context/AppContext';
+import { LanguageToggle } from '@/components/LanguageToggle';
+import { borderRadius, colors, spacing, typography } from '@/theme';
+
+type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
+
+export const LoginScreen: React.FC<Props> = ({ navigation }) => {
+  const { t, loginWithPassword } = useApp();
+
+  const [usr, setUsr] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleLogin = async () => {
+    setErrorMsg(null);
+    if (!usr.trim() || !password) {
+      setErrorMsg(t.auth.errLoginMissing);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await loginWithPassword(usr.trim(), password);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {/* Clean White Header */}
+      <View style={styles.topBar}>
+        <View style={styles.brandRow}>
+          <Image
+            source={Logo}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
+          <View style={styles.blueBadge}>
+            <Text style={styles.blueBadgeText}>BLUE</Text>
+          </View>
+        </View>
+        <LanguageToggle compactPill />
+      </View>
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.flex}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.heroCard}>
+            <Text style={styles.heroTitle}>{t.auth.loginTitle}</Text>
+            <Text style={styles.heroSub}>{t.auth.loginSubtitle}</Text>
+          </View>
+
+          <View style={styles.formCard}>
+            {errorMsg ? (
+              <View style={styles.errorBanner}>
+                <Text style={styles.errorText}>{errorMsg}</Text>
+              </View>
+            ) : null}
+
+            <Text style={styles.label}>{t.auth.usrLabel}</Text>
+            <TextInput
+              value={usr}
+              onChangeText={v => {
+                setUsr(v);
+                setErrorMsg(null);
+              }}
+              placeholder={t.auth.usrPh}
+              placeholderTextColor={colors.text.muted}
+              autoCapitalize="none"
+              multiline={false}
+              numberOfLines={1}
+              style={styles.input}
+            />
+
+            <Text style={styles.label}>{t.auth.password}</Text>
+            <View style={styles.passwordWrap}>
+              <TextInput
+                value={password}
+                onChangeText={v => {
+                  setPassword(v);
+                  setErrorMsg(null);
+                }}
+                placeholder={t.auth.passwordPh}
+                placeholderTextColor={colors.text.muted}
+                secureTextEntry={!showPassword}
+                multiline={false}
+                numberOfLines={1}
+                style={styles.passwordInput}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword(s => !s)}
+                style={styles.eyeBtn}
+              >
+                {showPassword ? (
+                  <EyeOff size={19} color={colors.text.muted} />
+                ) : (
+                  <Eye size={19} color={colors.text.muted} />
+                )}
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              onPress={handleLogin}
+              disabled={loading}
+              activeOpacity={0.85}
+              style={[styles.primaryBtn, loading && styles.disabled]}
+            >
+              {loading ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text style={styles.primaryBtnText}>{t.auth.loginBtn}</Text>
+              )}
+            </TouchableOpacity>
+
+            <View style={styles.switchRow}>
+              <Text style={styles.switchText}>{t.auth.noAccount}</Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Register')}
+              >
+                <Text style={styles.switchLink}>{t.auth.goToRegister}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+  topBar: {
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 11,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  logoImage: {
+    height: 34,
+    width: 118,
+  },
+  blueBadge: {
+    backgroundColor: colors.primary.light,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+  },
+  blueBadgeText: {
+    fontSize: 9,
+    fontWeight: '900',
+    color: colors.primary.DEFAULT,
+    letterSpacing: 0.4,
+  },
+  flex: {
+    flex: 1,
+    backgroundColor: colors.background.light,
+  },
+  scrollContent: {
+    padding: spacing.md,
+    paddingBottom: spacing.xl,
+  },
+  heroCard: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  heroTitle: {
+    fontSize: 22,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.inverse,
+  },
+  heroSub: {
+    fontSize: typography.fontSize.sm,
+    color: '#DBEAFE',
+    marginTop: 4,
+    lineHeight: 20,
+  },
+  formCard: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  errorBanner: {
+    backgroundColor: colors.status.dangerBg,
+    borderColor: colors.status.dangerBorder,
+    borderWidth: 1,
+    borderRadius: borderRadius.xl,
+    padding: 10,
+    marginBottom: 10,
+  },
+  errorText: {
+    color: colors.status.dangerText,
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+  },
+  label: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginTop: 10,
+    marginBottom: 6,
+  },
+  input: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.2,
+    borderColor: colors.border,
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: 14,
+    height: 48,
+    paddingVertical: 0,
+    textAlignVertical: 'center',
+    fontSize: typography.fontSize.base,
+    color: colors.text.primary,
+  },
+  passwordWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.2,
+    borderColor: colors.border,
+    borderRadius: borderRadius.xl,
+  },
+  passwordInput: {
+    flex: 1,
+    height: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 0,
+    textAlignVertical: 'center',
+    fontSize: typography.fontSize.base,
+    color: colors.text.primary,
+  },
+  eyeBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  primaryBtn: {
+    marginTop: spacing.lg,
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: borderRadius.xl,
+    paddingVertical: 15,
+    alignItems: 'center',
+  },
+  disabled: {
+    opacity: 0.6,
+  },
+  primaryBtnText: {
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
+  },
+  switchRow: {
+    marginTop: spacing.md,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+  },
+  switchText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+  },
+  switchLink: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+});
