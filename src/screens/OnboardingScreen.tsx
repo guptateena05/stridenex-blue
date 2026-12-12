@@ -11,18 +11,19 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CircleCheck, MapPin, Navigation, Search } from 'lucide-react-native';
+import { CircleCheck, MapPin, Navigation } from 'lucide-react-native';
 import { useApp } from '@/context/AppContext';
+import { useCitySearch } from '@/hooks/useCitySearch';
 import {
   PAY_UNIT_LABELS,
   SHIFT_LABELS,
 } from '@/i18n/translations';
-import {
-  getCities,
-  isAllowedProfileFileExtension,
-} from '@/api/blueApi';
+import { isAllowedProfileFileExtension } from '@/api/blueApi';
+import { pickUploadAsset } from '@/utils/filePicker';
+import { FilePickerField } from '@/components/FilePickerField';
 import { LanguageToggle } from '@/components/LanguageToggle';
-import { CityOption, LocationMode, PayUnit } from '@/types';
+import { SearchableDropdown } from '@/components/SearchableDropdown';
+import { LocationMode, PayUnit } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 export const OnboardingScreen: React.FC = () => {
@@ -34,8 +35,10 @@ export const OnboardingScreen: React.FC = () => {
     tradeCategoriesLoading,
     saveRemoteProfile,
     saveRemoteLocation,
+    uploadPrivateFile,
     completeOnboarding,
   } = useApp();
+  const cityDropdown = useCitySearch();
 
   const [step, setStep] = useState<1 | 2>(1);
 
@@ -59,13 +62,13 @@ export const OnboardingScreen: React.FC = () => {
     'Day Shift' | 'Night Shift' | 'Rotational Shift'
   >(userProfile.preferredShift || 'Day Shift');
   const [resumeUrl, setResumeUrl] = useState(userProfile.resumeUrl || '');
+  const [uploadingResume, setUploadingResume] = useState(false);
 
   // Step 2 state (Location: Manual City vs GPS Auto-Detect)
   const [locationMode, setLocationMode] = useState<LocationMode>('Manual City');
-  const [cityQuery, setCityQuery] = useState('');
-  const [cityOptions, setCityOptions] = useState<CityOption[]>([]);
-  const [citiesLoading, setCitiesLoading] = useState(false);
   const [selectedCity, setSelectedCity] = useState(userProfile.city || '');
+  const [district, setDistrict] = useState(userProfile.district || '');
+  const [stateName, setStateName] = useState(userProfile.state || '');
   const [areaLocality, setAreaLocality] = useState(
     userProfile.areaLocality || '',
   );
@@ -104,33 +107,27 @@ export const OnboardingScreen: React.FC = () => {
     userProfile.city,
   ]);
 
-  useEffect(() => {
-    if (step !== 2 || locationMode !== 'Manual City') return;
-    let active = true;
-    const timer = setTimeout(() => {
-      setCitiesLoading(true);
-      getCities(cityQuery, 20)
-        .then(list => {
-          if (active) {
-            setCityOptions(list);
-          }
-        })
-        .catch(() => {
-          if (active) {
-            setCityOptions([]);
-          }
-        })
-        .finally(() => {
-          if (active) setCitiesLoading(false);
-        });
-    }, 250);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [cityQuery, locationMode, step]);
+  const tradeOptions = tradeCategories.map(item => ({
+    value: item.name,
+    label: item.trade_name || item.name,
+  }));
 
-  const tradeList = tradeCategories.map(item => item.trade_name || item.name);
+  const handlePickResume = async () => {
+    setErrorMsg(null);
+    try {
+      const asset = await pickUploadAsset('document');
+      if (!asset) return;
+      setUploadingResume(true);
+      const fileUrl = await uploadPrivateFile(asset);
+      setResumeUrl(fileUrl);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Failed uploading resume',
+      );
+    } finally {
+      setUploadingResume(false);
+    }
+  };
 
   const handleSaveStep1 = async () => {
     setErrorMsg(null);
@@ -194,6 +191,9 @@ export const OnboardingScreen: React.FC = () => {
 
   const handleSaveLocation = async () => {
     setErrorMsg(null);
+    const parsedMaxKm = Number(maxTravelKm);
+    const validMaxKm =
+      Number.isFinite(parsedMaxKm) && parsedMaxKm > 0 ? parsedMaxKm : 25;
     setSaving(true);
     try {
       if (locationMode === 'GPS Auto-Detect') {
@@ -209,7 +209,7 @@ export const OnboardingScreen: React.FC = () => {
           latitude: latNum,
           longitude: lngNum,
           area_locality: areaLocality.trim() || undefined,
-          max_travel_km: Number(maxTravelKm) || 25,
+          max_travel_km: validMaxKm,
         });
       } else {
         if (!selectedCity.trim()) {
@@ -220,8 +220,10 @@ export const OnboardingScreen: React.FC = () => {
         await saveRemoteLocation({
           location_mode: 'Manual City',
           city: selectedCity,
+          district: district.trim() || undefined,
+          state: stateName.trim() || undefined,
           area_locality: areaLocality.trim() || undefined,
-          max_travel_km: Number(maxTravelKm) || 25,
+          max_travel_km: validMaxKm,
         });
       }
       completeOnboarding();
@@ -282,7 +284,7 @@ export const OnboardingScreen: React.FC = () => {
             {step === 1 ? (
               <>
                 <Text style={styles.label}>{t.onboarding.tradeLabel}</Text>
-                {tradeCategoriesLoading && tradeList.length === 0 ? (
+                {tradeCategoriesLoading && tradeOptions.length === 0 ? (
                   <ActivityIndicator
                     size="small"
                     color={colors.primary.DEFAULT}
@@ -290,12 +292,12 @@ export const OnboardingScreen: React.FC = () => {
                   />
                 ) : (
                   <View style={styles.chipsWrap}>
-                    {tradeList.map(tr => {
-                      const active = primaryTrade === tr;
+                    {tradeOptions.map(opt => {
+                      const active = primaryTrade === opt.value;
                       return (
                         <TouchableOpacity
-                          key={tr}
-                          onPress={() => setPrimaryTrade(tr)}
+                          key={opt.value}
+                          onPress={() => setPrimaryTrade(opt.value)}
                           style={[styles.chip, active && styles.chipActive]}
                         >
                           <Text
@@ -304,7 +306,7 @@ export const OnboardingScreen: React.FC = () => {
                               active && styles.chipTextActive,
                             ]}
                           >
-                            {tr}
+                            {opt.label}
                           </Text>
                         </TouchableOpacity>
                       );
@@ -414,18 +416,13 @@ export const OnboardingScreen: React.FC = () => {
                   })}
                 </View>
 
-                <Text style={styles.label}>
-                  {t.editProfile.resumeLabel}
-                </Text>
-                <TextInput
-                  value={resumeUrl}
-                  onChangeText={setResumeUrl}
-                  placeholder={t.editProfile.resumePh}
-                  placeholderTextColor={colors.text.muted}
-                  autoCapitalize="none"
-                  multiline={false}
-                  numberOfLines={1}
-                  style={styles.input}
+                <FilePickerField
+                  label="Resume File (Optional)"
+                  fileName={resumeUrl}
+                  placeholder="Select resume (.pdf, .doc, .docx, image)"
+                  loading={uploadingResume}
+                  onPick={handlePickResume}
+                  onClear={() => setResumeUrl('')}
                 />
 
                 <TouchableOpacity
@@ -501,51 +498,47 @@ export const OnboardingScreen: React.FC = () => {
 
                 {locationMode === 'Manual City' ? (
                   <>
-                    <Text style={styles.label}>
-                      {t.onboarding.searchCityLabel}
-                    </Text>
-                    <View style={styles.searchWrap}>
-                      <Search size={17} color={colors.primary.DEFAULT} />
-                      <TextInput
-                        value={cityQuery}
-                        onChangeText={setCityQuery}
-                        placeholder={t.onboarding.searchCityPh}
-                        placeholderTextColor={colors.text.muted}
-                        multiline={false}
-                        numberOfLines={1}
-                        style={styles.searchInput}
-                      />
-                    </View>
+                    <SearchableDropdown
+                      label={t.onboarding.searchCityLabel}
+                      value={selectedCity}
+                      options={cityDropdown.options}
+                      onSelect={val => setSelectedCity(val)}
+                      onSearchChange={cityDropdown.onSearchChange}
+                      loading={cityDropdown.loading}
+                      placeholder={t.onboarding.searchCityPh}
+                      searchPlaceholder={t.onboarding.searchCityPh}
+                      modalTitle={t.onboarding.searchCityLabel}
+                      leftIcon={
+                        <MapPin size={16} color={colors.primary.DEFAULT} />
+                      }
+                    />
 
-                    {citiesLoading ? (
-                      <ActivityIndicator
-                        size="small"
-                        color={colors.primary.DEFAULT}
-                        style={styles.inlineLoader}
-                      />
-                    ) : (
-                      <View style={styles.chipsWrap}>
-                        {cityOptions.map(item => {
-                          const active = selectedCity === item.name;
-                          return (
-                            <TouchableOpacity
-                              key={item.name}
-                              onPress={() => setSelectedCity(item.name)}
-                              style={[styles.chip, active && styles.chipActive]}
-                            >
-                              <Text
-                                style={[
-                                  styles.chipText,
-                                  active && styles.chipTextActive,
-                                ]}
-                              >
-                                {item.name}
-                              </Text>
-                            </TouchableOpacity>
-                          );
-                        })}
+                    <View style={styles.row2}>
+                      <View style={styles.col}>
+                        <Text style={styles.label}>District (Optional)</Text>
+                        <TextInput
+                          value={district}
+                          onChangeText={setDistrict}
+                          placeholder="e.g. Pune"
+                          placeholderTextColor={colors.text.muted}
+                          multiline={false}
+                          numberOfLines={1}
+                          style={styles.input}
+                        />
                       </View>
-                    )}
+                      <View style={styles.col}>
+                        <Text style={styles.label}>State (Optional)</Text>
+                        <TextInput
+                          value={stateName}
+                          onChangeText={setStateName}
+                          placeholder="e.g. Maharashtra"
+                          placeholderTextColor={colors.text.muted}
+                          multiline={false}
+                          numberOfLines={1}
+                          style={styles.input}
+                        />
+                      </View>
+                    </View>
                   </>
                 ) : (
                   <>
@@ -803,25 +796,6 @@ const styles = StyleSheet.create({
   },
   modeBtnTextActive: {
     color: colors.text.inverse,
-  },
-  searchWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1.2,
-    borderColor: colors.border,
-    borderRadius: borderRadius.xl,
-    paddingHorizontal: 12,
-    marginBottom: 10,
-  },
-  searchInput: {
-    flex: 1,
-    height: 44,
-    paddingVertical: 0,
-    textAlignVertical: 'center',
-    fontSize: typography.fontSize.sm + 1,
-    color: colors.text.primary,
   },
   detectBtn: {
     flexDirection: 'row',

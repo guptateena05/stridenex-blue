@@ -8,10 +8,12 @@ import React, {
   useState,
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import {
   AppNotification,
   AppSettings,
   AvailabilityStatus,
+  CityOption,
   FileUploadAsset,
   JobApplication,
   JobCategoryId,
@@ -36,10 +38,12 @@ import {
   RegisterPayload,
   UpdateLocationPayload,
   UpdateProfilePayload,
+  getCities,
   getTradeCategories,
   getWorkerProfile,
   loginWorker,
   logoutWorker,
+  registerDeviceToken,
   registerWorker,
   updateWorkerAvailability,
   updateWorkerLanguage,
@@ -60,7 +64,11 @@ const STORAGE_KEYS = {
   WORK: '@stridenex_blue_work',
   NOTIFICATIONS: '@stridenex_blue_notifications',
   SETTINGS: '@stridenex_blue_settings',
+  DEVICE_ID: '@stridenex_blue_device_id',
+  FCM_TOKEN: '@stridenex_blue_fcm_token',
 } as const;
+
+const VALID_LANGUAGES: readonly Language[] = ['en', 'hi', 'mr', 'ta', 'gu'];
 
 export interface SaveProfileInput extends UpdateProfilePayload {
   profilePhotoFile?: FileUploadAsset;
@@ -77,6 +85,8 @@ interface AppContextValue {
   userProfile: UserProfile;
   tradeCategories: TradeCategoryOption[];
   tradeCategoriesLoading: boolean;
+  cities: CityOption[];
+  citiesLoading: boolean;
   jobs: JobListing[];
   savedJobIds: string[];
   applications: JobApplication[];
@@ -99,7 +109,9 @@ interface AppContextValue {
     document_type: WorkerDocumentRow['document_type'];
     masked_number?: string;
     document_file?: string;
+    file?: FileUploadAsset;
   }) => Promise<void>;
+  registerPushDevice: (fcmToken?: string) => Promise<void>;
   completeOnboarding: () => void;
   toggleSaveJob: (jobId: string) => void;
   isJobSaved: (jobId: string) => boolean;
@@ -132,8 +144,11 @@ const EMPTY_AUTHENTICATED_PROFILE: UserProfile = {
   district: '',
   state: '',
   locationMode: 'Manual City',
+  latitude: null,
+  longitude: null,
   maxTravelKm: 25,
   primaryTrade: '',
+  secondaryTrades: '',
   skill: 'electrician',
   experience: 'fresher',
   yearsOfExperience: 0,
@@ -156,7 +171,7 @@ const EMPTY_AUTHENTICATED_PROFILE: UserProfile = {
 const DEFAULT_SETTINGS: AppSettings = {
   pushNotifications: true,
   jobAlerts: true,
-  preferredCity: 'Jaipur',
+  preferredCity: 'All',
 };
 
 const INITIAL_SAVED_IDS = ['job-01', 'job-05'];
@@ -208,8 +223,11 @@ function mapApiProfile(
     district: data.district || '',
     state: data.state || '',
     locationMode: data.location_mode || 'Manual City',
+    latitude: data.latitude ?? null,
+    longitude: data.longitude ?? null,
     maxTravelKm: Number(data.max_travel_km || 25),
     primaryTrade: data.primary_trade || prev.primaryTrade,
+    secondaryTrades: data.secondary_trades || '',
     skill: inferCategoryId(data.primary_trade),
     yearsOfExperience: years,
     experience: yearsToBucket(years),
@@ -252,6 +270,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     [],
   );
   const [tradeCategoriesLoading, setTradeCategoriesLoading] = useState(true);
+  const [cities, setCities] = useState<CityOption[]>([]);
+  const [citiesLoading, setCitiesLoading] = useState(true);
   const [savedJobIds, setSavedJobIds] = useState<string[]>(INITIAL_SAVED_IDS);
   const [applications, setApplications] =
     useState<JobApplication[]>(INITIAL_APPLICATIONS);
@@ -418,10 +438,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     return promise;
   }, []);
 
-  // Preload trade categories exactly once when AppProvider mounts so individual
-  // auth/onboarding/profile screens never trigger repeated fetches on remounts.
+  // Preload trade categories and initial cities once when AppProvider mounts
   useEffect(() => {
     loadTradeCategories().catch(() => {});
+    getCities('', 20)
+      .then(list => setCities(list))
+      .catch(() => {})
+      .finally(() => setCitiesLoading(false));
   }, [loadTradeCategories]);
 
   const setLanguage = useCallback(
@@ -513,7 +536,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setUserProfile(initialProfile);
       persistItem(STORAGE_KEYS.PROFILE, initialProfile);
 
-      if (auth.preferred_language) {
+      if (auth.preferred_language && VALID_LANGUAGES.includes(auth.preferred_language)) {
         setLanguageState(auth.preferred_language);
         persistItem(STORAGE_KEYS.LANGUAGE, auth.preferred_language);
       }
@@ -524,6 +547,67 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     },
     [persistItem, refreshProfileFromServer],
   );
+
+  const registerPushDevice = useCallback(async (customToken?: string) => {
+    const [apiKey, apiSecret] = await Promise.all([
+      AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
+      AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
+    ]);
+    if (!apiKey || !apiSecret) return;
+
+    let deviceId = await AsyncStorage.getItem(STORAGE_KEYS.DEVICE_ID);
+    if (!deviceId) {
+      deviceId = `sb-${Platform.OS}-${Date.now().toString(36)}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}`;
+      await AsyncStorage.setItem(STORAGE_KEYS.DEVICE_ID, deviceId);
+    }
+
+    let token = customToken?.trim();
+    if (!token) {
+      token = (await AsyncStorage.getItem(STORAGE_KEYS.FCM_TOKEN)) || '';
+    }
+    if (!token) {
+      token = `fcm-${Platform.OS}-${deviceId}`;
+    }
+
+    const platform: 'android' | 'ios' | 'other' =
+      Platform.OS === 'android'
+        ? 'android'
+        : Platform.OS === 'ios'
+        ? 'ios'
+        : 'other';
+    const deviceInfo = `${
+      Platform.OS === 'android' ? 'Android' : 'iOS'
+    } ${String(Platform.Version)}`;
+
+    await registerDeviceToken({
+      fcm_token: token,
+      platform,
+      device_id: deviceId,
+      device_info: deviceInfo,
+    });
+    await AsyncStorage.setItem(STORAGE_KEYS.FCM_TOKEN, token);
+  }, []);
+
+  useEffect(() => {
+    if (hydrated && isAuthenticated) {
+      refreshProfileFromServer().catch(() => {});
+    }
+  }, [hydrated, isAuthenticated, refreshProfileFromServer]);
+
+  useEffect(() => {
+    if (hydrated && isAuthenticated && settings.pushNotifications) {
+      registerPushDevice().catch(err =>
+        console.warn('FCM device registration skipped:', err),
+      );
+    }
+  }, [
+    hydrated,
+    isAuthenticated,
+    settings.pushNotifications,
+    registerPushDevice,
+  ]);
 
   const uploadPrivateFile = useCallback(async (file: FileUploadAsset) => {
     return uploadFrappeFile(file, true);
@@ -582,6 +666,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           district: res.district || '',
           state: res.state || '',
           areaLocality: res.area_locality || '',
+          latitude: res.latitude ?? null,
+          longitude: res.longitude ?? null,
           maxTravelKm: res.max_travel_km ?? prev.maxTravelKm,
         };
         persistItem(STORAGE_KEYS.PROFILE, next);
@@ -596,6 +682,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       document_type: WorkerDocumentRow['document_type'];
       masked_number?: string;
       document_file?: string;
+      file?: FileUploadAsset;
     }) => {
       const docs = await uploadWorkerDocument(payload);
       setUserProfile(prev => {
@@ -784,8 +871,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [persistItem]);
 
   const logout = useCallback(async () => {
+    const fcmToken = await AsyncStorage.getItem(STORAGE_KEYS.FCM_TOKEN);
     try {
-      await logoutWorker({ revoke_token: false });
+      await logoutWorker({
+        fcm_token: fcmToken || undefined,
+        revoke_token: false,
+      });
     } catch {
       // Clear local credentials even if network call fails
     }
@@ -794,6 +885,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       CREDENTIAL_KEYS.API_SECRET,
       CREDENTIAL_KEYS.WORKER_ID,
       STORAGE_KEYS.NEEDS_ONBOARDING,
+      STORAGE_KEYS.FCM_TOKEN,
     ]);
     await AsyncStorage.setItem(STORAGE_KEYS.AUTH, 'false');
     setUserProfile(EMPTY_AUTHENTICATED_PROFILE);
@@ -818,6 +910,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       userProfile,
       tradeCategories,
       tradeCategoriesLoading,
+      cities,
+      citiesLoading,
       jobs: INITIAL_JOBS,
       savedJobIds,
       applications,
@@ -837,6 +931,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       toggleAvailabilityStatus,
       saveRemoteLocation,
       uploadDocumentToLocker,
+      registerPushDevice,
       completeOnboarding,
       toggleSaveJob,
       isJobSaved,
@@ -861,6 +956,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       userProfile,
       tradeCategories,
       tradeCategoriesLoading,
+      cities,
+      citiesLoading,
       savedJobIds,
       applications,
       workItems,
@@ -879,6 +976,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       toggleAvailabilityStatus,
       saveRemoteLocation,
       uploadDocumentToLocker,
+      registerPushDevice,
       completeOnboarding,
       toggleSaveJob,
       isJobSaved,

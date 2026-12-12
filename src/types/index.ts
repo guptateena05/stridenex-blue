@@ -210,8 +210,11 @@ export interface UserProfile {
   district: string;
   state: string;
   locationMode: LocationMode;
+  latitude?: number | null;
+  longitude?: number | null;
   maxTravelKm: number;
   primaryTrade: string;
+  secondaryTrades?: string;
   skill: JobCategoryId;
   experience: 'fresher' | '1to2' | '3to5' | '5plus';
   yearsOfExperience: number;
@@ -234,5 +237,5 @@ export interface UserProfile {
 export interface AppSettings {
   pushNotifications: boolean;
   jobAlerts: boolean;
-  preferredCity: CityName | 'All';
+  preferredCity: string;
 }

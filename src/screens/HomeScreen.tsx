@@ -1,10 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -15,20 +18,26 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   Bell,
   Bookmark,
+  ChevronDown,
   ChevronRight,
+  CircleCheck,
   FileText,
   MapPin,
+  Navigation,
   Search,
+  X,
 } from 'lucide-react-native';
 import Logo from '@/assets/images/Logo.png';
 import { MainStackParamList, MainTabParamList } from '@/navigation/types';
-import { CityName } from '@/types';
+import { LocationMode } from '@/types';
 import { useApp } from '@/context/AppContext';
-import { CITY_LABELS } from '@/i18n/translations';
+import { useCitySearch } from '@/hooks/useCitySearch';
+import { AVAILABILITY_LABELS } from '@/i18n/translations';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { JobCard } from '@/components/JobCard';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { SearchableDropdown } from '@/components/SearchableDropdown';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type HomeNavProp = CompositeNavigationProp<
@@ -48,7 +57,116 @@ export const HomeScreen: React.FC = () => {
     savedJobIds,
     applications,
     unreadCount,
+    saveRemoteLocation,
+    toggleAvailabilityStatus,
   } = useApp();
+  const cityDropdown = useCitySearch();
+
+  const [cityModalOpen, setCityModalOpen] = useState(false);
+  const [savingLocation, setSavingLocation] = useState(false);
+  const [togglingAvailability, setTogglingAvailability] = useState(false);
+  const [locationMode, setLocationMode] = useState<LocationMode>(
+    userProfile.locationMode || 'Manual City',
+  );
+  const [selectedCity, setSelectedCity] = useState(userProfile.city || '');
+  const [latitude, setLatitude] = useState(
+    userProfile.latitude != null ? String(userProfile.latitude) : '',
+  );
+  const [longitude, setLongitude] = useState(
+    userProfile.longitude != null ? String(userProfile.longitude) : '',
+  );
+
+  const openCityModal = () => {
+    setLocationMode(userProfile.locationMode || 'Manual City');
+    setSelectedCity(userProfile.city || '');
+    setLatitude(
+      userProfile.latitude != null ? String(userProfile.latitude) : '',
+    );
+    setLongitude(
+      userProfile.longitude != null ? String(userProfile.longitude) : '',
+    );
+    setCityModalOpen(true);
+  };
+
+  const handleDetectGps = () => {
+    const navGeo = (
+      globalThis as {
+        navigator?: {
+          geolocation?: {
+            getCurrentPosition: (
+              ok: (pos: { coords: { latitude: number; longitude: number } }) => void,
+              fail: () => void,
+            ) => void;
+          };
+        };
+      }
+    ).navigator?.geolocation;
+    if (navGeo) {
+      navGeo.getCurrentPosition(
+        pos => {
+          setLatitude(String(pos.coords.latitude.toFixed(6)));
+          setLongitude(String(pos.coords.longitude.toFixed(6)));
+        },
+        () => Alert.alert(t.onboarding.gpsMode, t.onboarding.gpsFallbackMsg),
+      );
+    } else {
+      Alert.alert(t.onboarding.gpsMode, t.onboarding.gpsFallbackMsg);
+    }
+  };
+
+  const handleSaveCityModal = async () => {
+    setSavingLocation(true);
+    try {
+      if (locationMode === 'GPS Auto-Detect') {
+        const latNum = parseFloat(latitude);
+        const lngNum = parseFloat(longitude);
+        if (Number.isNaN(latNum) || Number.isNaN(lngNum)) {
+          Alert.alert(t.onboarding.gpsMode, t.onboarding.gpsFallbackMsg);
+          setSavingLocation(false);
+          return;
+        }
+        await saveRemoteLocation({
+          location_mode: 'GPS Auto-Detect',
+          latitude: latNum,
+          longitude: lngNum,
+          max_travel_km: userProfile.maxTravelKm || 25,
+        });
+      } else {
+        if (!selectedCity.trim()) {
+          Alert.alert(t.onboarding.manualMode, t.onboarding.searchCityLabel);
+          setSavingLocation(false);
+          return;
+        }
+        await saveRemoteLocation({
+          location_mode: 'Manual City',
+          city: selectedCity.trim(),
+          max_travel_km: userProfile.maxTravelKm || 25,
+        });
+      }
+      setCityModalOpen(false);
+    } catch (err) {
+      Alert.alert(
+        t.onboarding.manualMode,
+        err instanceof Error ? err.message : 'Failed updating location',
+      );
+    } finally {
+      setSavingLocation(false);
+    }
+  };
+
+  const handleToggleAvailability = async () => {
+    setTogglingAvailability(true);
+    try {
+      await toggleAvailabilityStatus();
+    } catch (err) {
+      Alert.alert(
+        t.profile.availabilityLabel,
+        err instanceof Error ? err.message : 'Could not update status',
+      );
+    } finally {
+      setTogglingAvailability(false);
+    }
+  };
 
   const nearbyJobs = useMemo(
     () => jobs.filter(j => j.isNearby || j.city === userProfile.city),
@@ -67,10 +185,8 @@ export const HomeScreen: React.FC = () => {
     [jobs],
   );
 
-  const cityLabel =
-    CITY_LABELS[language][userProfile.city as CityName] ||
-    userProfile.city ||
-    t.onboarding.manualMode;
+  const cityLabel = userProfile.city || t.onboarding.manualMode;
+  const isAvailable = userProfile.availabilityStatus === 'Available for Work';
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -87,12 +203,17 @@ export const HomeScreen: React.FC = () => {
               <Text style={styles.blueBadgeText}>BLUE</Text>
             </View>
           </View>
-          <View style={styles.cityRow}>
+          <TouchableOpacity
+            onPress={openCityModal}
+            activeOpacity={0.75}
+            style={styles.cityRow}
+          >
             <MapPin size={11} color={colors.primary.DEFAULT} />
             <Text style={styles.cityText} numberOfLines={1}>
               {cityLabel}
             </Text>
-          </View>
+            <ChevronDown size={12} color={colors.primary.DEFAULT} />
+          </TouchableOpacity>
         </View>
 
         <View style={styles.topActions}>
@@ -120,10 +241,37 @@ export const HomeScreen: React.FC = () => {
       >
         {/* Featured Blue Welcome & Search Card */}
         <View style={styles.heroCard}>
-          <Text style={styles.welcomeTitle}>
-            {t.home.welcomePrefix} {userProfile.firstName}!
-          </Text>
-          <Text style={styles.welcomeSub}>{t.home.readyToWork}</Text>
+          <View style={styles.heroHeaderRow}>
+            <View style={styles.heroTitleCol}>
+              <Text style={styles.welcomeTitle}>
+                {t.home.welcomePrefix} {userProfile.firstName}!
+              </Text>
+              <Text style={styles.welcomeSub}>
+                {userProfile.headline || t.home.readyToWork}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={handleToggleAvailability}
+              disabled={togglingAvailability}
+              activeOpacity={0.85}
+              style={[
+                styles.availPill,
+                isAvailable ? styles.availPillOnline : styles.availPillBusy,
+              ]}
+            >
+              {togglingAvailability ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <CircleCheck
+                  size={13}
+                  color={isAvailable ? '#A7F3D0' : '#FDE68A'}
+                />
+              )}
+              <Text style={styles.availPillText} numberOfLines={1}>
+                {AVAILABILITY_LABELS[language][userProfile.availabilityStatus]}
+              </Text>
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
             onPress={() => navigation.navigate('FindJobsTab')}
@@ -330,6 +478,110 @@ export const HomeScreen: React.FC = () => {
           </View>
         </View>
       </ScrollView>
+
+      {/* City & Location Picker Modal (get_cities + update_location APIs) */}
+      <Modal
+        visible={cityModalOpen}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setCityModalOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {t.onboarding.searchCityLabel}
+              </Text>
+              <TouchableOpacity onPress={() => setCityModalOpen(false)}>
+                <X size={20} color={colors.text.primary} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.modeRow}>
+              {(['Manual City', 'GPS Auto-Detect'] as const).map(mode => {
+                const active = locationMode === mode;
+                return (
+                  <TouchableOpacity
+                    key={mode}
+                    onPress={() => setLocationMode(mode)}
+                    style={[styles.modeBtn, active && styles.modeBtnActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.modeBtnText,
+                        active && styles.modeBtnTextActive,
+                      ]}
+                    >
+                      {mode === 'Manual City'
+                        ? t.onboarding.manualMode
+                        : t.onboarding.gpsMode}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {locationMode === 'Manual City' ? (
+              <SearchableDropdown
+                value={selectedCity}
+                options={cityDropdown.options}
+                onSelect={val => setSelectedCity(val)}
+                onSearchChange={cityDropdown.onSearchChange}
+                loading={cityDropdown.loading}
+                placeholder={t.onboarding.searchCityPh}
+                searchPlaceholder={t.onboarding.searchCityPh}
+                modalTitle={t.onboarding.searchCityLabel}
+                leftIcon={<MapPin size={16} color={colors.primary.DEFAULT} />}
+              />
+            ) : (
+              <View style={styles.gpsBox}>
+                <TouchableOpacity
+                  onPress={handleDetectGps}
+                  style={styles.gpsDetectBtn}
+                >
+                  <Navigation size={16} color={colors.primary.DEFAULT} />
+                  <Text style={styles.gpsDetectText}>
+                    {t.onboarding.detectGpsBtn}
+                  </Text>
+                </TouchableOpacity>
+                <View style={styles.gpsRow}>
+                  <TextInput
+                    value={latitude}
+                    onChangeText={setLatitude}
+                    placeholder="Latitude"
+                    placeholderTextColor={colors.text.muted}
+                    keyboardType="decimal-pad"
+                    style={styles.gpsInput}
+                  />
+                  <TextInput
+                    value={longitude}
+                    onChangeText={setLongitude}
+                    placeholder="Longitude"
+                    placeholderTextColor={colors.text.muted}
+                    keyboardType="decimal-pad"
+                    style={styles.gpsInput}
+                  />
+                </View>
+              </View>
+            )}
+
+            <TouchableOpacity
+              onPress={handleSaveCityModal}
+              disabled={savingLocation}
+              style={[
+                styles.modalSaveBtn,
+                savingLocation && styles.modalSaveDisabled,
+              ]}
+            >
+              {savingLocation ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text style={styles.modalSaveText}>{t.common.saveChanges}</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -434,6 +686,38 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.22,
     shadowRadius: 12,
     elevation: 4,
+  },
+  heroHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  heroTitleCol: {
+    flex: 1,
+  },
+  availPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+  },
+  availPillOnline: {
+    backgroundColor: 'rgba(16, 185, 129, 0.22)',
+    borderColor: 'rgba(167, 243, 208, 0.5)',
+  },
+  availPillBusy: {
+    backgroundColor: 'rgba(245, 158, 11, 0.24)',
+    borderColor: 'rgba(253, 230, 138, 0.55)',
+  },
+  availPillText: {
+    color: colors.text.inverse,
+    fontSize: 11,
+    fontWeight: typography.fontWeight.bold,
+    maxWidth: 130,
   },
   welcomeTitle: {
     color: colors.text.inverse,
@@ -559,5 +843,104 @@ const styles = StyleSheet.create({
   },
   verticalJobs: {
     paddingHorizontal: spacing.md,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: spacing.md,
+    maxHeight: '80%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  modalTitle: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  modeRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
+  modeBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: borderRadius.xl,
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+  },
+  modeBtnActive: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderColor: colors.primary.DEFAULT,
+  },
+  modeBtnText: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  modeBtnTextActive: {
+    color: colors.text.inverse,
+  },
+  gpsBox: {
+    gap: 10,
+    marginBottom: 8,
+  },
+  gpsDetectBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: colors.primary.light,
+    borderColor: colors.primary.soft,
+    borderWidth: 1,
+    borderRadius: borderRadius.xl,
+    paddingVertical: 11,
+  },
+  gpsDetectText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  gpsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  gpsInput: {
+    flex: 1,
+    height: 44,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: 12,
+    fontSize: typography.fontSize.sm,
+    color: colors.text.primary,
+  },
+  modalSaveBtn: {
+    marginTop: 14,
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: borderRadius.xl,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  modalSaveDisabled: {
+    opacity: 0.6,
+  },
+  modalSaveText: {
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
   },
 });

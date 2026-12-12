@@ -19,9 +19,10 @@ import {
 } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
-import { CITIES } from '@/data/mockData';
-import { CITY_LABELS, SUPPORTED_LANGUAGES } from '@/i18n/translations';
+import { useCitySearch } from '@/hooks/useCitySearch';
+import { SUPPORTED_LANGUAGES } from '@/i18n/translations';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { SearchableDropdown } from '@/components/SearchableDropdown';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'Settings'>;
@@ -36,6 +37,7 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
     resetDemoData,
     logout,
   } = useApp();
+  const cityDropdown = useCitySearch(t.common.all);
 
   const handleReset = () => {
     Alert.alert(t.settings.resetConfirmTitle, t.settings.resetConfirmMsg, [
@@ -139,34 +141,27 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
           </View>
         </View>
 
-        {/* Preferred City */}
+        {/* Preferred City (searchable dropdown from get_cities API) */}
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
             <MapPin size={20} color={colors.primary.DEFAULT} />
             <Text style={styles.cardTitle}>{t.settings.cityCard}</Text>
           </View>
 
-          <View style={styles.chipsWrap}>
-            {(['All', ...CITIES] as const).map(c => {
-              const active = settings.preferredCity === c;
-              return (
-                <TouchableOpacity
-                  key={c}
-                  onPress={() => updateSettings({ preferredCity: c })}
-                  style={[styles.chip, active && styles.chipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      active && styles.chipTextActive,
-                    ]}
-                  >
-                    {CITY_LABELS[language][c]}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <SearchableDropdown
+            value={settings.preferredCity}
+            options={cityDropdown.options}
+            onSelect={val => updateSettings({ preferredCity: val })}
+            onSearchChange={cityDropdown.onSearchChange}
+            loading={cityDropdown.loading}
+            placeholder={t.common.all}
+            searchPlaceholder={t.onboarding.searchCityPh}
+            modalTitle={t.settings.cityCard}
+            leftIcon={<MapPin size={16} color={colors.primary.DEFAULT} />}
+            allowClear={settings.preferredCity !== 'All'}
+            onClear={() => updateSettings({ preferredCity: 'All' })}
+            containerStyle={styles.cityDropdown}
+          />
         </View>
 
         {/* Reset & Logout */}
@@ -338,5 +333,8 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xs,
     color: colors.text.muted,
     marginTop: spacing.lg,
+  },
+  cityDropdown: {
+    marginTop: 4,
   },
 });

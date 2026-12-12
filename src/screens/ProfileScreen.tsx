@@ -87,7 +87,8 @@ export const ProfileScreen: React.FC = () => {
   const preferredCityValue =
     settings.preferredCity === 'All'
       ? cityDisplay
-      : CITY_LABELS[language][settings.preferredCity] || settings.preferredCity;
+      : CITY_LABELS[language][settings.preferredCity as CityName] ||
+        settings.preferredCity;
 
   const skillsText =
     language === 'hi' ? userProfile.skillsListHi : userProfile.skillsListEn;
@@ -153,6 +154,11 @@ export const ProfileScreen: React.FC = () => {
               <Text style={styles.workerName}>
                 {userProfile.firstName} {userProfile.lastName}
               </Text>
+              {userProfile.headline ? (
+                <Text style={styles.workerHeadline} numberOfLines={1}>
+                  {userProfile.headline}
+                </Text>
+              ) : null}
               <Text style={styles.workerPhone}>
                 +91 {userProfile.mobile} • {cityDisplay}
               </Text>
@@ -299,8 +305,67 @@ export const ProfileScreen: React.FC = () => {
 
           <View style={styles.skillsDivider} />
           <Text style={styles.fieldLabel}>{t.profile.skillsLabel}</Text>
-          <Text style={styles.skillsValue}>{skillsText}</Text>
+          <Text style={styles.skillsValue}>{skillsText || '—'}</Text>
+          {userProfile.secondaryTrades ? (
+            <>
+              <View style={styles.skillsDivider} />
+              <Text style={styles.fieldLabel}>Secondary Trades</Text>
+              <Text style={styles.skillsValue}>
+                {userProfile.secondaryTrades}
+              </Text>
+            </>
+          ) : null}
+          {userProfile.languagesSpoken ? (
+            <>
+              <View style={styles.skillsDivider} />
+              <Text style={styles.fieldLabel}>Languages Spoken</Text>
+              <Text style={styles.skillsValue}>
+                {userProfile.languagesSpoken}
+              </Text>
+            </>
+          ) : null}
         </View>
+
+        {/* Certifications Card (PDF 5.1 / 5.2) */}
+        {userProfile.certifications.length > 0 ? (
+          <View style={styles.infoCard}>
+            <Text style={styles.infoCardTitle}>Certifications</Text>
+            <View style={styles.cardDivider} />
+            {userProfile.certifications.map((cert, idx) => (
+              <View key={`${cert.certificate_name}-${idx}`} style={styles.docRow}>
+                <Text style={styles.docType}>{cert.certificate_name}</Text>
+                <Text style={styles.docNum}>
+                  {cert.issuing_authority || t.common.verified}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {/* Work History Card (PDF 5.1 / 5.2) */}
+        {userProfile.workHistory.length > 0 ? (
+          <View style={styles.infoCard}>
+            <Text style={styles.infoCardTitle}>Work History</Text>
+            <View style={styles.cardDivider} />
+            {userProfile.workHistory.map((item, idx) => (
+              <View
+                key={`${item.company_name}-${item.start_date}-${idx}`}
+                style={styles.historyRow}
+              >
+                <Text style={styles.docType}>
+                  {item.role_title} • {item.company_name}
+                </Text>
+                <Text style={styles.docNum}>
+                  {item.start_date} –{' '}
+                  {item.employment_status === 'Currently Working'
+                    ? 'Present'
+                    : item.end_date || 'Past Job'}
+                  {item.location ? ` • ${item.location}` : ''}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         {/* Document Locker Summary Card (PDF 5.6) */}
         <View style={styles.infoCard}>
@@ -500,6 +565,12 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.bold,
     color: colors.text.inverse,
   },
+  workerHeadline: {
+    fontSize: typography.fontSize.xs + 1,
+    color: '#EFF6FF',
+    marginTop: 1,
+    fontWeight: typography.fontWeight.semibold,
+  },
   workerPhone: {
     fontSize: typography.fontSize.xs + 1,
     color: '#DBEAFE',
@@ -647,6 +718,9 @@ const styles = StyleSheet.create({
   docNum: {
     fontSize: typography.fontSize.xs + 1,
     color: colors.text.secondary,
+  },
+  historyRow: {
+    paddingVertical: 6,
   },
   emptyDocText: {
     fontSize: typography.fontSize.xs + 1,

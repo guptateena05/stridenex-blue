@@ -79,19 +79,92 @@ const api = axios.create({
   },
 });
 
+async function getAuthHeader(): Promise<string | null> {
+  const [apiKey, apiSecret] = await Promise.all([
+    AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
+    AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
+  ]);
+  if (apiKey && apiSecret) {
+    return `token ${apiKey.trim()}:${apiSecret.trim()}`;
+  }
+  return null;
+}
+
 api.interceptors.request.use(async config => {
   const url = config.url || '';
   if (!GUEST_ROUTES.has(url)) {
-    const [apiKey, apiSecret] = await Promise.all([
-      AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
-      AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
-    ]);
-    if (apiKey && apiSecret) {
-      config.headers.Authorization = `token ${apiKey.trim()}:${apiSecret.trim()}`;
+    const authHeader = await getAuthHeader();
+    if (authHeader) {
+      config.headers.Authorization = authHeader;
     }
   }
   return config;
 });
+
+async function postMultipart<T>(
+  endpoint: string,
+  formData: FormData,
+): Promise<T> {
+  const authHeader = await getAuthHeader();
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+  if (authHeader) {
+    headers.Authorization = authHeader;
+  }
+
+  const response = await fetch(`${API_METHOD_BASE}${endpoint}`, {
+    method: 'POST',
+    headers,
+    body: formData,
+  });
+
+  const text = await response.text();
+  let json: unknown = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    throw new Error(
+      response.ok
+        ? 'Unexpected non-JSON response from server.'
+        : `Upload failed (${response.status})`,
+    );
+  }
+
+  if (!response.ok) {
+    const errBody = json as {
+      message?: { message?: string } | string;
+      _server_messages?: string;
+      exception?: string;
+    };
+    const msgObj = errBody?.message;
+    if (msgObj && typeof msgObj === 'object' && msgObj.message) {
+      throw new Error(msgObj.message);
+    }
+    if (typeof msgObj === 'string' && msgObj.trim()) {
+      throw new Error(msgObj);
+    }
+    if (errBody?._server_messages) {
+      try {
+        const parsed = JSON.parse(errBody._server_messages);
+        if (Array.isArray(parsed) && parsed[0]) {
+          const inner = JSON.parse(parsed[0]);
+          if (inner?.message) throw new Error(String(inner.message));
+        }
+      } catch (innerErr) {
+        if (innerErr instanceof Error && innerErr.message) {
+          throw innerErr;
+        }
+      }
+    }
+    if (typeof errBody?.exception === 'string' && errBody.exception.trim()) {
+      throw new Error(errBody.exception);
+    }
+    throw new Error(`Upload failed (${response.status})`);
+  }
+
+  return json as T;
+}
 
 function extractApiError(err: unknown): string {
   if (axios.isAxiosError(err)) {
@@ -234,8 +307,6 @@ export async function sendRegistrationOtp(mobile_no: string): Promise<{
 export async function verifyRegistrationOtp(
   mobile_no: string,
   otp: string,
-  first_name?: string,
-  last_name?: string,
 ): Promise<{
   mobile_no: string;
   verified: boolean;
@@ -244,14 +315,10 @@ export async function verifyRegistrationOtp(
   message: string;
 }> {
   try {
-    const body: Record<string, string> = { mobile_no, otp };
-    if (first_name?.trim()) {
-      body.first_name = first_name.trim();
-    }
-    if (last_name?.trim()) {
-      body.last_name = last_name.trim();
-    }
-    const res = await api.post(BLUE_ENDPOINTS.VERIFY_OTP, body);
+    const res = await api.post(BLUE_ENDPOINTS.VERIFY_OTP, {
+      mobile_no,
+      otp,
+    });
     const env = unwrapEnvelope<{
       mobile_no: string;
       verified: boolean;
@@ -393,14 +460,18 @@ export async function uploadFrappeFile(
   }
   try {
     const formData = new FormData();
-    formData.append('file', file as unknown as Blob);
+    formData.append('file', {
+      uri: file.uri,
+      name: file.name,
+      type: file.type || 'application/octet-stream',
+    } as unknown as Blob);
     formData.append('is_private', isPrivate ? '1' : '0');
 
-    const res = await api.post(BLUE_ENDPOINTS.UPLOAD_FILE, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    const fileUrl = (res.data as { message?: { file_url?: string } })?.message
-      ?.file_url;
+    const raw = await postMultipart<{ message?: { file_url?: string } }>(
+      BLUE_ENDPOINTS.UPLOAD_FILE,
+      formData,
+    );
+    const fileUrl = raw?.message?.file_url;
     if (!fileUrl || typeof fileUrl !== 'string') {
       throw new Error('File upload did not return file_url.');
     }
@@ -524,17 +595,37 @@ export async function uploadWorkerDocument(payload: {
 }): Promise<WorkerDocumentRow[]> {
   try {
     if (payload.file) {
+      const targetName = payload.file.name || payload.file.uri;
+      if (!isAllowedProfileFileExtension(targetName)) {
+        throw new Error(
+          'Unsupported file format. Allowed: .pdf, .jpg, .jpeg, .png, .doc, .docx',
+        );
+      }
       const formData = new FormData();
       formData.append('document_type', payload.document_type);
       if (payload.masked_number) {
         formData.append('masked_number', payload.masked_number);
       }
-      formData.append('file', payload.file as unknown as Blob);
-      const res = await api.post(BLUE_ENDPOINTS.UPLOAD_DOCUMENT, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      const env = unwrapEnvelope<WorkerDocumentRow[]>(res.data);
+      formData.append('file', {
+        uri: payload.file.uri,
+        name: payload.file.name,
+        type: payload.file.type || 'application/octet-stream',
+      } as unknown as Blob);
+      const raw = await postMultipart<unknown>(
+        BLUE_ENDPOINTS.UPLOAD_DOCUMENT,
+        formData,
+      );
+      const env = unwrapEnvelope<WorkerDocumentRow[]>(raw);
       return env.data;
+    }
+
+    if (
+      payload.document_file &&
+      !isAllowedProfileFileExtension(payload.document_file)
+    ) {
+      throw new Error(
+        'Unsupported file format. Allowed: .pdf, .jpg, .jpeg, .png, .doc, .docx',
+      );
     }
 
     const res = await api.post(BLUE_ENDPOINTS.UPLOAD_DOCUMENT, {

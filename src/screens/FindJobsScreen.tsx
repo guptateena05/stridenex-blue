@@ -16,15 +16,16 @@ import {
 } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ArrowUpDown, Funnel, Search, X } from 'lucide-react-native';
+import { ArrowUpDown, Funnel, MapPin, Search, X } from 'lucide-react-native';
 import { MainStackParamList, MainTabParamList } from '@/navigation/types';
-import { CityName, JobCategoryId, JobListing } from '@/types';
+import { JobCategoryId, JobListing } from '@/types';
 import { useApp } from '@/context/AppContext';
-import { CITIES } from '@/data/mockData';
-import { CATEGORY_LABELS, CITY_LABELS } from '@/i18n/translations';
+import { useCitySearch } from '@/hooks/useCitySearch';
+import { CATEGORY_LABELS } from '@/i18n/translations';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { JobCard } from '@/components/JobCard';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { SearchableDropdown } from '@/components/SearchableDropdown';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type FindNavProp = CompositeNavigationProp<
@@ -43,7 +44,8 @@ const getMonthlyEquivalent = (job: JobListing): number =>
 export const FindJobsScreen: React.FC = () => {
   const navigation = useNavigation<FindNavProp>();
   const route = useRoute<FindRouteProp>();
-  const { language, t, jobs, tradeCategories } = useApp();
+  const { t, jobs, tradeCategories } = useApp();
+  const cityDropdown = useCitySearch(t.common.all);
 
   const [query, setQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState<string>('All');
@@ -191,33 +193,22 @@ export const FindJobsScreen: React.FC = () => {
         {/* Expandable Filter Panel */}
         {showFilters ? (
           <View style={styles.filterPanel}>
-            {/* City Filter */}
+            {/* City Filter (searchable dropdown from get_cities API) */}
             <Text style={styles.filterHeading}>{t.findJobs.cityLabel}</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}
-            >
-              {(['All', ...CITIES] as const).map(city => {
-                const active = selectedCity === city;
-                return (
-                  <TouchableOpacity
-                    key={city}
-                    onPress={() => setSelectedCity(city)}
-                    style={[styles.chip, active && styles.chipActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        active && styles.chipTextActive,
-                      ]}
-                    >
-                      {CITY_LABELS[language][city as CityName | 'All'] || city}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
+            <SearchableDropdown
+              value={selectedCity}
+              options={cityDropdown.options}
+              onSelect={val => setSelectedCity(val)}
+              onSearchChange={cityDropdown.onSearchChange}
+              loading={cityDropdown.loading}
+              placeholder={t.common.all}
+              searchPlaceholder={t.onboarding.searchCityPh}
+              modalTitle={t.findJobs.cityLabel}
+              leftIcon={<MapPin size={16} color={colors.primary.DEFAULT} />}
+              allowClear={selectedCity !== 'All'}
+              onClear={() => setSelectedCity('All')}
+              containerStyle={styles.cityDropdownWrap}
+            />
 
             {/* Category Filter */}
             <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
@@ -488,6 +479,9 @@ const styles = StyleSheet.create({
   },
   filterHeadingGap: {
     marginTop: 12,
+  },
+  cityDropdownWrap: {
+    paddingHorizontal: spacing.md,
   },
   chipsRow: {
     paddingHorizontal: spacing.md,

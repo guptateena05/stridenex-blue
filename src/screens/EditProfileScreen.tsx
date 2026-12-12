@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -12,16 +12,27 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { CircleCheck, Search, Upload } from 'lucide-react-native';
+import { CircleCheck, MapPin, Navigation, Plus, Trash2, Upload } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
-import { CityOption, PayUnit, WorkerDocumentRow } from '@/types';
+import {
+  FileUploadAsset,
+  LocationMode,
+  PayUnit,
+  WorkerCertificationRow,
+  WorkerDocumentRow,
+  WorkerHistoryRow,
+} from '@/types';
 import { useApp } from '@/context/AppContext';
+import { useCitySearch } from '@/hooks/useCitySearch';
 import {
   PAY_UNIT_LABELS,
   SHIFT_LABELS,
 } from '@/i18n/translations';
-import { getCities, isAllowedProfileFileExtension } from '@/api/blueApi';
+import { isAllowedProfileFileExtension } from '@/api/blueApi';
+import { pickUploadAsset } from '@/utils/filePicker';
+import { FilePickerField } from '@/components/FilePickerField';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { SearchableDropdown } from '@/components/SearchableDropdown';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'EditProfile'>;
@@ -43,20 +54,25 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     tradeCategoriesLoading,
     saveRemoteProfile,
     saveRemoteLocation,
+    uploadPrivateFile,
     uploadDocumentToLocker,
   } = useApp();
+  const cityDropdown = useCitySearch();
 
   const [firstName, setFirstName] = useState(userProfile.firstName);
   const [lastName, setLastName] = useState(userProfile.lastName);
   const [primaryTrade, setPrimaryTrade] = useState(
     userProfile.primaryTrade || '',
   );
+  const [secondaryTrades, setSecondaryTrades] = useState(
+    userProfile.secondaryTrades || '',
+  );
   const [headline, setHeadline] = useState(userProfile.headline || '');
   const [yearsExp, setYearsExp] = useState(
-    String(userProfile.yearsOfExperience || 3),
+    String(userProfile.yearsOfExperience || 0),
   );
   const [expectedSalary, setExpectedSalary] = useState(
-    String(userProfile.expectedSalary || 22000),
+    String(userProfile.expectedSalary || 0),
   );
   const [payUnit, setPayUnit] = useState<PayUnit>(
     userProfile.expectedPayUnit || 'Per Month',
@@ -64,61 +80,154 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   const [preferredShift, setPreferredShift] = useState<
     'Day Shift' | 'Night Shift' | 'Rotational Shift'
   >(userProfile.preferredShift || 'Day Shift');
+  const [languagesSpoken, setLanguagesSpoken] = useState(
+    userProfile.languagesSpoken || '',
+  );
   const [skillsInput, setSkillsInput] = useState(
     language === 'hi' ? userProfile.skillsListHi : userProfile.skillsListEn,
   );
+  const [certifications, setCertifications] = useState<
+    WorkerCertificationRow[]
+  >(userProfile.certifications || []);
+  const [workHistory, setWorkHistory] = useState<WorkerHistoryRow[]>(
+    userProfile.workHistory || [],
+  );
 
-  const [cityQuery, setCityQuery] = useState('');
-  const [cityOptions, setCityOptions] = useState<CityOption[]>([]);
-  const [citiesLoading, setCitiesLoading] = useState(false);
+  const [locationMode, setLocationMode] = useState<LocationMode>(
+    userProfile.locationMode || 'Manual City',
+  );
   const [city, setCity] = useState(userProfile.city || 'Pune');
+  const [district, setDistrict] = useState(userProfile.district || '');
+  const [stateName, setStateName] = useState(userProfile.state || '');
   const [areaLocality, setAreaLocality] = useState(
     userProfile.areaLocality || '',
+  );
+  const [latitude, setLatitude] = useState(
+    userProfile.latitude != null ? String(userProfile.latitude) : '',
+  );
+  const [longitude, setLongitude] = useState(
+    userProfile.longitude != null ? String(userProfile.longitude) : '',
+  );
+  const [maxTravelKm, setMaxTravelKm] = useState(
+    String(userProfile.maxTravelKm || 25),
   );
   const [profilePhotoUrl, setProfilePhotoUrl] = useState(
     userProfile.profilePhoto || '',
   );
   const [resumeUrl, setResumeUrl] = useState(userProfile.resumeUrl || '');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingResume, setUploadingResume] = useState(false);
+  const [uploadingCertIdx, setUploadingCertIdx] = useState<number | null>(null);
 
   // Document Locker upload state
   const [docType, setDocType] =
     useState<WorkerDocumentRow['document_type']>('ID Proof');
   const [docNumber, setDocNumber] = useState('');
-  const [docFileUrl, setDocFileUrl] = useState('');
+  const [docPickedFile, setDocPickedFile] = useState<FileUploadAsset | null>(
+    null,
+  );
 
   const [saving, setSaving] = useState(false);
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [docErrorMsg, setDocErrorMsg] = useState<string | null>(null);
+  const [docSavedMsg, setDocSavedMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    const timer = setTimeout(() => {
-      setCitiesLoading(true);
-      getCities(cityQuery, 20)
-        .then(list => {
-          if (active) setCityOptions(list);
-        })
-        .catch(() => {
-          if (active) setCityOptions([]);
-        })
-        .finally(() => {
-          if (active) setCitiesLoading(false);
-        });
-    }, 250);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [cityQuery]);
+  const tradeOptions = tradeCategories.map(item => ({
+    value: item.name,
+    label: item.trade_name || item.name,
+  }));
 
-  const tradeList = tradeCategories.map(item => item.trade_name || item.name);
+  const handleDetectGps = () => {
+    setErrorMsg(null);
+    const navGeo = (
+      globalThis as {
+        navigator?: {
+          geolocation?: {
+            getCurrentPosition: (
+              ok: (pos: { coords: { latitude: number; longitude: number } }) => void,
+              fail: () => void,
+            ) => void;
+          };
+        };
+      }
+    ).navigator?.geolocation;
+
+    if (navGeo) {
+      navGeo.getCurrentPosition(
+        pos => {
+          setLatitude(String(pos.coords.latitude.toFixed(6)));
+          setLongitude(String(pos.coords.longitude.toFixed(6)));
+        },
+        () => {
+          setErrorMsg(t.onboarding.gpsFallbackMsg);
+        },
+      );
+    } else {
+      setErrorMsg(t.onboarding.gpsFallbackMsg);
+    }
+  };
+
+  const addCertificationRow = () => {
+    setCertifications(prev => [
+      ...prev,
+      { certificate_name: '', issuing_authority: '', certificate_file: '' },
+    ]);
+  };
+
+  const updateCertificationRow = (
+    idx: number,
+    patch: Partial<WorkerCertificationRow>,
+  ) => {
+    setCertifications(prev =>
+      prev.map((row, i) => (i === idx ? { ...row, ...patch } : row)),
+    );
+  };
+
+  const removeCertificationRow = (idx: number) => {
+    setCertifications(prev => prev.filter((_, i) => i !== idx));
+  };
+
+  const addWorkHistoryRow = () => {
+    setWorkHistory(prev => [
+      ...prev,
+      {
+        company_name: '',
+        role_title: '',
+        employment_status: 'Currently Working',
+        start_date: '',
+        end_date: '',
+        location: '',
+        work_summary: '',
+      },
+    ]);
+  };
+
+  const updateWorkHistoryRow = (
+    idx: number,
+    patch: Partial<WorkerHistoryRow>,
+  ) => {
+    setWorkHistory(prev =>
+      prev.map((row, i) => (i === idx ? { ...row, ...patch } : row)),
+    );
+  };
+
+  const removeWorkHistoryRow = (idx: number) => {
+    setWorkHistory(prev => prev.filter((_, i) => i !== idx));
+  };
 
   const handleSave = async () => {
     const cleanFirst = firstName.trim();
     const cleanLast = lastName.trim();
     if (!cleanFirst) {
       setErrorMsg(t.signup.errFirstName);
+      return;
+    }
+
+    const parsedMaxKm = Number(maxTravelKm);
+    if (!Number.isFinite(parsedMaxKm) || parsedMaxKm <= 0) {
+      setErrorMsg('Max travel distance (km) must be greater than 0.');
       return;
     }
 
@@ -135,35 +244,124 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       return;
     }
 
+    const cleanCerts = certifications
+      .filter(c => c.certificate_name.trim())
+      .map(c => ({
+        certificate_name: c.certificate_name.trim(),
+        issuing_authority: c.issuing_authority?.trim() || undefined,
+        certificate_file: c.certificate_file?.trim() || undefined,
+      }));
+    for (const cert of cleanCerts) {
+      if (
+        cert.certificate_file &&
+        !isAllowedProfileFileExtension(cert.certificate_file)
+      ) {
+        setErrorMsg(
+          'Certificate file must be .pdf, .jpg, .jpeg, .png, .doc, or .docx',
+        );
+        return;
+      }
+    }
+
+    const cleanWorkHistory: WorkerHistoryRow[] = [];
+    for (const row of workHistory) {
+      if (!row.company_name.trim() && !row.role_title.trim()) continue;
+      if (!row.company_name.trim() || !row.role_title.trim() || !row.start_date.trim()) {
+        setErrorMsg(
+          'Each work history entry requires company name, role title, and start date (YYYY-MM-DD).',
+        );
+        return;
+      }
+      const start = row.start_date.trim();
+      const end =
+        row.employment_status === 'Currently Working'
+          ? undefined
+          : row.end_date?.trim() || undefined;
+      if (end && end < start) {
+        setErrorMsg('Work history end date cannot be earlier than start date.');
+        return;
+      }
+      cleanWorkHistory.push({
+        company_name: row.company_name.trim(),
+        role_title: row.role_title.trim(),
+        employment_status: row.employment_status,
+        start_date: start,
+        end_date: end,
+        location: row.location?.trim() || undefined,
+        work_summary: row.work_summary?.trim() || undefined,
+      });
+    }
+
+    if (locationMode === 'GPS Auto-Detect') {
+      const latNum = parseFloat(latitude);
+      const lngNum = parseFloat(longitude);
+      if (Number.isNaN(latNum) || Number.isNaN(lngNum)) {
+        setErrorMsg(t.onboarding.gpsFallbackMsg);
+        return;
+      }
+    } else if (!city.trim()) {
+      setErrorMsg(t.onboarding.searchCityLabel);
+      return;
+    }
+
     setErrorMsg(null);
     setSavedMsg(null);
     setSaving(true);
     try {
       const fullName = `${cleanFirst} ${cleanLast}`.trim();
+      const existingProficiencies = new Map(
+        (userProfile.skills || []).map(s => [
+          s.skill_name.trim().toLowerCase(),
+          s.proficiency,
+        ]),
+      );
       const skillRows = skillsInput
         .split(',')
         .map(s => s.trim())
         .filter(Boolean)
-        .map(skill_name => ({ skill_name, proficiency: 'Experienced' }));
+        .map(skill_name => ({
+          skill_name,
+          proficiency:
+            existingProficiencies.get(skill_name.toLowerCase()) ||
+            'Experienced',
+        }));
 
       await saveRemoteProfile({
         full_name: fullName,
-        primary_trade: primaryTrade,
+        primary_trade: primaryTrade || undefined,
+        secondary_trades: secondaryTrades.trim() || undefined,
         headline: headline.trim() || undefined,
         years_of_experience: Number(yearsExp) || 0,
-        expected_pay_amount: Number(expectedSalary) || 22000,
+        expected_pay_amount: Number(expectedSalary) || 0,
         expected_pay_unit: payUnit,
         preferred_shift: preferredShift,
+        max_travel_km: parsedMaxKm,
+        languages_spoken: languagesSpoken.trim() || undefined,
         profile_photo: cleanPhotoUrl || undefined,
         resume: cleanResumeUrl || undefined,
         skills: skillRows,
+        certifications: cleanCerts,
+        work_history: cleanWorkHistory,
       });
 
-      await saveRemoteLocation({
-        location_mode: 'Manual City',
-        city,
-        area_locality: areaLocality.trim() || undefined,
-      });
+      if (locationMode === 'GPS Auto-Detect') {
+        await saveRemoteLocation({
+          location_mode: 'GPS Auto-Detect',
+          latitude: parseFloat(latitude),
+          longitude: parseFloat(longitude),
+          area_locality: areaLocality.trim() || undefined,
+          max_travel_km: parsedMaxKm,
+        });
+      } else {
+        await saveRemoteLocation({
+          location_mode: 'Manual City',
+          city: city.trim(),
+          district: district.trim() || undefined,
+          state: stateName.trim() || undefined,
+          area_locality: areaLocality.trim() || undefined,
+          max_travel_km: parsedMaxKm,
+        });
+      }
 
       setSavedMsg(t.editProfile.savedSuccess);
     } catch (err) {
@@ -173,25 +371,91 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
+  const handlePickPhoto = async () => {
+    setErrorMsg(null);
+    try {
+      const asset = await pickUploadAsset('image');
+      if (!asset) return;
+      setUploadingPhoto(true);
+      const fileUrl = await uploadPrivateFile(asset);
+      setProfilePhotoUrl(fileUrl);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Failed uploading profile photo',
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handlePickResume = async () => {
+    setErrorMsg(null);
+    try {
+      const asset = await pickUploadAsset('document');
+      if (!asset) return;
+      setUploadingResume(true);
+      const fileUrl = await uploadPrivateFile(asset);
+      setResumeUrl(fileUrl);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Failed uploading resume',
+      );
+    } finally {
+      setUploadingResume(false);
+    }
+  };
+
+  const handlePickCertFile = async (idx: number) => {
+    setErrorMsg(null);
+    try {
+      const asset = await pickUploadAsset('document');
+      if (!asset) return;
+      setUploadingCertIdx(idx);
+      const fileUrl = await uploadPrivateFile(asset);
+      updateCertificationRow(idx, { certificate_file: fileUrl });
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Failed uploading certificate',
+      );
+    } finally {
+      setUploadingCertIdx(null);
+    }
+  };
+
+  const handlePickDocFile = async () => {
+    setDocErrorMsg(null);
+    setDocSavedMsg(null);
+    try {
+      const asset = await pickUploadAsset('document');
+      if (asset) {
+        setDocPickedFile(asset);
+      }
+    } catch (err) {
+      setDocErrorMsg(
+        err instanceof Error ? err.message : 'Could not pick file',
+      );
+    }
+  };
+
   const handleUploadDoc = async () => {
-    if (!docFileUrl.trim()) {
-      setErrorMsg('Please enter document file path or URL.');
+    if (!docPickedFile) {
+      setDocErrorMsg('Please choose a document file to upload.');
       return;
     }
-    setErrorMsg(null);
-    setSavedMsg(null);
+    setDocErrorMsg(null);
+    setDocSavedMsg(null);
     setUploadingDoc(true);
     try {
       await uploadDocumentToLocker({
         document_type: docType,
         masked_number: docNumber.trim() || undefined,
-        document_file: docFileUrl.trim(),
+        file: docPickedFile,
       });
       setDocNumber('');
-      setDocFileUrl('');
-      setSavedMsg(t.editProfile.docSuccess);
+      setDocPickedFile(null);
+      setDocSavedMsg(t.editProfile.docSuccess);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Upload failed');
+      setDocErrorMsg(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploadingDoc(false);
     }
@@ -343,7 +607,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
             />
 
             <Text style={styles.label}>{t.editProfile.skill}</Text>
-            {tradeCategoriesLoading && tradeList.length === 0 ? (
+            {tradeCategoriesLoading && tradeOptions.length === 0 ? (
               <ActivityIndicator
                 size="small"
                 color={colors.primary.DEFAULT}
@@ -351,12 +615,12 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               />
             ) : (
               <View style={styles.chipsWrap}>
-                {tradeList.map(tr => {
-                  const active = primaryTrade === tr;
+                {tradeOptions.map(opt => {
+                  const active = primaryTrade === opt.value;
                   return (
                     <TouchableOpacity
-                      key={tr}
-                      onPress={() => setPrimaryTrade(tr)}
+                      key={opt.value}
+                      onPress={() => setPrimaryTrade(opt.value)}
                       style={[styles.chip, active && styles.chipActive]}
                     >
                       <Text
@@ -365,7 +629,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                           active && styles.chipTextActive,
                         ]}
                       >
-                        {tr}
+                        {opt.label}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -373,83 +637,366 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             )}
 
-            <Text style={styles.label}>{t.editProfile.city}</Text>
-            <View style={styles.searchWrap}>
-              <Search size={17} color={colors.primary.DEFAULT} />
-              <TextInput
-                value={cityQuery}
-                onChangeText={setCityQuery}
-                placeholder={t.onboarding.searchCityPh}
-                placeholderTextColor={colors.text.muted}
-                multiline={false}
-                numberOfLines={1}
-                style={styles.searchInput}
-              />
+            <Text style={styles.label}>Secondary Trades (Optional)</Text>
+            <TextInput
+              value={secondaryTrades}
+              onChangeText={setSecondaryTrades}
+              placeholder="e.g. Welding, Grinding"
+              placeholderTextColor={colors.text.muted}
+              multiline={false}
+              numberOfLines={1}
+              style={styles.input}
+            />
+
+            <Text style={styles.label}>Languages Spoken (Optional)</Text>
+            <TextInput
+              value={languagesSpoken}
+              onChangeText={setLanguagesSpoken}
+              placeholder="e.g. Hindi, Marathi"
+              placeholderTextColor={colors.text.muted}
+              multiline={false}
+              numberOfLines={1}
+              style={styles.input}
+            />
+
+            <Text style={styles.label}>Location Mode</Text>
+            <View style={styles.chipsWrap}>
+              {(['Manual City', 'GPS Auto-Detect'] as const).map(mode => {
+                const active = locationMode === mode;
+                return (
+                  <TouchableOpacity
+                    key={mode}
+                    onPress={() => setLocationMode(mode)}
+                    style={[styles.chip, active && styles.chipActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        active && styles.chipTextActive,
+                      ]}
+                    >
+                      {mode === 'Manual City'
+                        ? t.onboarding.manualMode
+                        : t.onboarding.gpsMode}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
-            {citiesLoading ? (
-              <ActivityIndicator
-                size="small"
-                color={colors.primary.DEFAULT}
-                style={styles.inlineLoader}
-              />
+
+            {locationMode === 'Manual City' ? (
+              <>
+                <SearchableDropdown
+                  label={t.editProfile.city}
+                  value={city}
+                  options={cityDropdown.options}
+                  onSelect={val => setCity(val)}
+                  onSearchChange={cityDropdown.onSearchChange}
+                  loading={cityDropdown.loading}
+                  placeholder={t.onboarding.searchCityPh}
+                  searchPlaceholder={t.onboarding.searchCityPh}
+                  modalTitle={t.editProfile.city}
+                  leftIcon={
+                    <MapPin size={16} color={colors.primary.DEFAULT} />
+                  }
+                />
+
+                <View style={styles.row2}>
+                  <View style={styles.col}>
+                    <Text style={styles.label}>District (Optional)</Text>
+                    <TextInput
+                      value={district}
+                      onChangeText={setDistrict}
+                      placeholder="e.g. Pune"
+                      placeholderTextColor={colors.text.muted}
+                      multiline={false}
+                      numberOfLines={1}
+                      style={styles.input}
+                    />
+                  </View>
+                  <View style={styles.col}>
+                    <Text style={styles.label}>State (Optional)</Text>
+                    <TextInput
+                      value={stateName}
+                      onChangeText={setStateName}
+                      placeholder="e.g. Maharashtra"
+                      placeholderTextColor={colors.text.muted}
+                      multiline={false}
+                      numberOfLines={1}
+                      style={styles.input}
+                    />
+                  </View>
+                </View>
+              </>
             ) : (
-              <View style={styles.chipsWrap}>
-                {cityOptions.map(item => {
-                  const active = city === item.name;
-                  return (
-                    <TouchableOpacity
-                      key={item.name}
-                      onPress={() => setCity(item.name)}
-                      style={[styles.chip, active && styles.chipActive]}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          active && styles.chipTextActive,
-                        ]}
-                      >
-                        {item.name}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+              <>
+                <TouchableOpacity
+                  onPress={handleDetectGps}
+                  style={styles.docBtn}
+                  activeOpacity={0.85}
+                >
+                  <Navigation size={16} color={colors.primary.DEFAULT} />
+                  <Text style={styles.docBtnText}>
+                    {t.onboarding.detectGpsBtn}
+                  </Text>
+                </TouchableOpacity>
+                <View style={styles.row2}>
+                  <View style={styles.col}>
+                    <Text style={styles.label}>{t.onboarding.latLabel}</Text>
+                    <TextInput
+                      value={latitude}
+                      onChangeText={setLatitude}
+                      placeholder="18.5204"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="decimal-pad"
+                      multiline={false}
+                      numberOfLines={1}
+                      style={styles.input}
+                    />
+                  </View>
+                  <View style={styles.col}>
+                    <Text style={styles.label}>{t.onboarding.lngLabel}</Text>
+                    <TextInput
+                      value={longitude}
+                      onChangeText={setLongitude}
+                      placeholder="73.8567"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="decimal-pad"
+                      multiline={false}
+                      numberOfLines={1}
+                      style={styles.input}
+                    />
+                  </View>
+                </View>
+              </>
             )}
 
-            <Text style={styles.label}>{t.editProfile.areaLabel}</Text>
-            <TextInput
-              value={areaLocality}
-              onChangeText={setAreaLocality}
-              placeholder={t.onboarding.areaPh}
-              placeholderTextColor={colors.text.muted}
-              multiline={false}
-              numberOfLines={1}
-              style={styles.input}
+            <View style={styles.row2}>
+              <View style={styles.col}>
+                <Text style={styles.label}>{t.editProfile.areaLabel}</Text>
+                <TextInput
+                  value={areaLocality}
+                  onChangeText={setAreaLocality}
+                  placeholder={t.onboarding.areaPh}
+                  placeholderTextColor={colors.text.muted}
+                  multiline={false}
+                  numberOfLines={1}
+                  style={styles.input}
+                />
+              </View>
+              <View style={styles.col}>
+                <Text style={styles.label}>{t.onboarding.maxTravelLabel}</Text>
+                <TextInput
+                  value={maxTravelKm}
+                  onChangeText={v => setMaxTravelKm(v.replace(/\D/g, ''))}
+                  placeholder="25"
+                  placeholderTextColor={colors.text.muted}
+                  keyboardType="number-pad"
+                  multiline={false}
+                  numberOfLines={1}
+                  style={styles.input}
+                />
+              </View>
+            </View>
+
+            <FilePickerField
+              label="Profile Photo (Optional)"
+              fileName={profilePhotoUrl}
+              placeholder="Select photo (.jpg, .png)"
+              loading={uploadingPhoto}
+              onPick={handlePickPhoto}
+              onClear={() => setProfilePhotoUrl('')}
             />
 
-            <Text style={styles.label}>{t.editProfile.profilePhotoLabel}</Text>
-            <TextInput
-              value={profilePhotoUrl}
-              onChangeText={setProfilePhotoUrl}
-              placeholder={t.editProfile.profilePhotoPh}
-              placeholderTextColor={colors.text.muted}
-              autoCapitalize="none"
-              multiline={false}
-              numberOfLines={1}
-              style={styles.input}
+            <FilePickerField
+              label="Resume File (Optional)"
+              fileName={resumeUrl}
+              placeholder="Select resume (.pdf, .doc, .docx, image)"
+              loading={uploadingResume}
+              onPick={handlePickResume}
+              onClear={() => setResumeUrl('')}
             />
 
-            <Text style={styles.label}>{t.editProfile.resumeLabel}</Text>
-            <TextInput
-              value={resumeUrl}
-              onChangeText={setResumeUrl}
-              placeholder={t.editProfile.resumePh}
-              placeholderTextColor={colors.text.muted}
-              autoCapitalize="none"
-              multiline={false}
-              numberOfLines={1}
-              style={styles.input}
-            />
+            {/* Certifications (PDF 5.2) */}
+            <View style={styles.subHeaderRow}>
+              <Text style={styles.label}>Certifications</Text>
+              <TouchableOpacity
+                onPress={addCertificationRow}
+                style={styles.addMiniBtn}
+                activeOpacity={0.8}
+              >
+                <Plus size={14} color={colors.primary.DEFAULT} />
+                <Text style={styles.addMiniBtnText}>Add</Text>
+              </TouchableOpacity>
+            </View>
+            {certifications.map((cert, idx) => (
+              <View key={idx} style={styles.childBox}>
+                <View style={styles.childBoxHeader}>
+                  <Text style={styles.childBoxTitle}>
+                    Certificate #{idx + 1}
+                  </Text>
+                  <TouchableOpacity onPress={() => removeCertificationRow(idx)}>
+                    <Trash2 size={16} color={colors.status.dangerText} />
+                  </TouchableOpacity>
+                </View>
+                <TextInput
+                  value={cert.certificate_name}
+                  onChangeText={v =>
+                    updateCertificationRow(idx, { certificate_name: v })
+                  }
+                  placeholder="Certificate Name (e.g. ITI Machinist)"
+                  placeholderTextColor={colors.text.muted}
+                  multiline={false}
+                  numberOfLines={1}
+                  style={styles.input}
+                />
+                <TextInput
+                  value={cert.issuing_authority || ''}
+                  onChangeText={v =>
+                    updateCertificationRow(idx, { issuing_authority: v })
+                  }
+                  placeholder="Issuing Authority (e.g. NCVT)"
+                  placeholderTextColor={colors.text.muted}
+                  multiline={false}
+                  numberOfLines={1}
+                  style={[styles.input, styles.docInputGap]}
+                />
+                <FilePickerField
+                  fileName={cert.certificate_file}
+                  placeholder="Attach certificate (.pdf, image, .doc)"
+                  loading={uploadingCertIdx === idx}
+                  onPick={() => handlePickCertFile(idx)}
+                  onClear={() =>
+                    updateCertificationRow(idx, { certificate_file: '' })
+                  }
+                  containerStyle={styles.docInputGap}
+                />
+              </View>
+            ))}
+
+            {/* Work History (PDF 5.2) */}
+            <View style={styles.subHeaderRow}>
+              <Text style={styles.label}>Work History</Text>
+              <TouchableOpacity
+                onPress={addWorkHistoryRow}
+                style={styles.addMiniBtn}
+                activeOpacity={0.8}
+              >
+                <Plus size={14} color={colors.primary.DEFAULT} />
+                <Text style={styles.addMiniBtnText}>Add</Text>
+              </TouchableOpacity>
+            </View>
+            {workHistory.map((item, idx) => (
+              <View key={idx} style={styles.childBox}>
+                <View style={styles.childBoxHeader}>
+                  <Text style={styles.childBoxTitle}>Job #{idx + 1}</Text>
+                  <TouchableOpacity onPress={() => removeWorkHistoryRow(idx)}>
+                    <Trash2 size={16} color={colors.status.dangerText} />
+                  </TouchableOpacity>
+                </View>
+                <TextInput
+                  value={item.company_name}
+                  onChangeText={v =>
+                    updateWorkHistoryRow(idx, { company_name: v })
+                  }
+                  placeholder="Company Name (e.g. Apex Precision)"
+                  placeholderTextColor={colors.text.muted}
+                  multiline={false}
+                  numberOfLines={1}
+                  style={styles.input}
+                />
+                <TextInput
+                  value={item.role_title}
+                  onChangeText={v =>
+                    updateWorkHistoryRow(idx, { role_title: v })
+                  }
+                  placeholder="Role Title (e.g. CNC Operator)"
+                  placeholderTextColor={colors.text.muted}
+                  multiline={false}
+                  numberOfLines={1}
+                  style={[styles.input, styles.docInputGap]}
+                />
+                <View style={[styles.chipsWrap, styles.docInputGap]}>
+                  {(['Currently Working', 'Past Job'] as const).map(st => {
+                    const active = item.employment_status === st;
+                    return (
+                      <TouchableOpacity
+                        key={st}
+                        onPress={() =>
+                          updateWorkHistoryRow(idx, {
+                            employment_status: st,
+                            end_date:
+                              st === 'Currently Working' ? '' : item.end_date,
+                          })
+                        }
+                        style={[styles.chip, active && styles.chipActive]}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            active && styles.chipTextActive,
+                          ]}
+                        >
+                          {st}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+                <View style={styles.row2}>
+                  <View style={styles.col}>
+                    <TextInput
+                      value={item.start_date}
+                      onChangeText={v =>
+                        updateWorkHistoryRow(idx, { start_date: v })
+                      }
+                      placeholder="Start YYYY-MM-DD"
+                      placeholderTextColor={colors.text.muted}
+                      multiline={false}
+                      numberOfLines={1}
+                      style={[styles.input, styles.docInputGap]}
+                    />
+                  </View>
+                  {item.employment_status === 'Past Job' ? (
+                    <View style={styles.col}>
+                      <TextInput
+                        value={item.end_date || ''}
+                        onChangeText={v =>
+                          updateWorkHistoryRow(idx, { end_date: v })
+                        }
+                        placeholder="End YYYY-MM-DD"
+                        placeholderTextColor={colors.text.muted}
+                        multiline={false}
+                        numberOfLines={1}
+                        style={[styles.input, styles.docInputGap]}
+                      />
+                    </View>
+                  ) : null}
+                </View>
+                <TextInput
+                  value={item.location || ''}
+                  onChangeText={v =>
+                    updateWorkHistoryRow(idx, { location: v })
+                  }
+                  placeholder="Location (e.g. Chakan, Pune)"
+                  placeholderTextColor={colors.text.muted}
+                  multiline={false}
+                  numberOfLines={1}
+                  style={[styles.input, styles.docInputGap]}
+                />
+                <TextInput
+                  value={item.work_summary || ''}
+                  onChangeText={v =>
+                    updateWorkHistoryRow(idx, { work_summary: v })
+                  }
+                  placeholder="Work Summary (Optional)"
+                  placeholderTextColor={colors.text.muted}
+                  multiline={false}
+                  numberOfLines={1}
+                  style={[styles.input, styles.docInputGap]}
+                />
+              </View>
+            ))}
 
             <TouchableOpacity
               onPress={handleSave}
@@ -470,6 +1017,19 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
             <Text style={styles.sectionHeading}>
               {t.editProfile.docSectionTitle}
             </Text>
+
+            {docErrorMsg ? (
+              <View style={[styles.errorBanner, styles.docBannerGap]}>
+                <Text style={styles.errorText}>{docErrorMsg}</Text>
+              </View>
+            ) : null}
+
+            {docSavedMsg ? (
+              <View style={[styles.successBanner, styles.docBannerGap]}>
+                <CircleCheck size={18} color={colors.status.successText} />
+                <Text style={styles.successText}>{docSavedMsg}</Text>
+              </View>
+            ) : null}
 
             <Text style={styles.label}>{t.editProfile.docTypeLabel}</Text>
             <View style={styles.chipsWrap}>
@@ -503,15 +1063,13 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               numberOfLines={1}
               style={[styles.input, styles.docInputGap]}
             />
-            <TextInput
-              value={docFileUrl}
-              onChangeText={setDocFileUrl}
-              placeholder={t.editProfile.docFilePh}
-              placeholderTextColor={colors.text.muted}
-              autoCapitalize="none"
-              multiline={false}
-              numberOfLines={1}
-              style={[styles.input, styles.docInputGap]}
+
+            <FilePickerField
+              label="Document File"
+              fileName={docPickedFile?.name}
+              placeholder="Choose file (.pdf, .jpg, .png, .doc, .docx)"
+              onPick={handlePickDocFile}
+              onClear={() => setDocPickedFile(null)}
             />
 
             <TouchableOpacity
@@ -530,6 +1088,27 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                 </>
               )}
             </TouchableOpacity>
+
+            {userProfile.documents.length > 0 ? (
+              <View style={styles.uploadedDocsList}>
+                <Text style={styles.uploadedDocsTitle}>
+                  Uploaded Documents ({userProfile.documents.length})
+                </Text>
+                {userProfile.documents.map((doc, idx) => (
+                  <View key={doc.name || idx} style={styles.uploadedDocRow}>
+                    <View style={styles.uploadedDocInfo}>
+                      <Text style={styles.uploadedDocType}>
+                        {doc.document_type}
+                      </Text>
+                      <Text style={styles.uploadedDocMeta} numberOfLines={1}>
+                        {doc.masked_number || doc.document_file || doc.uploaded_on || t.common.verified}
+                      </Text>
+                    </View>
+                    <CircleCheck size={16} color={colors.status.successText} />
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -617,24 +1196,46 @@ const styles = StyleSheet.create({
   docInputGap: {
     marginTop: 10,
   },
-  searchWrap: {
+  docBannerGap: {
+    marginTop: 10,
+    marginBottom: 4,
+  },
+  uploadedDocsList: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+    gap: 8,
+  },
+  uploadedDocsTitle: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.secondary,
+  },
+  uploadedDocRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
     backgroundColor: '#F8FAFC',
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: borderRadius.xl,
+    borderRadius: borderRadius.lg,
     paddingHorizontal: 12,
-    marginBottom: 8,
+    paddingVertical: 10,
+    gap: 8,
   },
-  searchInput: {
+  uploadedDocInfo: {
     flex: 1,
-    height: 44,
-    paddingVertical: 0,
-    textAlignVertical: 'center',
-    fontSize: typography.fontSize.sm + 1,
+  },
+  uploadedDocType: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
+  },
+  uploadedDocMeta: {
+    fontSize: typography.fontSize.xs,
+    color: colors.text.secondary,
+    marginTop: 2,
   },
   chipsWrap: {
     flexDirection: 'row',
@@ -697,5 +1298,54 @@ const styles = StyleSheet.create({
   inlineLoader: {
     alignSelf: 'flex-start',
     marginVertical: 6,
+  },
+  row2: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  col: {
+    flex: 1,
+  },
+  subHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
+  addMiniBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primary.light,
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.full,
+    marginTop: 8,
+  },
+  addMiniBtnText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  childBox: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: borderRadius.xl,
+    padding: 10,
+    marginTop: 6,
+  },
+  childBoxHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  childBoxTitle: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.secondary,
   },
 });

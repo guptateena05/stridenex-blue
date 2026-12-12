@@ -61,12 +61,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
 
   useEffect(() => {
     if (tradeCategories.length > 0) {
-      setSelectedTrade(
-        prev =>
-          prev ||
-          tradeCategories[0].trade_name ||
-          tradeCategories[0].name,
-      );
+      setSelectedTrade(prev => prev || tradeCategories[0].name);
     }
   }, [tradeCategories]);
 
@@ -107,10 +102,6 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const handleVerifyOtp = async () => {
     setErrorMsg(null);
     setInfoMsg(null);
-    if (!firstName.trim()) {
-      setErrorMsg(t.auth.errFirstName);
-      return;
-    }
     if (!isMobileValid) {
       setErrorMsg(t.auth.errMobile);
       return;
@@ -121,12 +112,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     }
     setVerifyingOtp(true);
     try {
-      const res = await verifyRegistrationOtp(
-        cleanMobile,
-        otp.trim(),
-        firstName.trim(),
-        lastName.trim() || undefined,
-      );
+      const res = await verifyRegistrationOtp(cleanMobile, otp.trim());
       setVerifiedToken(res.verified_token);
       setOtpCooldown(0);
       setInfoMsg(t.auth.otpVerifiedInfo);
