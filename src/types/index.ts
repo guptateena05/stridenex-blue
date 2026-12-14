@@ -48,9 +48,11 @@ export interface CityOption {
   name: string;
 }
 
+export type SkillProficiency = 'Beginner' | 'Intermediate' | 'Expert';
+
 export interface WorkerSkillRow {
   skill_name: string;
-  proficiency: string;
+  proficiency: SkillProficiency | string;
 }
 
 export interface WorkerCertificationRow {

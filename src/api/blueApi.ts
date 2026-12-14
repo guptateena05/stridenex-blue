@@ -55,6 +55,8 @@ export const BLUE_ENDPOINTS = {
     'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.update_location',
   UPLOAD_DOCUMENT:
     'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.upload_document',
+  DELETE_DOCUMENT:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.delete_document',
   // 5.2 Built-in Frappe file upload for resume, profile_photo, certificate_file
   UPLOAD_FILE: 'upload_file',
   // Phase 2: Notifications & Jobs (Stridenex Blue role)
@@ -99,7 +101,7 @@ const api = axios.create({
   },
 });
 
-async function getAuthHeader(): Promise<string | null> {
+export async function getAuthHeader(): Promise<string | null> {
   const [apiKey, apiSecret] = await Promise.all([
     AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
     AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
@@ -108,6 +110,23 @@ async function getAuthHeader(): Promise<string | null> {
     return `token ${apiKey.trim()}:${apiSecret.trim()}`;
   }
   return null;
+}
+
+export function resolveFrappeFileUrl(filePath?: string | null): string {
+  const clean = (filePath || '').trim();
+  if (!clean) return '';
+
+  if (clean.startsWith('/private/')) {
+    return `${API_METHOD_BASE}download_file?file_url=${encodeURIComponent(clean)}`;
+  }
+  if (clean.startsWith(`${API_DOMAIN}/private/`)) {
+    const relPath = clean.slice(API_DOMAIN.length);
+    return `${API_METHOD_BASE}download_file?file_url=${encodeURIComponent(relPath)}`;
+  }
+
+  const encoded = clean.includes(' ') ? encodeURI(clean) : clean;
+  if (/^https?:\/\//i.test(encoded)) return encoded;
+  return `${API_DOMAIN}${encoded.startsWith('/') ? encoded : `/${encoded}`}`;
 }
 
 api.interceptors.request.use(async config => {
@@ -512,8 +531,8 @@ export interface UpdateProfilePayload {
   preferred_shift?: string;
   max_travel_km?: number;
   languages_spoken?: string;
-  profile_photo?: string;
-  resume?: string;
+  profile_photo?: string | null;
+  resume?: string | null;
   skills?: WorkerSkillRow[];
   certifications?: WorkerCertificationRow[];
   work_history?: WorkerHistoryRow[];
@@ -606,8 +625,9 @@ export async function updateWorkerLocation(
   }
 }
 
-// 5.6 Upload Document to Document Locker
+// 5.6 Upload or Replace Document in Document Locker
 export async function uploadWorkerDocument(payload: {
+  document_id?: string;
   document_type: WorkerDocumentRow['document_type'];
   masked_number?: string;
   document_file?: string;
@@ -622,6 +642,9 @@ export async function uploadWorkerDocument(payload: {
         );
       }
       const formData = new FormData();
+      if (payload.document_id) {
+        formData.append('document_id', payload.document_id);
+      }
       formData.append('document_type', payload.document_type);
       if (payload.masked_number) {
         formData.append('masked_number', payload.masked_number);
@@ -649,9 +672,25 @@ export async function uploadWorkerDocument(payload: {
     }
 
     const res = await api.post(BLUE_ENDPOINTS.UPLOAD_DOCUMENT, {
+      document_id: payload.document_id || undefined,
       document_type: payload.document_type,
       masked_number: payload.masked_number || undefined,
       document_file: payload.document_file,
+    });
+    const env = unwrapEnvelope<WorkerDocumentRow[]>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// 5.7 Delete Document from Document Locker
+export async function deleteWorkerDocument(
+  document_id: string,
+): Promise<WorkerDocumentRow[]> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.DELETE_DOCUMENT, {
+      document_id,
     });
     const env = unwrapEnvelope<WorkerDocumentRow[]>(res.data);
     return env.data;

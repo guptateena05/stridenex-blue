@@ -20,10 +20,12 @@ import {
 } from '@/i18n/translations';
 import { isAllowedProfileFileExtension } from '@/api/blueApi';
 import { pickUploadAsset } from '@/utils/filePicker';
+import { detectCurrentCoordinates } from '@/utils/geolocation';
 import { FilePickerField } from '@/components/FilePickerField';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
-import { LocationMode, PayUnit } from '@/types';
+import { SkillsEditor } from '@/components/SkillsEditor';
+import { LocationMode, PayUnit, WorkerSkillRow } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 export const OnboardingScreen: React.FC = () => {
@@ -61,6 +63,13 @@ export const OnboardingScreen: React.FC = () => {
   const [preferredShift, setPreferredShift] = useState<
     'Day Shift' | 'Night Shift' | 'Rotational Shift'
   >(userProfile.preferredShift || 'Day Shift');
+  const [skills, setSkills] = useState<WorkerSkillRow[]>(
+    userProfile.skills || [],
+  );
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState(
+    userProfile.profilePhoto || '',
+  );
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [resumeUrl, setResumeUrl] = useState(userProfile.resumeUrl || '');
   const [uploadingResume, setUploadingResume] = useState(false);
 
@@ -78,6 +87,7 @@ export const OnboardingScreen: React.FC = () => {
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
 
+  const [detectingGps, setDetectingGps] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
@@ -98,6 +108,12 @@ export const OnboardingScreen: React.FC = () => {
     if (userProfile.city) {
       setSelectedCity(prev => prev || userProfile.city);
     }
+    if (userProfile.skills && userProfile.skills.length > 0) {
+      setSkills(prev => (prev.length > 0 ? prev : userProfile.skills));
+    }
+    if (userProfile.profilePhoto) {
+      setProfilePhotoUrl(prev => prev || userProfile.profilePhoto || '');
+    }
   }, [
     userProfile.workerId,
     userProfile.primaryTrade,
@@ -105,12 +121,31 @@ export const OnboardingScreen: React.FC = () => {
     userProfile.yearsOfExperience,
     userProfile.expectedSalary,
     userProfile.city,
+    userProfile.skills,
+    userProfile.profilePhoto,
   ]);
 
   const tradeOptions = tradeCategories.map(item => ({
     value: item.name,
     label: item.trade_name || item.name,
   }));
+
+  const handlePickPhoto = async () => {
+    setErrorMsg(null);
+    try {
+      const asset = await pickUploadAsset('image');
+      if (!asset) return;
+      setUploadingPhoto(true);
+      const fileUrl = await uploadPrivateFile(asset);
+      setProfilePhotoUrl(fileUrl);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Failed uploading profile photo',
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const handlePickResume = async () => {
     setErrorMsg(null);
@@ -131,13 +166,26 @@ export const OnboardingScreen: React.FC = () => {
 
   const handleSaveStep1 = async () => {
     setErrorMsg(null);
+    const cleanPhoto = profilePhotoUrl.trim();
     const cleanResume = resumeUrl.trim();
+    if (cleanPhoto && !isAllowedProfileFileExtension(cleanPhoto)) {
+      setErrorMsg(
+        'Profile photo must be .pdf, .jpg, .jpeg, .png, .doc, or .docx',
+      );
+      return;
+    }
     if (cleanResume && !isAllowedProfileFileExtension(cleanResume)) {
       setErrorMsg('Resume must be .pdf, .jpg, .jpeg, .png, .doc, or .docx');
       return;
     }
     setSaving(true);
     try {
+      const skillRows = skills
+        .map(s => ({
+          skill_name: s.skill_name.trim(),
+          proficiency: s.proficiency || 'Beginner',
+        }))
+        .filter(s => s.skill_name.length > 0);
       await saveRemoteProfile({
         primary_trade: primaryTrade || undefined,
         headline: headline.trim() || undefined,
@@ -147,7 +195,9 @@ export const OnboardingScreen: React.FC = () => {
           : 0,
         expected_pay_unit: payUnit,
         preferred_shift: preferredShift,
-        resume: cleanResume || undefined,
+        skills: skillRows.length > 0 ? skillRows : undefined,
+        profile_photo: cleanPhoto || null,
+        resume: cleanResume || null,
       });
       setStep(2);
     } catch (err) {
@@ -159,33 +209,20 @@ export const OnboardingScreen: React.FC = () => {
     }
   };
 
-  const handleDetectGps = () => {
+  const handleDetectGps = async () => {
     setErrorMsg(null);
-    const navGeo = (
-      globalThis as {
-        navigator?: {
-          geolocation?: {
-            getCurrentPosition: (
-              ok: (pos: { coords: { latitude: number; longitude: number } }) => void,
-              fail: () => void,
-            ) => void;
-          };
-        };
-      }
-    ).navigator?.geolocation;
-
-    if (navGeo) {
-      navGeo.getCurrentPosition(
-        pos => {
-          setLatitude(String(pos.coords.latitude.toFixed(6)));
-          setLongitude(String(pos.coords.longitude.toFixed(6)));
-        },
-        () => {
-          setInfoMsg(t.onboarding.gpsFallbackMsg);
-        },
+    setInfoMsg(null);
+    setDetectingGps(true);
+    try {
+      const coords = await detectCurrentCoordinates();
+      setLatitude(coords.latitude.toFixed(6));
+      setLongitude(coords.longitude.toFixed(6));
+    } catch (err) {
+      setInfoMsg(
+        err instanceof Error ? err.message : t.onboarding.gpsFallbackMsg,
       );
-    } else {
-      setInfoMsg(t.onboarding.gpsFallbackMsg);
+    } finally {
+      setDetectingGps(false);
     }
   };
 
@@ -416,6 +453,22 @@ export const OnboardingScreen: React.FC = () => {
                   })}
                 </View>
 
+                <SkillsEditor
+                  label={t.editProfile.skillsInput}
+                  skills={skills}
+                  onChange={setSkills}
+                  placeholder={t.editProfile.skillsPh}
+                />
+
+                <FilePickerField
+                  label="Profile Photo (Optional)"
+                  fileName={profilePhotoUrl}
+                  placeholder="Select profile photo (.jpg, .png)"
+                  loading={uploadingPhoto}
+                  onPick={handlePickPhoto}
+                  onClear={() => setProfilePhotoUrl('')}
+                />
+
                 <FilePickerField
                   label="Resume File (Optional)"
                   fileName={resumeUrl}
@@ -544,12 +597,22 @@ export const OnboardingScreen: React.FC = () => {
                   <>
                     <TouchableOpacity
                       onPress={handleDetectGps}
-                      style={styles.detectBtn}
+                      disabled={detectingGps}
+                      style={[styles.detectBtn, detectingGps && styles.disabled]}
                     >
-                      <Navigation size={17} color={colors.primary.DEFAULT} />
-                      <Text style={styles.detectBtnText}>
-                        {t.onboarding.detectGpsBtn}
-                      </Text>
+                      {detectingGps ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={colors.primary.DEFAULT}
+                        />
+                      ) : (
+                        <>
+                          <Navigation size={17} color={colors.primary.DEFAULT} />
+                          <Text style={styles.detectBtnText}>
+                            {t.onboarding.detectGpsBtn}
+                          </Text>
+                        </>
+                      )}
                     </TouchableOpacity>
 
                     <View style={styles.row2}>

@@ -16,6 +16,7 @@ import {
   Award,
   Bell,
   Bookmark,
+  Camera,
   ChevronRight,
   CircleCheck,
   CircleQuestionMark,
@@ -34,6 +35,8 @@ import {
   PAY_UNIT_LABELS,
 } from '@/i18n/translations';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { AuthorizedImage } from '@/components/AuthorizedImage';
+import { pickUploadAsset } from '@/utils/filePicker';
 import { CityName } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
@@ -47,6 +50,7 @@ export const ProfileScreen: React.FC = () => {
   const {
     language,
     t,
+    authTokenHeader,
     userProfile,
     applications,
     savedJobIds,
@@ -54,11 +58,13 @@ export const ProfileScreen: React.FC = () => {
     notifications,
     settings,
     refreshProfileFromServer,
+    saveRemoteProfile,
     toggleAvailabilityStatus,
     logout,
   } = useApp();
 
   const [togglingAvailability, setTogglingAvailability] = useState(false);
+  const [updatingPhoto, setUpdatingPhoto] = useState(false);
 
   useEffect(() => {
     refreshProfileFromServer();
@@ -90,8 +96,21 @@ export const ProfileScreen: React.FC = () => {
       : CITY_LABELS[language][settings.preferredCity as CityName] ||
         settings.preferredCity;
 
-  const skillsText =
-    language === 'hi' ? userProfile.skillsListHi : userProfile.skillsListEn;
+  const skillsText = useMemo(() => {
+    if (userProfile.skills && userProfile.skills.length > 0) {
+      return userProfile.skills
+        .map(s =>
+          s.proficiency ? `${s.skill_name} (${s.proficiency})` : s.skill_name,
+        )
+        .join(', ');
+    }
+    return language === 'hi' ? userProfile.skillsListHi : userProfile.skillsListEn;
+  }, [
+    language,
+    userProfile.skills,
+    userProfile.skillsListEn,
+    userProfile.skillsListHi,
+  ]);
 
   const payUnitDisplay =
     PAY_UNIT_LABELS[language][userProfile.expectedPayUnit] ||
@@ -131,6 +150,53 @@ export const ProfileScreen: React.FC = () => {
     ]);
   };
 
+  const pickAndUploadPhoto = async () => {
+    try {
+      const asset = await pickUploadAsset('image');
+      if (!asset) return;
+      setUpdatingPhoto(true);
+      await saveRemoteProfile({ profilePhotoFile: asset });
+    } catch (err) {
+      Alert.alert(
+        'Profile Photo',
+        err instanceof Error ? err.message : 'Failed uploading profile photo',
+      );
+    } finally {
+      setUpdatingPhoto(false);
+    }
+  };
+
+  const removeProfilePhoto = async () => {
+    setUpdatingPhoto(true);
+    try {
+      await saveRemoteProfile({ profile_photo: null });
+    } catch (err) {
+      Alert.alert(
+        'Profile Photo',
+        err instanceof Error ? err.message : 'Failed removing profile photo',
+      );
+    } finally {
+      setUpdatingPhoto(false);
+    }
+  };
+
+  const handleAvatarPress = () => {
+    if (updatingPhoto) return;
+    if (!userProfile.profilePhoto) {
+      pickAndUploadPhoto();
+      return;
+    }
+    Alert.alert('Profile Photo', 'Update or remove your profile photo', [
+      { text: 'Change Photo', onPress: pickAndUploadPhoto },
+      {
+        text: 'Remove Photo',
+        style: 'destructive',
+        onPress: removeProfilePhoto,
+      },
+      { text: t.common.cancel, style: 'cancel' },
+    ]);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Clean White Top Bar */}
@@ -146,9 +212,35 @@ export const ProfileScreen: React.FC = () => {
         {/* Featured Blue Digital Profile Card */}
         <View style={styles.blueCard}>
           <View style={styles.identityRow}>
-            <View style={styles.avatarSquare}>
-              <Text style={styles.avatarText}>{initials || 'U'}</Text>
-            </View>
+            <TouchableOpacity
+              onPress={handleAvatarPress}
+              disabled={updatingPhoto}
+              activeOpacity={0.85}
+              style={styles.avatarWrapper}
+              accessibilityLabel="Upload or change profile photo"
+            >
+              <View style={styles.avatarSquare}>
+                {updatingPhoto ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={colors.primary.DEFAULT}
+                  />
+                ) : (
+                  <AuthorizedImage
+                    uri={userProfile.profilePhoto}
+                    authHeader={authTokenHeader}
+                    style={styles.avatarImage}
+                    resizeMode="cover"
+                    fallback={
+                      <Text style={styles.avatarText}>{initials || 'U'}</Text>
+                    }
+                  />
+                )}
+              </View>
+              <View style={styles.cameraBadge}>
+                <Camera size={12} color="#FFFFFF" />
+              </View>
+            </TouchableOpacity>
 
             <View style={styles.identityBody}>
               <Text style={styles.workerName}>
@@ -544,11 +636,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
   },
+  avatarWrapper: {
+    position: 'relative',
+    width: 60,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   avatarSquare: {
     width: 56,
     height: 56,
     borderRadius: 16,
     backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: 56,
+    height: 56,
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#0F172A',
+    borderWidth: 2,
+    borderColor: colors.primary.DEFAULT,
     alignItems: 'center',
     justifyContent: 'center',
   },

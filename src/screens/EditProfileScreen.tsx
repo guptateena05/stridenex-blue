@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -12,7 +13,16 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { CircleCheck, MapPin, Navigation, Plus, Trash2, Upload } from 'lucide-react-native';
+import {
+  Camera,
+  CircleCheck,
+  MapPin,
+  Navigation,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Upload,
+} from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
 import {
   FileUploadAsset,
@@ -21,6 +31,7 @@ import {
   WorkerCertificationRow,
   WorkerDocumentRow,
   WorkerHistoryRow,
+  WorkerSkillRow,
 } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
@@ -30,9 +41,12 @@ import {
 } from '@/i18n/translations';
 import { isAllowedProfileFileExtension } from '@/api/blueApi';
 import { pickUploadAsset } from '@/utils/filePicker';
+import { detectCurrentCoordinates } from '@/utils/geolocation';
 import { FilePickerField } from '@/components/FilePickerField';
+import { AuthorizedImage } from '@/components/AuthorizedImage';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
+import { SkillsEditor } from '@/components/SkillsEditor';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'EditProfile'>;
@@ -49,6 +63,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   const {
     language,
     t,
+    authTokenHeader,
     userProfile,
     tradeCategories,
     tradeCategoriesLoading,
@@ -56,6 +71,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     saveRemoteLocation,
     uploadPrivateFile,
     uploadDocumentToLocker,
+    deleteDocumentFromLocker,
   } = useApp();
   const cityDropdown = useCitySearch();
 
@@ -83,9 +99,23 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   const [languagesSpoken, setLanguagesSpoken] = useState(
     userProfile.languagesSpoken || '',
   );
-  const [skillsInput, setSkillsInput] = useState(
-    language === 'hi' ? userProfile.skillsListHi : userProfile.skillsListEn,
-  );
+  const [skills, setSkills] = useState<WorkerSkillRow[]>(() => {
+    if (userProfile.skills && userProfile.skills.length > 0) {
+      return userProfile.skills;
+    }
+    const raw =
+      language === 'hi' ? userProfile.skillsListHi : userProfile.skillsListEn;
+    return raw
+      ? raw
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+          .map(skill_name => ({
+            skill_name,
+            proficiency: 'Beginner' as const,
+          }))
+      : [];
+  });
   const [certifications, setCertifications] = useState<
     WorkerCertificationRow[]
   >(userProfile.certifications || []);
@@ -126,7 +156,10 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   const [docPickedFile, setDocPickedFile] = useState<FileUploadAsset | null>(
     null,
   );
+  const [replacingDocId, setReplacingDocId] = useState<string | null>(null);
+  const [deletingDocId, setDeletingDocId] = useState<string | null>(null);
 
+  const [detectingGps, setDetectingGps] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -139,33 +172,19 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     label: item.trade_name || item.name,
   }));
 
-  const handleDetectGps = () => {
+  const handleDetectGps = async () => {
     setErrorMsg(null);
-    const navGeo = (
-      globalThis as {
-        navigator?: {
-          geolocation?: {
-            getCurrentPosition: (
-              ok: (pos: { coords: { latitude: number; longitude: number } }) => void,
-              fail: () => void,
-            ) => void;
-          };
-        };
-      }
-    ).navigator?.geolocation;
-
-    if (navGeo) {
-      navGeo.getCurrentPosition(
-        pos => {
-          setLatitude(String(pos.coords.latitude.toFixed(6)));
-          setLongitude(String(pos.coords.longitude.toFixed(6)));
-        },
-        () => {
-          setErrorMsg(t.onboarding.gpsFallbackMsg);
-        },
+    setDetectingGps(true);
+    try {
+      const coords = await detectCurrentCoordinates();
+      setLatitude(coords.latitude.toFixed(6));
+      setLongitude(coords.longitude.toFixed(6));
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : t.onboarding.gpsFallbackMsg,
       );
-    } else {
-      setErrorMsg(t.onboarding.gpsFallbackMsg);
+    } finally {
+      setDetectingGps(false);
     }
   };
 
@@ -309,22 +328,12 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     setSaving(true);
     try {
       const fullName = `${cleanFirst} ${cleanLast}`.trim();
-      const existingProficiencies = new Map(
-        (userProfile.skills || []).map(s => [
-          s.skill_name.trim().toLowerCase(),
-          s.proficiency,
-        ]),
-      );
-      const skillRows = skillsInput
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean)
-        .map(skill_name => ({
-          skill_name,
-          proficiency:
-            existingProficiencies.get(skill_name.toLowerCase()) ||
-            'Experienced',
-        }));
+      const skillRows = skills
+        .map(s => ({
+          skill_name: s.skill_name.trim(),
+          proficiency: s.proficiency || 'Beginner',
+        }))
+        .filter(s => s.skill_name.length > 0);
 
       await saveRemoteProfile({
         full_name: fullName,
@@ -337,8 +346,8 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
         preferred_shift: preferredShift,
         max_travel_km: parsedMaxKm,
         languages_spoken: languagesSpoken.trim() || undefined,
-        profile_photo: cleanPhotoUrl || undefined,
-        resume: cleanResumeUrl || undefined,
+        profile_photo: cleanPhotoUrl || null,
+        resume: cleanResumeUrl || null,
         skills: skillRows,
         certifications: cleanCerts,
         work_history: cleanWorkHistory,
@@ -371,17 +380,39 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
+  const initials = `${firstName.trim().charAt(0)}${lastName.trim().charAt(0)}`.toUpperCase() || 'U';
+
   const handlePickPhoto = async () => {
     setErrorMsg(null);
+    setSavedMsg(null);
     try {
       const asset = await pickUploadAsset('image');
       if (!asset) return;
       setUploadingPhoto(true);
       const fileUrl = await uploadPrivateFile(asset);
       setProfilePhotoUrl(fileUrl);
+      await saveRemoteProfile({ profile_photo: fileUrl });
+      setSavedMsg('Profile photo updated.');
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Failed uploading profile photo',
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    setErrorMsg(null);
+    setSavedMsg(null);
+    setUploadingPhoto(true);
+    try {
+      setProfilePhotoUrl('');
+      await saveRemoteProfile({ profile_photo: null });
+      setSavedMsg('Profile photo removed.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Failed removing profile photo',
       );
     } finally {
       setUploadingPhoto(false);
@@ -437,28 +468,86 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
+  const startReplaceDoc = (doc: WorkerDocumentRow) => {
+    if (!doc.name) return;
+    setDocErrorMsg(null);
+    setDocSavedMsg(null);
+    setReplacingDocId(doc.name);
+    setDocType(doc.document_type);
+    setDocNumber(doc.masked_number || '');
+    setDocPickedFile(null);
+  };
+
+  const cancelReplaceDoc = () => {
+    setReplacingDocId(null);
+    setDocNumber('');
+    setDocPickedFile(null);
+    setDocErrorMsg(null);
+  };
+
   const handleUploadDoc = async () => {
     if (!docPickedFile) {
       setDocErrorMsg('Please choose a document file to upload.');
       return;
     }
+    const editingDocId = replacingDocId;
     setDocErrorMsg(null);
     setDocSavedMsg(null);
     setUploadingDoc(true);
     try {
       await uploadDocumentToLocker({
+        document_id: editingDocId || undefined,
         document_type: docType,
         masked_number: docNumber.trim() || undefined,
         file: docPickedFile,
       });
+      setReplacingDocId(null);
       setDocNumber('');
       setDocPickedFile(null);
-      setDocSavedMsg(t.editProfile.docSuccess);
+      setDocSavedMsg(
+        editingDocId
+          ? 'Document replaced in locker'
+          : t.editProfile.docSuccess,
+      );
     } catch (err) {
       setDocErrorMsg(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploadingDoc(false);
     }
+  };
+
+  const handleDeleteDoc = (doc: WorkerDocumentRow) => {
+    const docId = doc.name;
+    if (!docId) return;
+    Alert.alert(
+      'Remove Document',
+      `Remove ${doc.document_type} from your Document Locker?`,
+      [
+        { text: t.common.cancel, style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            setDocErrorMsg(null);
+            setDocSavedMsg(null);
+            setDeletingDocId(docId);
+            try {
+              await deleteDocumentFromLocker(docId);
+              if (replacingDocId === docId) {
+                cancelReplaceDoc();
+              }
+              setDocSavedMsg('Document removed from locker');
+            } catch (err) {
+              setDocErrorMsg(
+                err instanceof Error ? err.message : 'Delete failed',
+              );
+            } finally {
+              setDeletingDocId(null);
+            }
+          },
+        },
+      ],
+    );
   };
 
   return (
@@ -490,6 +579,64 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={styles.successText}>{savedMsg}</Text>
               </View>
             ) : null}
+
+            {/* Profile Photo Preview & Upload */}
+            <View style={styles.photoRow}>
+              <View style={styles.photoPreviewBox}>
+                {uploadingPhoto ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={colors.primary.DEFAULT}
+                  />
+                ) : (
+                  <AuthorizedImage
+                    uri={profilePhotoUrl}
+                    authHeader={authTokenHeader}
+                    style={styles.photoPreviewImage}
+                    resizeMode="cover"
+                    fallback={
+                      <Text style={styles.photoFallbackText}>{initials}</Text>
+                    }
+                  />
+                )}
+              </View>
+              <View style={styles.photoMetaCol}>
+                <Text style={styles.photoTitle}>Profile Photo</Text>
+                <Text style={styles.photoSubtitle}>
+                  JPG or PNG • Shown on your profile card
+                </Text>
+                <View style={styles.photoActionsRow}>
+                  <TouchableOpacity
+                    onPress={handlePickPhoto}
+                    disabled={uploadingPhoto}
+                    style={[
+                      styles.photoUploadBtn,
+                      uploadingPhoto && styles.disabled,
+                    ]}
+                    activeOpacity={0.85}
+                  >
+                    <Camera size={14} color={colors.primary.DEFAULT} />
+                    <Text style={styles.photoUploadBtnText}>
+                      {profilePhotoUrl ? 'Change Photo' : 'Upload Photo'}
+                    </Text>
+                  </TouchableOpacity>
+                  {profilePhotoUrl ? (
+                    <TouchableOpacity
+                      onPress={handleRemovePhoto}
+                      disabled={uploadingPhoto}
+                      style={[
+                        styles.photoRemoveBtn,
+                        uploadingPhoto && styles.disabled,
+                      ]}
+                      activeOpacity={0.85}
+                    >
+                      <Trash2 size={14} color={colors.status.dangerText} />
+                      <Text style={styles.photoRemoveBtnText}>Remove</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              </View>
+            </View>
 
             <Text style={styles.label}>{t.editProfile.firstName}</Text>
             <TextInput
@@ -595,15 +742,11 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               })}
             </View>
 
-            <Text style={styles.label}>{t.editProfile.skillsInput}</Text>
-            <TextInput
-              value={skillsInput}
-              onChangeText={setSkillsInput}
+            <SkillsEditor
+              label={t.editProfile.skillsInput}
+              skills={skills}
+              onChange={setSkills}
               placeholder={t.editProfile.skillsPh}
-              placeholderTextColor={colors.text.muted}
-              multiline={false}
-              numberOfLines={1}
-              style={styles.input}
             />
 
             <Text style={styles.label}>{t.editProfile.skill}</Text>
@@ -732,13 +875,23 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               <>
                 <TouchableOpacity
                   onPress={handleDetectGps}
-                  style={styles.docBtn}
+                  disabled={detectingGps}
+                  style={[styles.docBtn, detectingGps && styles.disabled]}
                   activeOpacity={0.85}
                 >
-                  <Navigation size={16} color={colors.primary.DEFAULT} />
-                  <Text style={styles.docBtnText}>
-                    {t.onboarding.detectGpsBtn}
-                  </Text>
+                  {detectingGps ? (
+                    <ActivityIndicator
+                      size="small"
+                      color={colors.primary.DEFAULT}
+                    />
+                  ) : (
+                    <>
+                      <Navigation size={16} color={colors.primary.DEFAULT} />
+                      <Text style={styles.docBtnText}>
+                        {t.onboarding.detectGpsBtn}
+                      </Text>
+                    </>
+                  )}
                 </TouchableOpacity>
                 <View style={styles.row2}>
                   <View style={styles.col}>
@@ -798,15 +951,6 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                 />
               </View>
             </View>
-
-            <FilePickerField
-              label="Profile Photo (Optional)"
-              fileName={profilePhotoUrl}
-              placeholder="Select photo (.jpg, .png)"
-              loading={uploadingPhoto}
-              onPick={handlePickPhoto}
-              onClear={() => setProfilePhotoUrl('')}
-            />
 
             <FilePickerField
               label="Resume File (Optional)"
@@ -1031,6 +1175,19 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             ) : null}
 
+            {replacingDocId ? (
+              <View style={styles.replaceBanner}>
+                <Text style={styles.replaceBannerText}>
+                  Replacing existing {docType} document
+                </Text>
+                <TouchableOpacity onPress={cancelReplaceDoc} hitSlop={8}>
+                  <Text style={styles.replaceCancelText}>
+                    {t.common.cancel}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+
             <Text style={styles.label}>{t.editProfile.docTypeLabel}</Text>
             <View style={styles.chipsWrap}>
               {DOC_TYPES.map(dt => {
@@ -1083,7 +1240,9 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                 <>
                   <Upload size={17} color={colors.primary.DEFAULT} />
                   <Text style={styles.docBtnText}>
-                    {t.editProfile.uploadDocBtn}
+                    {replacingDocId
+                      ? 'Replace Document'
+                      : t.editProfile.uploadDocBtn}
                   </Text>
                 </>
               )}
@@ -1094,19 +1253,64 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={styles.uploadedDocsTitle}>
                   Uploaded Documents ({userProfile.documents.length})
                 </Text>
-                {userProfile.documents.map((doc, idx) => (
-                  <View key={doc.name || idx} style={styles.uploadedDocRow}>
-                    <View style={styles.uploadedDocInfo}>
-                      <Text style={styles.uploadedDocType}>
-                        {doc.document_type}
-                      </Text>
-                      <Text style={styles.uploadedDocMeta} numberOfLines={1}>
-                        {doc.masked_number || doc.document_file || doc.uploaded_on || t.common.verified}
-                      </Text>
+                {userProfile.documents.map((doc, idx) => {
+                  const isDeleting = Boolean(
+                    doc.name && deletingDocId === doc.name,
+                  );
+                  return (
+                    <View key={doc.name || idx} style={styles.uploadedDocRow}>
+                      <View style={styles.uploadedDocInfo}>
+                        <Text style={styles.uploadedDocType}>
+                          {doc.document_type}
+                        </Text>
+                        <Text style={styles.uploadedDocMeta} numberOfLines={1}>
+                          {doc.masked_number ||
+                            doc.document_file ||
+                            doc.uploaded_on ||
+                            t.common.verified}
+                        </Text>
+                      </View>
+                      {doc.name ? (
+                        <View style={styles.docRowActions}>
+                          <TouchableOpacity
+                            onPress={() => startReplaceDoc(doc)}
+                            disabled={isDeleting || uploadingDoc}
+                            style={styles.docActionBtn}
+                            hitSlop={6}
+                          >
+                            <RefreshCw
+                              size={15}
+                              color={colors.primary.DEFAULT}
+                            />
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => handleDeleteDoc(doc)}
+                            disabled={isDeleting || uploadingDoc}
+                            style={styles.docActionBtn}
+                            hitSlop={6}
+                          >
+                            {isDeleting ? (
+                              <ActivityIndicator
+                                size="small"
+                                color={colors.status.dangerText}
+                              />
+                            ) : (
+                              <Trash2
+                                size={15}
+                                color={colors.status.dangerText}
+                              />
+                            )}
+                          </TouchableOpacity>
+                        </View>
+                      ) : (
+                        <CircleCheck
+                          size={16}
+                          color={colors.status.successText}
+                        />
+                      )}
                     </View>
-                    <CircleCheck size={16} color={colors.status.successText} />
-                  </View>
-                ))}
+                  );
+                })}
               </View>
             ) : null}
           </View>
@@ -1347,5 +1551,121 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xs + 1,
     fontWeight: typography.fontWeight.bold,
     color: colors.text.secondary,
+  },
+  replaceBanner: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.primary.light,
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  replaceBannerText: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+    flex: 1,
+  },
+  replaceCancelText: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.status.dangerText,
+    marginLeft: 8,
+  },
+  docRowActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  docActionBtn: {
+    padding: 6,
+    borderRadius: borderRadius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  photoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingBottom: 14,
+    marginBottom: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
+  },
+  photoPreviewBox: {
+    width: 68,
+    height: 68,
+    borderRadius: 18,
+    backgroundColor: colors.primary.light,
+    borderWidth: 1.5,
+    borderColor: colors.primary.soft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  photoPreviewImage: {
+    width: 68,
+    height: 68,
+  },
+  photoFallbackText: {
+    fontSize: 22,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  photoMetaCol: {
+    flex: 1,
+  },
+  photoTitle: {
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  photoSubtitle: {
+    fontSize: typography.fontSize.xs,
+    color: colors.text.secondary,
+    marginTop: 2,
+  },
+  photoActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  photoUploadBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.primary.light,
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+    borderRadius: borderRadius.full,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  photoUploadBtnText: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  photoRemoveBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.status.dangerBg,
+    borderWidth: 1,
+    borderColor: colors.status.dangerBorder,
+    borderRadius: borderRadius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  photoRemoveBtnText: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.status.dangerText,
   },
 });

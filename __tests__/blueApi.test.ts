@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import {
+  API_DOMAIN,
   API_METHOD_BASE,
   BLUE_ENDPOINTS,
   CREDENTIAL_KEYS,
+  deleteWorkerDocument,
   getCities,
   getJobDetail,
   getNotifications,
@@ -20,6 +22,7 @@ import {
   markNotificationsRead,
   registerDeviceToken,
   registerWorker,
+  resolveFrappeFileUrl,
   sendRegistrationOtp,
   toggleSaveJobApi,
   updateWorkerAvailability,
@@ -85,9 +88,9 @@ describe('Stridenex Blue API client (14 documented endpoints + upload_file)', ()
     });
   });
 
-  it('defines all 14 Phase 1 + 7 Phase 2 Stridenex Blue endpoints + upload_file', () => {
+  it('defines all Stridenex Blue endpoints including upload_file and delete_document', () => {
     expect(API_METHOD_BASE).toBe('https://devstridenex.quantcloud.in/api/method/');
-    expect(Object.keys(BLUE_ENDPOINTS)).toHaveLength(22);
+    expect(Object.keys(BLUE_ENDPOINTS)).toHaveLength(23);
     expect(BLUE_ENDPOINTS.GET_TRADE_CATEGORIES).toBe(
       'stridenex_app.stridenex_blue.doctype.trade_category.trade_category.get_trade_categories',
     );
@@ -119,6 +122,9 @@ describe('Stridenex Blue API client (14 documented endpoints + upload_file)', ()
     );
     expect(BLUE_ENDPOINTS.UPLOAD_DOCUMENT).toBe(
       'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.upload_document',
+    );
+    expect(BLUE_ENDPOINTS.DELETE_DOCUMENT).toBe(
+      'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.delete_document',
     );
     expect(BLUE_ENDPOINTS.UPLOAD_FILE).toBe('upload_file');
     expect(BLUE_ENDPOINTS.GET_NOTIFICATIONS).toBe(
@@ -604,5 +610,93 @@ describe('Stridenex Blue API client (14 documented endpoints + upload_file)', ()
     expect(mockGet).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.GET_DASHBOARD);
     expect(dash.kpis.matching_jobs).toBe(1);
     expect(dash.recommended_jobs).toHaveLength(1);
+  });
+
+  it('supports deleting/replacing locker documents, clearing profile files with null, and resolving Frappe file URLs', async () => {
+    mockPost.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Document removed from locker',
+          data: [],
+        },
+      },
+    });
+    const remaining = await deleteWorkerDocument('doc-1');
+    expect(mockPost).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.DELETE_DOCUMENT, {
+      document_id: 'doc-1',
+    });
+    expect(remaining).toEqual([]);
+
+    mockPost.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Document replaced in locker',
+          data: [
+            {
+              name: 'doc-1',
+              document_type: 'ID Proof',
+              masked_number: 'XXXX-9999',
+              document_file: '/private/files/id_v2.pdf',
+            },
+          ],
+        },
+      },
+    });
+    const replaced = await uploadWorkerDocument({
+      document_id: 'doc-1',
+      document_type: 'ID Proof',
+      masked_number: 'XXXX-9999',
+      document_file: '/private/files/id_v2.pdf',
+    });
+    expect(mockPost).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.UPLOAD_DOCUMENT, {
+      document_id: 'doc-1',
+      document_type: 'ID Proof',
+      masked_number: 'XXXX-9999',
+      document_file: '/private/files/id_v2.pdf',
+    });
+    expect(replaced).toHaveLength(1);
+    expect(replaced[0].name).toBe('doc-1');
+
+    mockPost.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Profile updated',
+          data: {
+            name: 'WP-000001',
+            full_name: 'Rajesh Sharma',
+            profile_photo: '',
+            resume: '',
+          },
+        },
+      },
+    });
+    await updateWorkerProfile({
+      profile_photo: null,
+      resume: null,
+    });
+    expect(mockPost).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.UPDATE_PROFILE, {
+      profile_photo: null,
+      resume: null,
+    });
+
+    expect(resolveFrappeFileUrl('/private/files/photo.jpg')).toBe(
+      `${API_METHOD_BASE}download_file?file_url=${encodeURIComponent('/private/files/photo.jpg')}`,
+    );
+    expect(resolveFrappeFileUrl('/private/files/my photo.jpg')).toBe(
+      `${API_METHOD_BASE}download_file?file_url=${encodeURIComponent('/private/files/my photo.jpg')}`,
+    );
+    expect(resolveFrappeFileUrl('https://devstridenex.quantcloud.in/private/files/a.png')).toBe(
+      `${API_METHOD_BASE}download_file?file_url=${encodeURIComponent('/private/files/a.png')}`,
+    );
+    expect(resolveFrappeFileUrl('/files/public.jpg')).toBe(
+      `${API_DOMAIN}/files/public.jpg`,
+    );
+    expect(resolveFrappeFileUrl('https://cdn.example.com/p.jpg')).toBe(
+      'https://cdn.example.com/p.jpg',
+    );
+    expect(resolveFrappeFileUrl('')).toBe('');
   });
 });

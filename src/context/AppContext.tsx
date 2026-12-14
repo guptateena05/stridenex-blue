@@ -38,6 +38,7 @@ import {
   RegisterPayload,
   UpdateLocationPayload,
   UpdateProfilePayload,
+  deleteWorkerDocument,
   getCities,
   getJobDetail,
   getNotifications,
@@ -88,6 +89,7 @@ interface AppContextValue {
   hydrated: boolean;
   hasSelectedLanguage: boolean;
   isAuthenticated: boolean;
+  authTokenHeader: string | null;
   needsOnboarding: boolean;
   language: Language;
   t: TranslationShape;
@@ -130,11 +132,13 @@ interface AppContextValue {
   toggleAvailabilityStatus: () => Promise<void>;
   saveRemoteLocation: (payload: UpdateLocationPayload) => Promise<void>;
   uploadDocumentToLocker: (payload: {
+    document_id?: string;
     document_type: WorkerDocumentRow['document_type'];
     masked_number?: string;
     document_file?: string;
     file?: FileUploadAsset;
   }) => Promise<void>;
+  deleteDocumentFromLocker: (documentId: string) => Promise<void>;
   registerPushDevice: (fcmToken?: string) => Promise<void>;
   completeOnboarding: () => void;
   toggleSaveJob: (jobId: string) => Promise<void>;
@@ -277,6 +281,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [hydrated, setHydrated] = useState(false);
   const [hasSelectedLanguage, setHasSelectedLanguage] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authTokenHeader, setAuthTokenHeader] = useState<string | null>(null);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [language, setLanguageState] = useState<Language>('en');
   const [userProfile, setUserProfile] =
@@ -380,6 +385,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         const storedAuth = map.get(STORAGE_KEYS.AUTH) === 'true';
 
         if (storedAuth && apiKey && apiSecret) {
+          setAuthTokenHeader(`token ${apiKey.trim()}:${apiSecret.trim()}`);
           setIsAuthenticated(true);
         }
 
@@ -512,6 +518,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         [STORAGE_KEYS.AUTH, 'true'],
         [STORAGE_KEYS.NEEDS_ONBOARDING, 'true'],
       ]);
+      setAuthTokenHeader(`token ${auth.api_key}:${auth.api_secret}`);
 
       const initialProfile: UserProfile = {
         ...EMPTY_AUTHENTICATED_PROFILE,
@@ -548,6 +555,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         [STORAGE_KEYS.AUTH, 'true'],
         [STORAGE_KEYS.NEEDS_ONBOARDING, 'false'],
       ]);
+      setAuthTokenHeader(`token ${auth.api_key}:${auth.api_secret}`);
 
       const parts = (auth.full_name || '').trim().split(/\s+/);
       const initialProfile: UserProfile = {
@@ -893,12 +901,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const uploadDocumentToLocker = useCallback(
     async (payload: {
+      document_id?: string;
       document_type: WorkerDocumentRow['document_type'];
       masked_number?: string;
       document_file?: string;
       file?: FileUploadAsset;
     }) => {
       const docs = await uploadWorkerDocument(payload);
+      setUserProfile(prev => {
+        const next = { ...prev, documents: docs };
+        persistItem(STORAGE_KEYS.PROFILE, next);
+        return next;
+      });
+    },
+    [persistItem],
+  );
+
+  const deleteDocumentFromLocker = useCallback(
+    async (documentId: string) => {
+      const docs = await deleteWorkerDocument(documentId);
       setUserProfile(prev => {
         const next = { ...prev, documents: docs };
         persistItem(STORAGE_KEYS.PROFILE, next);
@@ -1165,6 +1186,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       STORAGE_KEYS.NOTIFICATIONS,
     ]);
     await AsyncStorage.setItem(STORAGE_KEYS.AUTH, 'false');
+    setAuthTokenHeader(null);
     setUserProfile(EMPTY_AUTHENTICATED_PROFILE);
     persistItem(STORAGE_KEYS.PROFILE, EMPTY_AUTHENTICATED_PROFILE);
     setDashboard(null);
@@ -1183,6 +1205,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       hydrated,
       hasSelectedLanguage,
       isAuthenticated,
+      authTokenHeader,
       needsOnboarding,
       language,
       t: TRANSLATIONS[language],
@@ -1223,6 +1246,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       toggleAvailabilityStatus,
       saveRemoteLocation,
       uploadDocumentToLocker,
+      deleteDocumentFromLocker,
       registerPushDevice,
       completeOnboarding,
       toggleSaveJob,
@@ -1243,6 +1267,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       hydrated,
       hasSelectedLanguage,
       isAuthenticated,
+      authTokenHeader,
       needsOnboarding,
       language,
       userProfile,
@@ -1282,6 +1307,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       toggleAvailabilityStatus,
       saveRemoteLocation,
       uploadDocumentToLocker,
+      deleteDocumentFromLocker,
       registerPushDevice,
       completeOnboarding,
       toggleSaveJob,

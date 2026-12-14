@@ -34,8 +34,10 @@ import { LocationMode } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
 import { AVAILABILITY_LABELS } from '@/i18n/translations';
+import { detectCurrentCoordinates } from '@/utils/geolocation';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { CategoryIcon } from '@/components/CategoryIcon';
+import { AuthorizedImage } from '@/components/AuthorizedImage';
 import { JobCard } from '@/components/JobCard';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
@@ -51,6 +53,7 @@ export const HomeScreen: React.FC = () => {
   const {
     language,
     t,
+    authTokenHeader,
     userProfile,
     tradeCategories,
     tradeCategoriesLoading,
@@ -73,6 +76,7 @@ export const HomeScreen: React.FC = () => {
 
   const [cityModalOpen, setCityModalOpen] = useState(false);
   const [savingLocation, setSavingLocation] = useState(false);
+  const [detectingGps, setDetectingGps] = useState(false);
   const [togglingAvailability, setTogglingAvailability] = useState(false);
   const [locationMode, setLocationMode] = useState<LocationMode>(
     userProfile.locationMode || 'Manual City',
@@ -97,29 +101,19 @@ export const HomeScreen: React.FC = () => {
     setCityModalOpen(true);
   };
 
-  const handleDetectGps = () => {
-    const navGeo = (
-      globalThis as {
-        navigator?: {
-          geolocation?: {
-            getCurrentPosition: (
-              ok: (pos: { coords: { latitude: number; longitude: number } }) => void,
-              fail: () => void,
-            ) => void;
-          };
-        };
-      }
-    ).navigator?.geolocation;
-    if (navGeo) {
-      navGeo.getCurrentPosition(
-        pos => {
-          setLatitude(String(pos.coords.latitude.toFixed(6)));
-          setLongitude(String(pos.coords.longitude.toFixed(6)));
-        },
-        () => Alert.alert(t.onboarding.gpsMode, t.onboarding.gpsFallbackMsg),
+  const handleDetectGps = async () => {
+    setDetectingGps(true);
+    try {
+      const coords = await detectCurrentCoordinates();
+      setLatitude(coords.latitude.toFixed(6));
+      setLongitude(coords.longitude.toFixed(6));
+    } catch (err) {
+      Alert.alert(
+        t.onboarding.gpsMode,
+        err instanceof Error ? err.message : t.onboarding.gpsFallbackMsg,
       );
-    } else {
-      Alert.alert(t.onboarding.gpsMode, t.onboarding.gpsFallbackMsg);
+    } finally {
+      setDetectingGps(false);
     }
   };
 
@@ -224,6 +218,9 @@ export const HomeScreen: React.FC = () => {
   const cityLabel =
     dashboard?.worker?.city || userProfile.city || t.onboarding.manualMode;
   const isAvailable = userProfile.availabilityStatus === 'Available for Work';
+  const initials =
+    `${userProfile.firstName.charAt(0)}${userProfile.lastName.charAt(0)}`.toUpperCase() ||
+    'U';
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -286,35 +283,49 @@ export const HomeScreen: React.FC = () => {
         {/* Featured Blue Welcome & Search Card */}
         <View style={styles.heroCard}>
           <View style={styles.heroHeaderRow}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('ProfileTab')}
+              activeOpacity={0.85}
+              style={styles.heroAvatarBox}
+              accessibilityLabel="Open My Profile"
+            >
+              <AuthorizedImage
+                uri={userProfile.profilePhoto}
+                authHeader={authTokenHeader}
+                style={styles.heroAvatarImage}
+                resizeMode="cover"
+                fallback={<Text style={styles.heroAvatarText}>{initials}</Text>}
+              />
+            </TouchableOpacity>
             <View style={styles.heroTitleCol}>
-              <Text style={styles.welcomeTitle}>
+              <Text style={styles.welcomeTitle} numberOfLines={1}>
                 {t.home.welcomePrefix} {userProfile.firstName}!
               </Text>
-              <Text style={styles.welcomeSub}>
+              <Text style={styles.welcomeSub} numberOfLines={2}>
                 {userProfile.headline || t.home.readyToWork}
               </Text>
+              <TouchableOpacity
+                onPress={handleToggleAvailability}
+                disabled={togglingAvailability}
+                activeOpacity={0.85}
+                style={[
+                  styles.availPill,
+                  isAvailable ? styles.availPillOnline : styles.availPillBusy,
+                ]}
+              >
+                {togglingAvailability ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <CircleCheck
+                    size={13}
+                    color={isAvailable ? '#A7F3D0' : '#FDE68A'}
+                  />
+                )}
+                <Text style={styles.availPillText} numberOfLines={1}>
+                  {AVAILABILITY_LABELS[language][userProfile.availabilityStatus]}
+                </Text>
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              onPress={handleToggleAvailability}
-              disabled={togglingAvailability}
-              activeOpacity={0.85}
-              style={[
-                styles.availPill,
-                isAvailable ? styles.availPillOnline : styles.availPillBusy,
-              ]}
-            >
-              {togglingAvailability ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <CircleCheck
-                  size={13}
-                  color={isAvailable ? '#A7F3D0' : '#FDE68A'}
-                />
-              )}
-              <Text style={styles.availPillText} numberOfLines={1}>
-                {AVAILABILITY_LABELS[language][userProfile.availabilityStatus]}
-              </Text>
-            </TouchableOpacity>
           </View>
 
           <TouchableOpacity
@@ -678,12 +689,22 @@ export const HomeScreen: React.FC = () => {
               <View style={styles.gpsBox}>
                 <TouchableOpacity
                   onPress={handleDetectGps}
+                  disabled={detectingGps}
                   style={styles.gpsDetectBtn}
                 >
-                  <Navigation size={16} color={colors.primary.DEFAULT} />
-                  <Text style={styles.gpsDetectText}>
-                    {t.onboarding.detectGpsBtn}
-                  </Text>
+                  {detectingGps ? (
+                    <ActivityIndicator
+                      size="small"
+                      color={colors.primary.DEFAULT}
+                    />
+                  ) : (
+                    <>
+                      <Navigation size={16} color={colors.primary.DEFAULT} />
+                      <Text style={styles.gpsDetectText}>
+                        {t.onboarding.detectGpsBtn}
+                      </Text>
+                    </>
+                  )}
                 </TouchableOpacity>
                 <View style={styles.gpsRow}>
                   <TextInput
@@ -831,8 +852,28 @@ const styles = StyleSheet.create({
   heroHeaderRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: 10,
+    gap: 12,
+    marginBottom: 12,
+  },
+  heroAvatarBox: {
+    width: 52,
+    height: 52,
+    borderRadius: 15,
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  heroAvatarImage: {
+    width: 52,
+    height: 52,
+  },
+  heroAvatarText: {
+    fontSize: 18,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
   },
   heroTitleCol: {
     flex: 1,
@@ -840,11 +881,13 @@ const styles = StyleSheet.create({
   availPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: borderRadius.full,
     borderWidth: 1,
+    marginTop: 8,
   },
   availPillOnline: {
     backgroundColor: 'rgba(16, 185, 129, 0.22)',
@@ -862,14 +905,13 @@ const styles = StyleSheet.create({
   },
   welcomeTitle: {
     color: colors.text.inverse,
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: typography.fontWeight.bold,
   },
   welcomeSub: {
     color: '#DBEAFE',
     fontSize: typography.fontSize.sm,
-    marginTop: 4,
-    marginBottom: 14,
+    marginTop: 2,
   },
   searchBar: {
     flexDirection: 'row',
