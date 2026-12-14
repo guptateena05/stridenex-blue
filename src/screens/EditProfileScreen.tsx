@@ -41,7 +41,10 @@ import {
 } from '@/i18n/translations';
 import { isAllowedProfileFileExtension } from '@/api/blueApi';
 import { pickUploadAsset } from '@/utils/filePicker';
-import { detectCurrentCoordinates } from '@/utils/geolocation';
+import {
+  detectCurrentCoordinates,
+  reverseGeocodeCoordinates,
+} from '@/utils/geolocation';
 import { FilePickerField } from '@/components/FilePickerField';
 import { AuthorizedImage } from '@/components/AuthorizedImage';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -179,6 +182,21 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       const coords = await detectCurrentCoordinates();
       setLatitude(coords.latitude.toFixed(6));
       setLongitude(coords.longitude.toFixed(6));
+      const place = await reverseGeocodeCoordinates(
+        coords.latitude,
+        coords.longitude,
+      );
+      if (place) {
+        if (place.displayLabel) {
+          setAreaLocality(place.displayLabel);
+        }
+        if (place.district) {
+          setDistrict(place.district);
+        }
+        if (place.state) {
+          setStateName(place.state);
+        }
+      }
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : t.onboarding.gpsFallbackMsg,
@@ -268,7 +286,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       .map(c => ({
         certificate_name: c.certificate_name.trim(),
         issuing_authority: c.issuing_authority?.trim() || undefined,
-        certificate_file: c.certificate_file?.trim() || undefined,
+        certificate_file: c.certificate_file?.trim() || null,
       }));
     for (const cert of cleanCerts) {
       if (

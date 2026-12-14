@@ -15,6 +15,7 @@ import { CircleCheck, Send } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
 import { CityName, JobApplication } from '@/types';
 import { useApp } from '@/context/AppContext';
+import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
 import { CATEGORY_LABELS, CITY_LABELS } from '@/i18n/translations';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { formatSalaryRange } from '@/components/JobCard';
@@ -25,6 +26,12 @@ type Props = NativeStackScreenProps<MainStackParamList, 'ApplyJob'>;
 
 export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
   const { language, t, jobs, userProfile, submitJobApplication } = useApp();
+  const gpsLocationLabel = useResolvedGpsLabel(
+    userProfile.locationMode,
+    userProfile.latitude,
+    userProfile.longitude,
+    userProfile.areaLocality,
+  );
   const job = jobs.find(j => j.id === route.params.jobId) || jobs[0];
 
   const [availability, setAvailability] =
@@ -89,7 +96,8 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
             <View style={styles.detailLine}>
               <Text style={styles.detailLabel}>{t.applyJob.city}</Text>
               <Text style={styles.detailVal}>
-                {CITY_LABELS[language][userProfile.city as CityName] ||
+                {gpsLocationLabel ||
+                  CITY_LABELS[language][userProfile.city as CityName] ||
                   userProfile.city}
               </Text>
             </View>

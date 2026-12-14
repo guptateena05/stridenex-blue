@@ -31,6 +31,10 @@ import {
   INITIAL_WORK_ITEMS,
 } from '@/data/mockData';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
+import {
+  hasValidGpsCoords,
+  reverseGeocodeCoordinates,
+} from '@/utils/geolocation';
 import { TRANSLATIONS, TranslationShape } from '@/i18n/translations';
 import {
   CREDENTIAL_KEYS,
@@ -877,15 +881,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const saveRemoteLocation = useCallback(
     async (payload: UpdateLocationPayload) => {
-      const res = await updateWorkerLocation(payload);
+      const enrichedPayload: UpdateLocationPayload = { ...payload };
+      if (
+        enrichedPayload.location_mode === 'GPS Auto-Detect' &&
+        hasValidGpsCoords(enrichedPayload.latitude, enrichedPayload.longitude)
+      ) {
+        const place = await reverseGeocodeCoordinates(
+          enrichedPayload.latitude as number,
+          enrichedPayload.longitude as number,
+        );
+        if (place) {
+          if (!enrichedPayload.area_locality?.trim()) {
+            enrichedPayload.area_locality =
+              place.displayLabel || place.areaLocality || undefined;
+          }
+          if (!enrichedPayload.district?.trim() && place.district) {
+            enrichedPayload.district = place.district;
+          }
+          if (!enrichedPayload.state?.trim() && place.state) {
+            enrichedPayload.state = place.state;
+          }
+          if (!enrichedPayload.city?.trim() && place.city) {
+            try {
+              const matchedCities = await getCities(place.city, 10);
+              const exact = matchedCities.find(
+                c =>
+                  c.name.trim().toLowerCase() ===
+                  place.city.trim().toLowerCase(),
+              );
+              if (exact) {
+                enrichedPayload.city = exact.name;
+              }
+            } catch {
+              // Keep existing server city if City master lookup fails or does not match
+            }
+          }
+        }
+      }
+
+      const res = await updateWorkerLocation(enrichedPayload);
       setUserProfile(prev => {
         const next: UserProfile = {
           ...prev,
           locationMode: res.location_mode,
           city: res.city || prev.city,
-          district: res.district || '',
-          state: res.state || '',
-          areaLocality: res.area_locality || '',
+          district: res.district || enrichedPayload.district || '',
+          state: res.state || enrichedPayload.state || '',
+          areaLocality:
+            res.area_locality || enrichedPayload.area_locality || '',
           latitude: res.latitude ?? null,
           longitude: res.longitude ?? null,
           maxTravelKm: res.max_travel_km ?? prev.maxTravelKm,

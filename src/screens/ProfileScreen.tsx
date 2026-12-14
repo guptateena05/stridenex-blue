@@ -25,6 +25,7 @@ import {
   LogOut,
   Pencil,
   Settings,
+  Trash2,
 } from 'lucide-react-native';
 import { MainStackParamList, MainTabParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
@@ -37,7 +38,9 @@ import {
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { AuthorizedImage } from '@/components/AuthorizedImage';
 import { pickUploadAsset } from '@/utils/filePicker';
-import { CityName } from '@/types';
+import { formatCoordsShort, hasValidGpsCoords } from '@/utils/geolocation';
+import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
+import { CityName, WorkerDocumentRow } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type ProfileNavProp = CompositeNavigationProp<
@@ -59,12 +62,14 @@ export const ProfileScreen: React.FC = () => {
     settings,
     refreshProfileFromServer,
     saveRemoteProfile,
+    deleteDocumentFromLocker,
     toggleAvailabilityStatus,
     logout,
   } = useApp();
 
   const [togglingAvailability, setTogglingAvailability] = useState(false);
   const [updatingPhoto, setUpdatingPhoto] = useState(false);
+  const [deletingDocId, setDeletingDocId] = useState<string | null>(null);
 
   useEffect(() => {
     refreshProfileFromServer();
@@ -77,10 +82,26 @@ export const ProfileScreen: React.FC = () => {
 
   const initials = `${userProfile.firstName.charAt(0)}${userProfile.lastName.charAt(0)}`.toUpperCase();
 
+  const gpsLocationLabel = useResolvedGpsLabel(
+    userProfile.locationMode,
+    userProfile.latitude,
+    userProfile.longitude,
+    userProfile.areaLocality,
+  );
+
   const cityDisplay =
+    gpsLocationLabel ||
     CITY_LABELS[language][userProfile.city as CityName] ||
     userProfile.city ||
     '—';
+
+  const personalLocationDetail =
+    userProfile.locationMode === 'GPS Auto-Detect' &&
+    hasValidGpsCoords(userProfile.latitude, userProfile.longitude) &&
+    userProfile.latitude != null &&
+    userProfile.longitude != null
+      ? `${cityDisplay} (${formatCoordsShort(userProfile.latitude, userProfile.longitude)})`
+      : cityDisplay;
 
   const tradeDisplay =
     userProfile.primaryTrade || CATEGORY_LABELS[language][userProfile.skill];
@@ -195,6 +216,35 @@ export const ProfileScreen: React.FC = () => {
       },
       { text: t.common.cancel, style: 'cancel' },
     ]);
+  };
+
+  const handleDeleteDocument = (doc: WorkerDocumentRow) => {
+    const docId = doc.name;
+    if (!docId) return;
+    Alert.alert(
+      'Remove Document',
+      `Remove ${doc.document_type} from your Document Locker?`,
+      [
+        { text: t.common.cancel, style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            setDeletingDocId(docId);
+            try {
+              await deleteDocumentFromLocker(docId);
+            } catch (err) {
+              Alert.alert(
+                t.profile.documentsTitle,
+                err instanceof Error ? err.message : 'Failed removing document',
+              );
+            } finally {
+              setDeletingDocId(null);
+            }
+          },
+        },
+      ],
+    );
   };
 
   return (
@@ -356,7 +406,7 @@ export const ProfileScreen: React.FC = () => {
             </View>
             <View style={styles.gridCol}>
               <Text style={styles.fieldLabel}>{t.profile.locationLabel}</Text>
-              <Text style={styles.fieldValue}>{cityDisplay}</Text>
+              <Text style={styles.fieldValue}>{personalLocationDetail}</Text>
             </View>
           </View>
         </View>
@@ -481,14 +531,38 @@ export const ProfileScreen: React.FC = () => {
           <View style={styles.cardDivider} />
 
           {userProfile.documents.length > 0 ? (
-            userProfile.documents.map((doc, idx) => (
-              <View key={doc.name || idx} style={styles.docRow}>
-                <Text style={styles.docType}>{doc.document_type}</Text>
-                <Text style={styles.docNum}>
-                  {doc.masked_number || doc.uploaded_on || t.common.verified}
-                </Text>
-              </View>
-            ))
+            userProfile.documents.map((doc, idx) => {
+              const isDeleting = Boolean(doc.name && deletingDocId === doc.name);
+              return (
+                <View key={doc.name || idx} style={styles.docRow}>
+                  <View style={styles.docInfoCol}>
+                    <Text style={styles.docType}>{doc.document_type}</Text>
+                    <Text style={styles.docNum} numberOfLines={1}>
+                      {doc.masked_number ||
+                        doc.uploaded_on ||
+                        t.common.verified}
+                    </Text>
+                  </View>
+                  {doc.name ? (
+                    <TouchableOpacity
+                      onPress={() => handleDeleteDocument(doc)}
+                      disabled={isDeleting}
+                      style={styles.docDeleteBtn}
+                      hitSlop={6}
+                    >
+                      {isDeleting ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={colors.status.dangerText}
+                        />
+                      ) : (
+                        <Trash2 size={15} color={colors.status.dangerText} />
+                      )}
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              );
+            })
           ) : (
             <Text style={styles.emptyDocText}>{t.profile.noDocumentsText}</Text>
           )}
@@ -824,8 +898,13 @@ const styles = StyleSheet.create({
   },
   docRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 6,
+    gap: 10,
+  },
+  docInfoCol: {
+    flex: 1,
   },
   docType: {
     fontSize: typography.fontSize.sm,
@@ -835,6 +914,14 @@ const styles = StyleSheet.create({
   docNum: {
     fontSize: typography.fontSize.xs + 1,
     color: colors.text.secondary,
+    marginTop: 1,
+  },
+  docDeleteBtn: {
+    padding: 6,
+    borderRadius: borderRadius.md,
+    backgroundColor: '#FFF5F5',
+    borderWidth: 1,
+    borderColor: colors.status.dangerBorder,
   },
   historyRow: {
     paddingVertical: 6,

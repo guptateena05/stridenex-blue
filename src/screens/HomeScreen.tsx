@@ -34,7 +34,12 @@ import { LocationMode } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
 import { AVAILABILITY_LABELS } from '@/i18n/translations';
-import { detectCurrentCoordinates } from '@/utils/geolocation';
+import {
+  detectCurrentCoordinates,
+  isDefaultEmulatorCoords,
+  reverseGeocodeCoordinates,
+} from '@/utils/geolocation';
+import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { AuthorizedImage } from '@/components/AuthorizedImage';
@@ -88,6 +93,14 @@ export const HomeScreen: React.FC = () => {
   const [longitude, setLongitude] = useState(
     userProfile.longitude != null ? String(userProfile.longitude) : '',
   );
+  const [detectedPlaceLabel, setDetectedPlaceLabel] = useState('');
+
+  const gpsLabel = useResolvedGpsLabel(
+    userProfile.locationMode,
+    userProfile.latitude,
+    userProfile.longitude,
+    userProfile.areaLocality,
+  );
 
   const openCityModal = () => {
     setLocationMode(userProfile.locationMode || 'Manual City');
@@ -98,6 +111,9 @@ export const HomeScreen: React.FC = () => {
     setLongitude(
       userProfile.longitude != null ? String(userProfile.longitude) : '',
     );
+    setDetectedPlaceLabel(
+      userProfile.locationMode === 'GPS Auto-Detect' ? gpsLabel || '' : '',
+    );
     setCityModalOpen(true);
   };
 
@@ -107,6 +123,11 @@ export const HomeScreen: React.FC = () => {
       const coords = await detectCurrentCoordinates();
       setLatitude(coords.latitude.toFixed(6));
       setLongitude(coords.longitude.toFixed(6));
+      const place = await reverseGeocodeCoordinates(
+        coords.latitude,
+        coords.longitude,
+      );
+      setDetectedPlaceLabel(place?.displayLabel || '');
     } catch (err) {
       Alert.alert(
         t.onboarding.gpsMode,
@@ -132,6 +153,7 @@ export const HomeScreen: React.FC = () => {
           location_mode: 'GPS Auto-Detect',
           latitude: latNum,
           longitude: lngNum,
+          area_locality: detectedPlaceLabel.trim() || undefined,
           max_travel_km: userProfile.maxTravelKm || 25,
         });
       } else {
@@ -197,10 +219,11 @@ export const HomeScreen: React.FC = () => {
       jobs.filter(
         j =>
           j.isNearby ||
-          (userProfile.city &&
+          (userProfile.locationMode !== 'GPS Auto-Detect' &&
+            userProfile.city &&
             j.city.toLowerCase() === userProfile.city.toLowerCase()),
       ),
-    [jobs, userProfile.city],
+    [jobs, userProfile.city, userProfile.locationMode],
   );
 
   const recentJobs = useMemo(
@@ -216,7 +239,10 @@ export const HomeScreen: React.FC = () => {
   const pendingOffersCount = kpis?.pending_offers ?? 0;
 
   const cityLabel =
-    dashboard?.worker?.city || userProfile.city || t.onboarding.manualMode;
+    gpsLabel ||
+    dashboard?.worker?.city ||
+    userProfile.city ||
+    t.onboarding.manualMode;
   const isAvailable = userProfile.availabilityStatus === 'Available for Work';
   const initials =
     `${userProfile.firstName.charAt(0)}${userProfile.lastName.charAt(0)}`.toUpperCase() ||
@@ -724,6 +750,24 @@ export const HomeScreen: React.FC = () => {
                     style={styles.gpsInput}
                   />
                 </View>
+                {detectedPlaceLabel ? (
+                  <View style={styles.detectedPlacePill}>
+                    <MapPin size={13} color={colors.primary.DEFAULT} />
+                    <Text style={styles.detectedPlaceText} numberOfLines={1}>
+                      {detectedPlaceLabel}
+                    </Text>
+                  </View>
+                ) : null}
+                {isDefaultEmulatorCoords(
+                  parseFloat(latitude),
+                  parseFloat(longitude),
+                ) ? (
+                  <Text style={styles.emulatorHintText}>
+                    Android Emulator virtual GPS defaults to Mountain View, USA.
+                    Test on a physical phone for real GPS, or set Jaipur in
+                    Emulator Extended Controls (...) → Location.
+                  </Text>
+                ) : null}
               </View>
             )}
 
@@ -1165,6 +1209,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     fontSize: typography.fontSize.sm,
     color: colors.text.primary,
+  },
+  detectedPlacePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  detectedPlaceText: {
+    flex: 1,
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.primary.DEFAULT,
+  },
+  emulatorHintText: {
+    fontSize: typography.fontSize.xs,
+    color: colors.text.secondary,
+    lineHeight: 16,
   },
   modalSaveBtn: {
     marginTop: 14,

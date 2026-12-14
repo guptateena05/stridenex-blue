@@ -20,7 +20,10 @@ import {
 } from '@/i18n/translations';
 import { isAllowedProfileFileExtension } from '@/api/blueApi';
 import { pickUploadAsset } from '@/utils/filePicker';
-import { detectCurrentCoordinates } from '@/utils/geolocation';
+import {
+  detectCurrentCoordinates,
+  reverseGeocodeCoordinates,
+} from '@/utils/geolocation';
 import { FilePickerField } from '@/components/FilePickerField';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
@@ -217,6 +220,22 @@ export const OnboardingScreen: React.FC = () => {
       const coords = await detectCurrentCoordinates();
       setLatitude(coords.latitude.toFixed(6));
       setLongitude(coords.longitude.toFixed(6));
+      const place = await reverseGeocodeCoordinates(
+        coords.latitude,
+        coords.longitude,
+      );
+      if (place) {
+        if (place.displayLabel) {
+          setAreaLocality(place.displayLabel);
+          setInfoMsg(`Current location detected: ${place.displayLabel}`);
+        }
+        if (place.district) {
+          setDistrict(place.district);
+        }
+        if (place.state) {
+          setStateName(place.state);
+        }
+      }
     } catch (err) {
       setInfoMsg(
         err instanceof Error ? err.message : t.onboarding.gpsFallbackMsg,
