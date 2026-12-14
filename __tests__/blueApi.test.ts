@@ -5,14 +5,23 @@ import {
   BLUE_ENDPOINTS,
   CREDENTIAL_KEYS,
   getCities,
+  getJobDetail,
+  getNotifications,
+  getRecommendedJobs,
   getTradeCategories,
+  getWorkerDashboard,
   getWorkerProfile,
   isAllowedProfileFileExtension,
+  listJobs,
   loginWorker,
   logoutWorker,
+  mapBlueJobToListing,
+  mapBlueNotification,
+  markNotificationsRead,
   registerDeviceToken,
   registerWorker,
   sendRegistrationOtp,
+  toggleSaveJobApi,
   updateWorkerAvailability,
   updateWorkerLanguage,
   updateWorkerLocation,
@@ -76,9 +85,9 @@ describe('Stridenex Blue API client (14 documented endpoints + upload_file)', ()
     });
   });
 
-  it('defines all 14 documented Stridenex Blue endpoints + upload_file', () => {
+  it('defines all 14 Phase 1 + 7 Phase 2 Stridenex Blue endpoints + upload_file', () => {
     expect(API_METHOD_BASE).toBe('https://devstridenex.quantcloud.in/api/method/');
-    expect(Object.keys(BLUE_ENDPOINTS)).toHaveLength(15);
+    expect(Object.keys(BLUE_ENDPOINTS)).toHaveLength(22);
     expect(BLUE_ENDPOINTS.GET_TRADE_CATEGORIES).toBe(
       'stridenex_app.stridenex_blue.doctype.trade_category.trade_category.get_trade_categories',
     );
@@ -112,6 +121,27 @@ describe('Stridenex Blue API client (14 documented endpoints + upload_file)', ()
       'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.upload_document',
     );
     expect(BLUE_ENDPOINTS.UPLOAD_FILE).toBe('upload_file');
+    expect(BLUE_ENDPOINTS.GET_NOTIFICATIONS).toBe(
+      'stridenex_app.stridenex_blue.notifications.get_notifications',
+    );
+    expect(BLUE_ENDPOINTS.MARK_NOTIFICATIONS_READ).toBe(
+      'stridenex_app.stridenex_blue.notifications.mark_as_read',
+    );
+    expect(BLUE_ENDPOINTS.LIST_JOBS).toBe(
+      'stridenex_app.stridenex_blue.jobs.list_jobs',
+    );
+    expect(BLUE_ENDPOINTS.GET_RECOMMENDED_JOBS).toBe(
+      'stridenex_app.stridenex_blue.jobs.get_recommended_jobs',
+    );
+    expect(BLUE_ENDPOINTS.GET_JOB_DETAIL).toBe(
+      'stridenex_app.stridenex_blue.jobs.get_job_detail',
+    );
+    expect(BLUE_ENDPOINTS.TOGGLE_SAVE_JOB).toBe(
+      'stridenex_app.stridenex_blue.doctype.worker_saved_job.worker_saved_job.toggle_save_job',
+    );
+    expect(BLUE_ENDPOINTS.GET_DASHBOARD).toBe(
+      'stridenex_app.stridenex_blue.jobs.get_dashboard',
+    );
   });
 
   it('adds Authorization header only on protected routes, not guest routes', async () => {
@@ -407,5 +437,172 @@ describe('Stridenex Blue API client (14 documented endpoints + upload_file)', ()
 
     expect(isAllowedProfileFileExtension('/private/files/doc.pdf')).toBe(true);
     expect(isAllowedProfileFileExtension('/private/files/bad.exe')).toBe(false);
+  });
+
+  it('Phase 2 (3.1, 3.2, 5.1-5.5): fetches notifications, marks read, lists/filters jobs, recommends, details, toggles save, and fetches dashboard', async () => {
+    mockGet.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Notifications fetched',
+          data: {
+            unread_count: 1,
+            items: [
+              {
+                name: 'notif-1',
+                title: 'New Job: CNC Milling Operator',
+                body: 'Apex Precision is hiring in Pune',
+                document_type: 'Industry Job Profile',
+                document_name: 'CNC Milling Operator-Apex Precision',
+                type: 'Alert',
+                read: 0,
+                creation: '2026-12-11 12:15:00',
+              },
+            ],
+          },
+        },
+      },
+    });
+    const notifs = await getNotifications({ limit: 20, offset: 0, unread_only: 0 });
+    expect(mockGet).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.GET_NOTIFICATIONS, {
+      params: { limit: 20, offset: 0, unread_only: 0 },
+    });
+    expect(notifs.unread_count).toBe(1);
+    const mappedNotif = mapBlueNotification(notifs.items[0]);
+    expect(mappedNotif.documentName).toBe('CNC Milling Operator-Apex Precision');
+
+    mockPost.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Notifications marked as read',
+          data: { unread_count: 0 },
+        },
+      },
+    });
+    const readRes = await markNotificationsRead({ mark_all: true });
+    expect(mockPost).toHaveBeenLastCalledWith(
+      BLUE_ENDPOINTS.MARK_NOTIFICATIONS_READ,
+      { mark_all: true },
+    );
+    expect(readRes.unread_count).toBe(0);
+
+    const sampleJob = {
+      name: 'CNC Milling Operator-Apex Precision',
+      job_title: 'CNC Milling Operator',
+      company_name: 'Apex Precision',
+      trade_category: 'Machining / CNC',
+      work_type: 'Contract',
+      shift_type: 'Day Shift',
+      salary_from: 28000,
+      salary_to: 34000,
+      pay_unit: 'Per Month',
+      openings: 3,
+      site_city: 'Pune',
+      location: 'Chakan MIDC, Pune',
+      distance_km: 8.5,
+      is_saved: false,
+      is_applied: false,
+    };
+
+    mockGet.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Jobs fetched',
+          data: { total: 1, items: [sampleJob] },
+        },
+      },
+    });
+    const listed = await listJobs({ city: 'Pune', trade: 'Machining / CNC', limit: 20, offset: 0 });
+    expect(mockGet).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.LIST_JOBS, {
+      params: { city: 'Pune', trade: 'Machining / CNC', limit: 20, offset: 0 },
+    });
+    expect(listed.total).toBe(1);
+
+    mockGet.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Recommended jobs fetched',
+          data: [sampleJob],
+        },
+      },
+    });
+    const recs = await getRecommendedJobs(10);
+    expect(mockGet).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.GET_RECOMMENDED_JOBS, {
+      params: { limit: 10 },
+    });
+    expect(recs).toHaveLength(1);
+
+    mockGet.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Job detail fetched',
+          data: {
+            ...sampleJob,
+            job_description: 'Operate 3-axis and 4-axis VMCs',
+            safety_requirements: 'Safety shoes mandatory',
+            contact_person: 'HR Manager',
+            contact_phone: '9876543210',
+          },
+        },
+      },
+    });
+    const detail = await getJobDetail('CNC Milling Operator-Apex Precision');
+    expect(mockGet).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.GET_JOB_DETAIL, {
+      params: { job_profile: 'CNC Milling Operator-Apex Precision' },
+    });
+    const mappedJob = mapBlueJobToListing(detail);
+    expect(mappedJob.contactPhone).toBe('9876543210');
+
+    mockPost.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Job saved',
+          data: { job_profile: 'CNC Milling Operator-Apex Precision', is_saved: true },
+        },
+      },
+    });
+    const saveRes = await toggleSaveJobApi('CNC Milling Operator-Apex Precision');
+    expect(mockPost).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.TOGGLE_SAVE_JOB, {
+      job_profile: 'CNC Milling Operator-Apex Precision',
+    });
+    expect(saveRes.is_saved).toBe(true);
+
+    mockGet.mockResolvedValueOnce({
+      data: {
+        message: {
+          status: 'success',
+          message: 'Dashboard fetched',
+          data: {
+            worker: {
+              name: 'WP-000001',
+              full_name: 'Rajesh Sharma',
+              primary_trade: 'Machining / CNC',
+              years_of_experience: 7,
+              availability_status: 'Available for Work',
+              preferred_language: 'en',
+              location_mode: 'Manual City',
+              city: 'Pune',
+            },
+            kpis: {
+              pending_offers: 0,
+              active_applications: 0,
+              matching_jobs: 1,
+              unread_notifications: 1,
+            },
+            pending_requests: [],
+            recommended_jobs: [sampleJob],
+          },
+        },
+      },
+    });
+    const dash = await getWorkerDashboard();
+    expect(mockGet).toHaveBeenLastCalledWith(BLUE_ENDPOINTS.GET_DASHBOARD);
+    expect(dash.kpis.matching_jobs).toBe(1);
+    expect(dash.recommended_jobs).toHaveLength(1);
   });
 });

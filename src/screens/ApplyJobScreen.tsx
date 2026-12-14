@@ -97,7 +97,8 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
             <View style={[styles.detailLine, styles.detailLineLast]}>
               <Text style={styles.detailLabel}>{t.applyJob.skill}</Text>
               <Text style={styles.detailVal}>
-                {CATEGORY_LABELS[language][userProfile.skill]}
+                {userProfile.primaryTrade ||
+                  CATEGORY_LABELS[language][userProfile.skill]}
               </Text>
             </View>
           </View>

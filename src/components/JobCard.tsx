@@ -13,7 +13,7 @@ import {
   MapPin,
   ShieldCheck,
 } from 'lucide-react-native';
-import { JobListing } from '@/types';
+import { CityName, JobListing } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 import { useApp } from '@/context/AppContext';
 import {
@@ -34,9 +34,16 @@ export const formatSalaryRange = (
   perMonthText: string,
   perDayText: string,
 ): string => {
+  if (job.salaryMin <= 0 && job.salaryMax <= 0) {
+    return 'As per company norms';
+  }
+  const suffix = job.salaryPeriod === 'day' ? perDayText : perMonthText;
+  if (job.salaryMin === job.salaryMax || job.salaryMin <= 0) {
+    const val = (job.salaryMax || job.salaryMin).toLocaleString('en-IN');
+    return `₹${val} ${suffix}`;
+  }
   const min = job.salaryMin.toLocaleString('en-IN');
   const max = job.salaryMax.toLocaleString('en-IN');
-  const suffix = job.salaryPeriod === 'day' ? perDayText : perMonthText;
   return `₹${min} - ₹${max} ${suffix}`;
 };
 
@@ -46,16 +53,24 @@ export const JobCard: React.FC<JobCardProps> = ({
   compact = false,
 }) => {
   const { language, t, isJobSaved, toggleSaveJob, hasAppliedToJob } = useApp();
-  const saved = isJobSaved(job.id);
-  const applied = hasAppliedToJob(job.id);
+  const saved = isJobSaved(job.id) || Boolean(job.isSaved);
+  const applied = hasAppliedToJob(job.id) || Boolean(job.isApplied);
 
   const title = language === 'hi' ? job.titleHi : job.titleEn;
   const company = language === 'hi' ? job.companyHi : job.companyEn;
   const area = language === 'hi' ? job.areaHi : job.areaEn;
-  const cityLabel = CITY_LABELS[language][job.city];
-  const categoryLabel = CATEGORY_LABELS[language][job.category];
+  const cityLabel =
+    CITY_LABELS[language][job.city as CityName] || job.city || '';
+  const categoryLabel =
+    job.tradeCategory || CATEGORY_LABELS[language][job.category];
   const shiftLabel = SHIFT_LABELS[language][job.shift];
   const experience = language === 'hi' ? job.experienceHi : job.experienceEn;
+  const locationText =
+    area && cityLabel && area.toLowerCase() !== cityLabel.toLowerCase()
+      ? area.toLowerCase().includes(cityLabel.toLowerCase())
+        ? area
+        : `${area}, ${cityLabel}`
+      : area || cityLabel;
 
   const postedLabel =
     job.postedDaysAgo === 0
@@ -120,13 +135,14 @@ export const JobCard: React.FC<JobCardProps> = ({
         <View style={styles.detailChip}>
           <MapPin size={14} color={colors.primary.DEFAULT} />
           <Text style={styles.detailChipText} numberOfLines={1}>
-            {area}, {cityLabel}
+            {locationText || '—'}
+            {job.distanceKm != null ? ` (${job.distanceKm.toFixed(1)} km)` : ''}
           </Text>
         </View>
         <View style={styles.detailChip}>
           <Clock size={14} color={colors.text.secondary} />
           <Text style={styles.detailChipText} numberOfLines={1}>
-            {shiftLabel}
+            {job.workType ? `${job.workType} • ${shiftLabel}` : shiftLabel}
           </Text>
         </View>
       </View>

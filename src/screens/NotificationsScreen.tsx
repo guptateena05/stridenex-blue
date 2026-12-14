@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Bell, Briefcase, Check, FileText } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
+import { AppNotification } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { borderRadius, colors, spacing, typography } from '@/theme';
@@ -21,19 +24,30 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
     language,
     t,
     notifications,
+    notificationsLoading,
     unreadCount,
+    refreshNotifications,
     markNotificationRead,
     markAllNotificationsRead,
   } = useApp();
 
-  const handleTapItem = (
-    id: string,
-    type: 'application' | 'job' | 'work',
-  ) => {
-    markNotificationRead(id);
-    if (type === 'application') {
+  const [unreadOnly, setUnreadOnly] = useState(false);
+
+  useEffect(() => {
+    refreshNotifications(unreadOnly ? 1 : 0).catch(() => {});
+  }, [refreshNotifications, unreadOnly]);
+
+  const handleTapItem = (item: AppNotification) => {
+    if (!item.read) {
+      markNotificationRead(item.id);
+    }
+    if (item.documentType === 'Industry Job Profile' && item.documentName) {
+      navigation.navigate('JobDetails', { jobId: item.documentName });
+      return;
+    }
+    if (item.type === 'application') {
       navigation.navigate('MyApplications');
-    } else if (type === 'work') {
+    } else if (item.type === 'work') {
       navigation.navigate('MainTabs', { screen: 'WorkTab' } as never);
     } else {
       navigation.navigate('MainTabs', { screen: 'FindJobsTab' } as never);
@@ -65,12 +79,52 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         }
       />
 
+      <View style={styles.filterBar}>
+        <TouchableOpacity
+          onPress={() => setUnreadOnly(false)}
+          style={[styles.filterPill, !unreadOnly && styles.filterPillActive]}
+        >
+          <Text
+            style={[
+              styles.filterPillText,
+              !unreadOnly && styles.filterPillTextActive,
+            ]}
+          >
+            {t.common.all}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setUnreadOnly(true)}
+          style={[styles.filterPill, unreadOnly && styles.filterPillActive]}
+        >
+          <Text
+            style={[
+              styles.filterPillText,
+              unreadOnly && styles.filterPillTextActive,
+            ]}
+          >
+            {t.notifications.unreadLabel} ({unreadCount})
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={notificationsLoading}
+            onRefresh={() => refreshNotifications(unreadOnly ? 1 : 0)}
+            colors={[colors.primary.DEFAULT]}
+          />
+        }
       >
-        {notifications.length > 0 ? (
+        {notificationsLoading && notifications.length === 0 ? (
+          <View style={styles.emptyBox}>
+            <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
+          </View>
+        ) : notifications.length > 0 ? (
           notifications.map(item => {
             const title = language === 'hi' ? item.titleHi : item.titleEn;
             const body = language === 'hi' ? item.bodyHi : item.bodyEn;
@@ -86,7 +140,7 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
             return (
               <TouchableOpacity
                 key={item.id}
-                onPress={() => handleTapItem(item.id, item.type)}
+                onPress={() => handleTapItem(item)}
                 activeOpacity={0.85}
                 style={[styles.card, !item.read && styles.unreadCard]}
               >
@@ -141,6 +195,35 @@ const styles = StyleSheet.create({
     color: colors.primary.DEFAULT,
     fontSize: 11,
     fontWeight: typography.fontWeight.bold,
+  },
+  filterBar: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  filterPill: {
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: borderRadius.full,
+  },
+  filterPillActive: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderColor: colors.primary.DEFAULT,
+  },
+  filterPillText: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.primary,
+  },
+  filterPillTextActive: {
+    color: colors.text.inverse,
   },
   scrollContent: {
     padding: spacing.md,

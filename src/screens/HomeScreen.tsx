@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
   Modal,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -54,11 +55,19 @@ export const HomeScreen: React.FC = () => {
     tradeCategories,
     tradeCategoriesLoading,
     jobs,
+    jobsLoading,
+    recommendedJobs,
+    dashboard,
+    dashboardLoading,
     savedJobIds,
     applications,
     unreadCount,
     saveRemoteLocation,
     toggleAvailabilityStatus,
+    refreshDashboard,
+    refreshRecommendedJobs,
+    refreshJobs,
+    refreshNotifications,
   } = useApp();
   const cityDropdown = useCitySearch();
 
@@ -168,15 +177,36 @@ export const HomeScreen: React.FC = () => {
     }
   };
 
-  const nearbyJobs = useMemo(
-    () => jobs.filter(j => j.isNearby || j.city === userProfile.city),
-    [jobs, userProfile.city],
-  );
+  const [refreshing, setRefreshing] = useState(false);
 
-  const recommendedJobs = useMemo(
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await Promise.allSettled([
+        refreshDashboard(),
+        refreshRecommendedJobs(10),
+        refreshJobs({ limit: 20, offset: 0 }),
+        refreshNotifications(),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [
+    refreshDashboard,
+    refreshJobs,
+    refreshNotifications,
+    refreshRecommendedJobs,
+  ]);
+
+  const nearbyJobs = useMemo(
     () =>
-      jobs.filter(j => j.isRecommended || j.category === userProfile.skill),
-    [jobs, userProfile.skill],
+      jobs.filter(
+        j =>
+          j.isNearby ||
+          (userProfile.city &&
+            j.city.toLowerCase() === userProfile.city.toLowerCase()),
+      ),
+    [jobs, userProfile.city],
   );
 
   const recentJobs = useMemo(
@@ -185,7 +215,14 @@ export const HomeScreen: React.FC = () => {
     [jobs],
   );
 
-  const cityLabel = userProfile.city || t.onboarding.manualMode;
+  const kpis = dashboard?.kpis;
+  const pendingRequests = dashboard?.pending_requests || [];
+  const activeAppsCount = kpis?.active_applications ?? applications.length;
+  const matchingJobsCount = kpis?.matching_jobs ?? jobs.length;
+  const pendingOffersCount = kpis?.pending_offers ?? 0;
+
+  const cityLabel =
+    dashboard?.worker?.city || userProfile.city || t.onboarding.manualMode;
   const isAvailable = userProfile.availabilityStatus === 'Available for Work';
 
   return (
@@ -238,6 +275,13 @@ export const HomeScreen: React.FC = () => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing || dashboardLoading}
+            onRefresh={handleRefresh}
+            colors={[colors.primary.DEFAULT]}
+          />
+        }
       >
         {/* Featured Blue Welcome & Search Card */}
         <View style={styles.heroCard}>
@@ -313,7 +357,7 @@ export const HomeScreen: React.FC = () => {
               <FileText size={20} color={colors.status.successText} />
             </View>
             <View style={styles.quickTextBlock}>
-              <Text style={styles.quickCount}>{applications.length}</Text>
+              <Text style={styles.quickCount}>{activeAppsCount}</Text>
               <Text style={styles.quickLabel} numberOfLines={1}>
                 {t.home.quickApplied}
               </Text>
@@ -321,6 +365,70 @@ export const HomeScreen: React.FC = () => {
             <ChevronRight size={18} color={colors.text.muted} />
           </TouchableOpacity>
         </View>
+
+        {/* Phase 2 Dashboard KPIs Strip (PDF 5.5) */}
+        <View style={styles.kpiStrip}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('FindJobsTab')}
+            activeOpacity={0.85}
+            style={styles.kpiChip}
+          >
+            <Text style={styles.kpiValue}>{matchingJobsCount}</Text>
+            <Text style={styles.kpiLabel} numberOfLines={1}>
+              Matching Jobs
+            </Text>
+          </TouchableOpacity>
+          <View style={styles.kpiDivider} />
+          <View style={styles.kpiChip}>
+            <Text style={styles.kpiValue}>{pendingOffersCount}</Text>
+            <Text style={styles.kpiLabel} numberOfLines={1}>
+              Pending Offers
+            </Text>
+          </View>
+          <View style={styles.kpiDivider} />
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Notifications')}
+            activeOpacity={0.85}
+            style={styles.kpiChip}
+          >
+            <Text style={styles.kpiValue}>{unreadCount}</Text>
+            <Text style={styles.kpiLabel} numberOfLines={1}>
+              Unread Alerts
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Pending Direct Requests (PDF 5.5) */}
+        {pendingRequests.length > 0 ? (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Pending Direct Requests</Text>
+            </View>
+            <View style={styles.verticalJobs}>
+              {pendingRequests.slice(0, 2).map((req, idx) => (
+                <TouchableOpacity
+                  key={req.name || idx}
+                  onPress={() =>
+                    req.job_profile
+                      ? navigation.navigate('JobDetails', {
+                          jobId: req.job_profile,
+                        })
+                      : navigation.navigate('Notifications')
+                  }
+                  activeOpacity={0.85}
+                  style={styles.pendingReqCard}
+                >
+                  <Text style={styles.pendingReqTitle}>
+                    {req.job_title || req.job_profile || 'Direct Job Offer'}
+                  </Text>
+                  <Text style={styles.pendingReqSub} numberOfLines={2}>
+                    {req.company_name || req.message || req.status || 'Tap to view details'}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        ) : null}
 
         {/* Job Categories Carousel */}
         <View style={styles.section}>
@@ -383,42 +491,57 @@ export const HomeScreen: React.FC = () => {
         </View>
 
         {/* Nearby Jobs Horizontal Carousel */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t.home.nearbyTitle}</Text>
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('FindJobsTab', {
-                  initialCity: userProfile.city,
-                  initialSort: 'nearby',
-                })
-              }
-              style={styles.seeAllBtn}
-            >
-              <Text style={styles.seeAllText}>{t.common.seeAll}</Text>
-              <ChevronRight size={16} color={colors.primary.DEFAULT} />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalJobs}
-          >
-            {nearbyJobs.map(job => (
-              <JobCard
-                key={job.id}
-                job={job}
-                compact
+        {nearbyJobs.length > 0 ? (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>{t.home.nearbyTitle}</Text>
+              <TouchableOpacity
                 onPress={() =>
-                  navigation.navigate('JobDetails', { jobId: job.id })
+                  navigation.navigate('FindJobsTab', {
+                    initialCity: userProfile.city,
+                    initialSort: 'nearby',
+                  })
                 }
-              />
-            ))}
-          </ScrollView>
-        </View>
+                style={styles.seeAllBtn}
+              >
+                <Text style={styles.seeAllText}>{t.common.seeAll}</Text>
+                <ChevronRight size={16} color={colors.primary.DEFAULT} />
+              </TouchableOpacity>
+            </View>
 
-        {/* Recommended Jobs */}
+            {nearbyJobs.length === 1 ? (
+              <View style={styles.verticalJobs}>
+                <JobCard
+                  job={nearbyJobs[0]}
+                  onPress={() =>
+                    navigation.navigate('JobDetails', {
+                      jobId: nearbyJobs[0].id,
+                    })
+                  }
+                />
+              </View>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.horizontalJobs}
+              >
+                {nearbyJobs.map(job => (
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    compact
+                    onPress={() =>
+                      navigation.navigate('JobDetails', { jobId: job.id })
+                    }
+                  />
+                ))}
+              </ScrollView>
+            )}
+          </View>
+        ) : null}
+
+        {/* Recommended Jobs (PDF 5.2 & 5.5) */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{t.home.recommendedTitle}</Text>
@@ -436,19 +559,31 @@ export const HomeScreen: React.FC = () => {
           </View>
 
           <View style={styles.verticalJobs}>
-            {recommendedJobs.slice(0, 3).map(job => (
-              <JobCard
-                key={job.id}
-                job={job}
-                onPress={() =>
-                  navigation.navigate('JobDetails', { jobId: job.id })
-                }
+            {recommendedJobs.length > 0 ? (
+              recommendedJobs.slice(0, 3).map(job => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  onPress={() =>
+                    navigation.navigate('JobDetails', { jobId: job.id })
+                  }
+                />
+              ))
+            ) : jobsLoading ? (
+              <ActivityIndicator
+                size="small"
+                color={colors.primary.DEFAULT}
+                style={styles.categoriesLoader}
               />
-            ))}
+            ) : (
+              <Text style={styles.emptySectionText}>
+                {t.findJobs.emptySub}
+              </Text>
+            )}
           </View>
         </View>
 
-        {/* Recently Posted Jobs */}
+        {/* Recently Posted Jobs (PDF 5.1) */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{t.home.recentTitle}</Text>
@@ -466,15 +601,21 @@ export const HomeScreen: React.FC = () => {
           </View>
 
           <View style={styles.verticalJobs}>
-            {recentJobs.slice(0, 4).map(job => (
-              <JobCard
-                key={job.id}
-                job={job}
-                onPress={() =>
-                  navigation.navigate('JobDetails', { jobId: job.id })
-                }
-              />
-            ))}
+            {recentJobs.length > 0 ? (
+              recentJobs.slice(0, 4).map(job => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  onPress={() =>
+                    navigation.navigate('JobDetails', { jobId: job.id })
+                  }
+                />
+              ))
+            ) : !jobsLoading ? (
+              <Text style={styles.emptySectionText}>
+                {t.findJobs.emptyTitle}
+              </Text>
+            ) : null}
           </View>
         </View>
       </ScrollView>
@@ -843,6 +984,61 @@ const styles = StyleSheet.create({
   },
   verticalJobs: {
     paddingHorizontal: spacing.md,
+  },
+  kpiStrip: {
+    marginHorizontal: spacing.md,
+    marginTop: 10,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    borderWidth: 1,
+    borderColor: colors.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+  },
+  kpiChip: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  kpiValue: {
+    fontSize: typography.fontSize.base + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  kpiLabel: {
+    fontSize: 11,
+    color: colors.text.secondary,
+    fontWeight: typography.fontWeight.medium,
+    marginTop: 2,
+  },
+  kpiDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: colors.divider,
+  },
+  pendingReqCard: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.xl,
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+    padding: spacing.md,
+    marginBottom: 8,
+  },
+  pendingReqTitle: {
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  pendingReqSub: {
+    fontSize: typography.fontSize.xs + 1,
+    color: colors.text.secondary,
+    marginTop: 3,
+  },
+  emptySectionText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.muted,
+    paddingVertical: 8,
   },
   modalBackdrop: {
     flex: 1,

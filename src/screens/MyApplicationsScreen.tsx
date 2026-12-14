@@ -16,7 +16,7 @@ import {
   MapPin,
 } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
-import { ApplicationStatus } from '@/types';
+import { ApplicationStatus, CityName } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { CITY_LABELS, STATUS_LABELS } from '@/i18n/translations';
 import { CategoryIcon } from '@/components/CategoryIcon';
@@ -122,7 +122,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
             const title = language === 'hi' ? job.titleHi : job.titleEn;
             const company = language === 'hi' ? job.companyHi : job.companyEn;
             const area = language === 'hi' ? job.areaHi : job.areaEn;
-            const cityLabel = CITY_LABELS[language][job.city];
+            const cityLabel =
+              CITY_LABELS[language][job.city as CityName] || job.city;
 
             return (
               <Pressable

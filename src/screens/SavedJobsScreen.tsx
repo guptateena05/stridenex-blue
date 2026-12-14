@@ -1,5 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useEffect } from 'react';
 import {
+  ActivityIndicator,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,12 +20,11 @@ import { borderRadius, colors, spacing, typography } from '@/theme';
 type Props = NativeStackScreenProps<MainStackParamList, 'SavedJobs'>;
 
 export const SavedJobsScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, jobs, savedJobIds } = useApp();
+  const { t, savedJobs, savedJobsLoading, refreshSavedJobs } = useApp();
 
-  const savedJobs = useMemo(
-    () => jobs.filter(j => savedJobIds.includes(j.id)),
-    [jobs, savedJobIds],
-  );
+  useEffect(() => {
+    refreshSavedJobs().catch(() => {});
+  }, [refreshSavedJobs]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -36,8 +37,19 @@ export const SavedJobsScreen: React.FC<Props> = ({ navigation }) => {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={savedJobsLoading}
+            onRefresh={() => refreshSavedJobs()}
+            colors={[colors.primary.DEFAULT]}
+          />
+        }
       >
-        {savedJobs.length > 0 ? (
+        {savedJobsLoading && savedJobs.length === 0 ? (
+          <View style={styles.emptyBox}>
+            <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
+          </View>
+        ) : savedJobs.length > 0 ? (
           savedJobs.map(job => (
             <JobCard
               key={job.id}

@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,12 +18,11 @@ import {
 } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ArrowUpDown, Funnel, MapPin, Search, X } from 'lucide-react-native';
+import { ArrowUpDown, Funnel, MapPin, Navigation, Search, X } from 'lucide-react-native';
 import { MainStackParamList, MainTabParamList } from '@/navigation/types';
 import { JobCategoryId, JobListing } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
-import { CATEGORY_LABELS } from '@/i18n/translations';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { JobCard } from '@/components/JobCard';
 import { LanguageToggle } from '@/components/LanguageToggle';
@@ -37,6 +38,10 @@ type FindRouteProp = RouteProp<MainTabParamList, 'FindJobsTab'>;
 
 type SalaryFilter = 0 | 15000 | 20000 | 25000;
 type SortOption = 'newest' | 'salary' | 'nearby';
+type WorkTypeFilter = 'all' | 'Full-Time' | 'Contract' | 'Daily Wage';
+type ShiftFilter = 'all' | 'Day Shift' | 'Night Shift' | 'Rotational';
+
+const PAGE_SIZE = 20;
 
 const getMonthlyEquivalent = (job: JobListing): number =>
   job.salaryPeriod === 'day' ? job.salaryMax * 26 : job.salaryMax;
@@ -44,7 +49,7 @@ const getMonthlyEquivalent = (job: JobListing): number =>
 export const FindJobsScreen: React.FC = () => {
   const navigation = useNavigation<FindNavProp>();
   const route = useRoute<FindRouteProp>();
-  const { t, jobs, tradeCategories } = useApp();
+  const { t, userProfile, tradeCategories, refreshJobs } = useApp();
   const cityDropdown = useCitySearch(t.common.all);
 
   const [query, setQuery] = useState('');
@@ -53,9 +58,19 @@ export const FindJobsScreen: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<
     JobCategoryId | 'all'
   >('all');
+  const [workType, setWorkType] = useState<WorkTypeFilter>('all');
+  const [shiftFilter, setShiftFilter] = useState<ShiftFilter>('all');
+  const [useGpsRadius, setUseGpsRadius] = useState(false);
   const [minSalary, setMinSalary] = useState<SalaryFilter>(0);
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [showFilters, setShowFilters] = useState(true);
+
+  const [serverJobs, setServerJobs] = useState<JobListing[]>([]);
+  const [totalJobs, setTotalJobs] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const fetchSeqRef = useRef(0);
 
   useEffect(() => {
     if (route.params?.initialTrade !== undefined) {
@@ -84,36 +99,83 @@ export const FindJobsScreen: React.FC = () => {
     route.params?.initialSort,
   ]);
 
-  const filteredJobs = useMemo(() => {
-    const q = query.trim().toLowerCase();
+  const hasGpsCoords =
+    userProfile.latitude != null && userProfile.longitude != null;
 
-    const list = jobs.filter(job => {
-      if (selectedCity !== 'All' && job.city !== selectedCity) {
-        return false;
+  const loadJobsPage = useCallback(
+    async (offset: number, append: boolean) => {
+      const seq = ++fetchSeqRef.current;
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
       }
-      if (selectedCategory !== 'all' && job.category !== selectedCategory) {
-        return false;
+      setErrorMsg(null);
+
+      try {
+        const res = await refreshJobs({
+          trade: selectedTrade !== 'all' ? selectedTrade : undefined,
+          work_type: workType !== 'all' ? workType : undefined,
+          shift: shiftFilter !== 'all' ? shiftFilter : undefined,
+          city: selectedCity !== 'All' ? selectedCity : undefined,
+          lat:
+            useGpsRadius && hasGpsCoords
+              ? userProfile.latitude ?? undefined
+              : undefined,
+          lng:
+            useGpsRadius && hasGpsCoords
+              ? userProfile.longitude ?? undefined
+              : undefined,
+          radius_km:
+            useGpsRadius && hasGpsCoords
+              ? userProfile.maxTravelKm || 25
+              : undefined,
+          search: query.trim() || undefined,
+          limit: PAGE_SIZE,
+          offset,
+        });
+        if (fetchSeqRef.current !== seq) return;
+        setTotalJobs(res.total);
+        setServerJobs(prev => (append ? [...prev, ...res.items] : res.items));
+      } catch (err) {
+        if (fetchSeqRef.current === seq) {
+          setErrorMsg(
+            err instanceof Error ? err.message : 'Could not load jobs',
+          );
+        }
+      } finally {
+        if (fetchSeqRef.current === seq) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
+    },
+    [
+      hasGpsCoords,
+      query,
+      refreshJobs,
+      selectedCity,
+      selectedTrade,
+      shiftFilter,
+      useGpsRadius,
+      userProfile.latitude,
+      userProfile.longitude,
+      userProfile.maxTravelKm,
+      workType,
+    ],
+  );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadJobsPage(0, false);
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [loadJobsPage]);
+
+  const filteredJobs = useMemo(() => {
+    const list = serverJobs.filter(job => {
       if (minSalary > 0 && getMonthlyEquivalent(job) < minSalary) {
         return false;
-      }
-      if (q) {
-        const haystack = [
-          job.titleEn,
-          job.titleHi,
-          job.companyEn,
-          job.companyHi,
-          job.city,
-          job.areaEn,
-          job.areaHi,
-          CATEGORY_LABELS.en[job.category],
-          CATEGORY_LABELS.hi[job.category],
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!haystack.includes(q)) {
-          return false;
-        }
       }
       return true;
     });
@@ -124,17 +186,25 @@ export const FindJobsScreen: React.FC = () => {
     } else if (sortBy === 'salary') {
       sorted.sort((a, b) => getMonthlyEquivalent(b) - getMonthlyEquivalent(a));
     } else if (sortBy === 'nearby') {
-      sorted.sort((a, b) => Number(b.isNearby) - Number(a.isNearby));
+      sorted.sort((a, b) => {
+        if (a.distanceKm != null && b.distanceKm != null) {
+          return a.distanceKm - b.distanceKm;
+        }
+        return Number(b.isNearby) - Number(a.isNearby);
+      });
     }
 
     return sorted;
-  }, [jobs, query, selectedCity, selectedCategory, minSalary, sortBy]);
+  }, [serverJobs, minSalary, sortBy]);
 
   const hasActiveFilters =
     query.trim() !== '' ||
     selectedCity !== 'All' ||
     selectedTrade !== 'all' ||
     selectedCategory !== 'all' ||
+    workType !== 'all' ||
+    shiftFilter !== 'all' ||
+    useGpsRadius ||
     minSalary !== 0;
 
   const clearAllFilters = () => {
@@ -142,6 +212,9 @@ export const FindJobsScreen: React.FC = () => {
     setSelectedCity('All');
     setSelectedTrade('all');
     setSelectedCategory('all');
+    setWorkType('all');
+    setShiftFilter('all');
+    setUseGpsRadius(false);
     setMinSalary(0);
     setSortBy('newest');
   };
@@ -189,6 +262,13 @@ export const FindJobsScreen: React.FC = () => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={loading && serverJobs.length > 0}
+            onRefresh={() => loadJobsPage(0, false)}
+            colors={[colors.primary.DEFAULT]}
+          />
+        }
       >
         {/* Expandable Filter Panel */}
         {showFilters ? (
@@ -274,6 +354,106 @@ export const FindJobsScreen: React.FC = () => {
               })}
             </ScrollView>
 
+            {/* Work Type Filter (PDF 5.1) */}
+            <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
+              Work Type
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsRow}
+            >
+              {(
+                [
+                  { value: 'all', label: t.common.all },
+                  { value: 'Full-Time', label: 'Full-Time' },
+                  { value: 'Contract', label: 'Contract' },
+                  { value: 'Daily Wage', label: 'Daily Wage' },
+                ] as const
+              ).map(opt => {
+                const active = workType === opt.value;
+                return (
+                  <TouchableOpacity
+                    key={opt.value}
+                    onPress={() => setWorkType(opt.value)}
+                    style={[styles.chip, active && styles.chipActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        active && styles.chipTextActive,
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            {/* Shift Filter (PDF 5.1) */}
+            <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
+              {t.jobDetails.shiftTitle}
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsRow}
+            >
+              {(
+                [
+                  { value: 'all', label: t.common.all },
+                  { value: 'Day Shift', label: 'Day Shift' },
+                  { value: 'Night Shift', label: 'Night Shift' },
+                  { value: 'Rotational', label: 'Rotational' },
+                ] as const
+              ).map(opt => {
+                const active = shiftFilter === opt.value;
+                return (
+                  <TouchableOpacity
+                    key={opt.value}
+                    onPress={() => setShiftFilter(opt.value)}
+                    style={[styles.chip, active && styles.chipActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        active && styles.chipTextActive,
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+
+              {hasGpsCoords ? (
+                <TouchableOpacity
+                  onPress={() => setUseGpsRadius(v => !v)}
+                  style={[
+                    styles.chip,
+                    styles.gpsChip,
+                    useGpsRadius && styles.chipActive,
+                  ]}
+                >
+                  <Navigation
+                    size={12}
+                    color={
+                      useGpsRadius ? colors.text.inverse : colors.primary.DEFAULT
+                    }
+                  />
+                  <Text
+                    style={[
+                      styles.chipText,
+                      useGpsRadius && styles.chipTextActive,
+                    ]}
+                  >
+                    Within {userProfile.maxTravelKm || 25} km
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </ScrollView>
+
             {/* Salary Filter */}
             <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
               {t.findJobs.salaryLabel}
@@ -351,7 +531,9 @@ export const FindJobsScreen: React.FC = () => {
         {/* Results Count Bar */}
         <View style={styles.countBar}>
           <Text style={styles.countText}>
-            {t.findJobs.showing} {filteredJobs.length} {t.findJobs.jobsFound}
+            {t.findJobs.showing} {filteredJobs.length}
+            {totalJobs > filteredJobs.length ? ` / ${totalJobs}` : ''}{' '}
+            {t.findJobs.jobsFound}
           </Text>
           {hasActiveFilters ? (
             <TouchableOpacity onPress={clearAllFilters}>
@@ -360,18 +542,46 @@ export const FindJobsScreen: React.FC = () => {
           ) : null}
         </View>
 
+        {errorMsg ? (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorText}>{errorMsg}</Text>
+          </View>
+        ) : null}
+
         {/* Job Results */}
         <View style={styles.resultsList}>
-          {filteredJobs.length > 0 ? (
-            filteredJobs.map(job => (
-              <JobCard
-                key={job.id}
-                job={job}
-                onPress={() =>
-                  navigation.navigate('JobDetails', { jobId: job.id })
-                }
-              />
-            ))
+          {loading && filteredJobs.length === 0 ? (
+            <View style={styles.emptyBox}>
+              <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
+            </View>
+          ) : filteredJobs.length > 0 ? (
+            <>
+              {filteredJobs.map(job => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  onPress={() =>
+                    navigation.navigate('JobDetails', { jobId: job.id })
+                  }
+                />
+              ))}
+              {serverJobs.length < totalJobs ? (
+                <TouchableOpacity
+                  onPress={() => loadJobsPage(serverJobs.length, true)}
+                  disabled={loadingMore}
+                  style={styles.loadMoreBtn}
+                >
+                  {loadingMore ? (
+                    <ActivityIndicator
+                      size="small"
+                      color={colors.primary.DEFAULT}
+                    />
+                  ) : (
+                    <Text style={styles.loadMoreText}>Load More Jobs</Text>
+                  )}
+                </TouchableOpacity>
+              ) : null}
+            </>
           ) : (
             <View style={styles.emptyBox}>
               <Search size={36} color={colors.text.muted} />
@@ -594,6 +804,40 @@ const styles = StyleSheet.create({
   emptyBtnText: {
     color: colors.text.inverse,
     fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+  },
+  gpsChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  errorBanner: {
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+    backgroundColor: colors.status.dangerBg,
+    borderColor: colors.status.dangerBorder,
+    borderWidth: 1,
+    borderRadius: borderRadius.xl,
+    padding: 10,
+  },
+  errorText: {
+    color: colors.status.dangerText,
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+  },
+  loadMoreBtn: {
+    marginTop: 4,
+    marginBottom: 8,
+    backgroundColor: colors.primary.light,
+    borderColor: colors.primary.soft,
+    borderWidth: 1,
+    borderRadius: borderRadius.xl,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  loadMoreText: {
+    color: colors.primary.DEFAULT,
+    fontSize: typography.fontSize.sm + 1,
     fontWeight: typography.fontWeight.bold,
   },
 });

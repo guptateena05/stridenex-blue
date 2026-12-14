@@ -1,12 +1,21 @@
 import axios, { AxiosError } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  AppNotification,
   AvailabilityStatus,
+  BlueJobDetailItem,
+  BlueJobItem,
+  BlueNotificationItem,
   CityOption,
+  DashboardResponse,
   FileUploadAsset,
+  JobListing,
   Language,
+  ListJobsResponse,
   LocationMode,
+  NotificationsResponse,
   PayUnit,
+  ShiftType,
   TradeCategoryOption,
   WorkerCertificationRow,
   WorkerDocumentRow,
@@ -14,6 +23,7 @@ import {
   WorkerProfileApiData,
   WorkerSkillRow,
 } from '@/types';
+import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 
 export const API_DOMAIN = 'https://devstridenex.quantcloud.in';
 export const API_METHOD_BASE = `${API_DOMAIN}/api/method/`;
@@ -47,6 +57,16 @@ export const BLUE_ENDPOINTS = {
     'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.upload_document',
   // 5.2 Built-in Frappe file upload for resume, profile_photo, certificate_file
   UPLOAD_FILE: 'upload_file',
+  // Phase 2: Notifications & Jobs (Stridenex Blue role)
+  GET_NOTIFICATIONS: 'stridenex_app.stridenex_blue.notifications.get_notifications',
+  MARK_NOTIFICATIONS_READ:
+    'stridenex_app.stridenex_blue.notifications.mark_as_read',
+  LIST_JOBS: 'stridenex_app.stridenex_blue.jobs.list_jobs',
+  GET_RECOMMENDED_JOBS: 'stridenex_app.stridenex_blue.jobs.get_recommended_jobs',
+  GET_JOB_DETAIL: 'stridenex_app.stridenex_blue.jobs.get_job_detail',
+  TOGGLE_SAVE_JOB:
+    'stridenex_app.stridenex_blue.doctype.worker_saved_job.worker_saved_job.toggle_save_job',
+  GET_DASHBOARD: 'stridenex_app.stridenex_blue.jobs.get_dashboard',
 } as const;
 
 export const CREDENTIAL_KEYS = {
@@ -634,6 +654,275 @@ export async function uploadWorkerDocument(payload: {
       document_file: payload.document_file,
     });
     const env = unwrapEnvelope<WorkerDocumentRow[]>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// --- Phase 2: Notifications & Jobs (Stridenex Blue Role) ---
+
+function computePostedDaysAgo(publishedOn?: string | null): number {
+  if (!publishedOn) return 0;
+  const normalized = publishedOn.includes('T')
+    ? publishedOn
+    : publishedOn.replace(' ', 'T');
+  const parsed = Date.parse(normalized);
+  if (Number.isNaN(parsed)) return 0;
+  const diffDays = Math.floor((Date.now() - parsed) / (1000 * 60 * 60 * 24));
+  return diffDays > 0 ? diffDays : 0;
+}
+
+function mapShiftType(shiftType?: string | null): ShiftType {
+  const s = (shiftType || '').toLowerCase();
+  if (s.includes('night')) return 'night';
+  if (s.includes('rotational')) return 'rotational';
+  return 'day';
+}
+
+export function mapBlueJobToListing(
+  item: BlueJobItem | BlueJobDetailItem,
+  options?: { isRecommended?: boolean; isNearby?: boolean },
+): JobListing {
+  const detail = item as BlueJobDetailItem;
+  const salaryMin = Number(item.salary_from ?? item.salary_to ?? 0);
+  const salaryMax = Number(item.salary_to ?? item.salary_from ?? 0);
+  const company =
+    item.company_name?.trim() || item.industry?.trim() || 'Verified Employer';
+  const city = item.site_city?.trim() || '';
+  const area = item.location?.trim() || city;
+
+  const requirements: string[] = [];
+  if (detail.safety_requirements?.trim()) {
+    requirements.push(detail.safety_requirements.trim());
+  }
+  if (item.facilities_provided?.trim()) {
+    requirements.push(`Facilities: ${item.facilities_provided.trim()}`);
+  }
+  if (item.duration_label?.trim()) {
+    requirements.push(`Duration: ${item.duration_label.trim()}`);
+  }
+
+  return {
+    id: item.name,
+    titleEn: item.job_title || item.name,
+    titleHi: item.job_title || item.name,
+    companyEn: company,
+    companyHi: company,
+    city,
+    areaEn: area,
+    areaHi: area,
+    category: tradeOptionToCategoryId(item.trade_category),
+    tradeCategory: item.trade_category,
+    industrySector: item.industry_sector || undefined,
+    workType: item.work_type || undefined,
+    shiftTiming: item.shift_timing || undefined,
+    durationLabel: item.duration_label || undefined,
+    salaryMin,
+    salaryMax,
+    salaryPeriod: item.pay_unit === 'Per Day' ? 'day' : 'month',
+    workingHoursEn: item.shift_timing || item.shift_type || 'Day Shift',
+    workingHoursHi: item.shift_timing || item.shift_type || 'Day Shift',
+    shift: mapShiftType(item.shift_type),
+    experienceEn:
+      detail.experience || item.duration_label || item.work_type || 'Full-Time',
+    experienceHi:
+      detail.experience || item.duration_label || item.work_type || 'Full-Time',
+    descriptionEn: detail.job_description || '',
+    descriptionHi: detail.job_description || '',
+    requirementsEn: requirements,
+    requirementsHi: requirements,
+    facilitiesProvided: item.facilities_provided || undefined,
+    safetyRequirements: detail.safety_requirements || undefined,
+    contactPerson: detail.contact_person || undefined,
+    contactEmail: detail.contact_email || undefined,
+    contactPhone: detail.contact_phone || undefined,
+    distanceKm: item.distance_km ?? null,
+    lastDate: item.last_date ?? null,
+    publishedOn: item.published_on ?? null,
+    isSaved: Boolean(item.is_saved),
+    isApplied: Boolean(item.is_applied),
+    vacancies: Number(item.openings || 1),
+    isNearby: Boolean(options?.isNearby ?? item.distance_km != null),
+    isRecommended: Boolean(options?.isRecommended),
+    postedDaysAgo: computePostedDaysAgo(item.published_on),
+    verified: true,
+  };
+}
+
+export function mapBlueNotification(item: BlueNotificationItem): AppNotification {
+  const notifType: AppNotification['type'] =
+    item.document_type === 'Industry Job Profile'
+      ? 'job'
+      : (item.type || '').toLowerCase().includes('work')
+      ? 'work'
+      : 'application';
+  return {
+    id: item.name,
+    titleEn: item.title,
+    titleHi: item.title,
+    bodyEn: item.body,
+    bodyHi: item.body,
+    timeEn: item.creation,
+    timeHi: item.creation,
+    read: Boolean(item.read),
+    type: notifType,
+    documentType: item.document_type ?? null,
+    documentName: item.document_name ?? null,
+    rawType: item.type,
+  };
+}
+
+// Phase 2 - 3.1 Get Notifications
+export async function getNotifications(params?: {
+  limit?: number;
+  offset?: number;
+  unread_only?: 0 | 1;
+}): Promise<NotificationsResponse> {
+  try {
+    const res = await api.get(BLUE_ENDPOINTS.GET_NOTIFICATIONS, {
+      params: {
+        limit: params?.limit ?? 20,
+        offset: params?.offset ?? 0,
+        unread_only: params?.unread_only ?? 0,
+      },
+    });
+    const env = unwrapEnvelope<NotificationsResponse>(res.data);
+    return {
+      unread_count: Number(env.data?.unread_count ?? 0),
+      items: Array.isArray(env.data?.items) ? env.data.items : [],
+    };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 2 - 3.2 Mark Notifications as Read
+export async function markNotificationsRead(payload: {
+  notification_id?: string;
+  mark_all?: boolean;
+}): Promise<{ unread_count: number }> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.MARK_NOTIFICATIONS_READ, payload);
+    const env = unwrapEnvelope<{ unread_count: number }>(res.data);
+    return { unread_count: Number(env.data?.unread_count ?? 0) };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+export interface ListJobsParams {
+  trade?: string;
+  work_type?: string;
+  shift?: string;
+  city?: string;
+  lat?: number;
+  lng?: number;
+  radius_km?: number;
+  search?: string;
+  only_saved?: 0 | 1;
+  limit?: number;
+  offset?: number;
+}
+
+// Phase 2 - 5.1 List & Filter Jobs
+export async function listJobs(
+  params?: ListJobsParams,
+): Promise<ListJobsResponse> {
+  try {
+    const query: Record<string, string | number> = {};
+    if (params?.trade) query.trade = params.trade;
+    if (params?.work_type) query.work_type = params.work_type;
+    if (params?.shift) query.shift = params.shift;
+    if (params?.city) query.city = params.city;
+    if (params?.lat != null) query.lat = params.lat;
+    if (params?.lng != null) query.lng = params.lng;
+    if (params?.radius_km != null) query.radius_km = params.radius_km;
+    if (params?.search) query.search = params.search;
+    if (params?.only_saved !== undefined) query.only_saved = params.only_saved;
+    query.limit = params?.limit ?? 20;
+    query.offset = params?.offset ?? 0;
+
+    const res = await api.get(BLUE_ENDPOINTS.LIST_JOBS, { params: query });
+    const env = unwrapEnvelope<ListJobsResponse>(res.data);
+    return {
+      total: Number(env.data?.total ?? 0),
+      items: Array.isArray(env.data?.items) ? env.data.items : [],
+    };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 2 - 5.2 Get Recommended Jobs
+export async function getRecommendedJobs(
+  limit = 10,
+): Promise<BlueJobItem[]> {
+  try {
+    const res = await api.get(BLUE_ENDPOINTS.GET_RECOMMENDED_JOBS, {
+      params: { limit },
+    });
+    const env = unwrapEnvelope<BlueJobItem[] | { items?: BlueJobItem[] }>(
+      res.data,
+    );
+    if (Array.isArray(env.data)) return env.data;
+    if (env.data && Array.isArray(env.data.items)) return env.data.items;
+    return [];
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+const jobDetailInFlight = new Map<string, Promise<BlueJobDetailItem>>();
+
+// Phase 2 - 5.3 Get Job Detail
+export async function getJobDetail(
+  job_profile: string,
+): Promise<BlueJobDetailItem> {
+  const existing = jobDetailInFlight.get(job_profile);
+  if (existing) {
+    return existing;
+  }
+
+  const req = (async () => {
+    try {
+      const res = await api.get(BLUE_ENDPOINTS.GET_JOB_DETAIL, {
+        params: { job_profile },
+      });
+      const env = unwrapEnvelope<BlueJobDetailItem>(res.data);
+      return env.data;
+    } catch (err) {
+      throw new Error(extractApiError(err));
+    } finally {
+      jobDetailInFlight.delete(job_profile);
+    }
+  })();
+
+  jobDetailInFlight.set(job_profile, req);
+  return req;
+}
+
+// Phase 2 - 5.4 Toggle Save Job
+export async function toggleSaveJobApi(job_profile: string): Promise<{
+  job_profile: string;
+  is_saved: boolean;
+}> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.TOGGLE_SAVE_JOB, { job_profile });
+    const env = unwrapEnvelope<{ job_profile: string; is_saved: boolean }>(
+      res.data,
+    );
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 2 - 5.5 Get Worker Home Dashboard
+export async function getWorkerDashboard(): Promise<DashboardResponse> {
+  try {
+    const res = await api.get(BLUE_ENDPOINTS.GET_DASHBOARD);
+    const env = unwrapEnvelope<DashboardResponse>(res.data);
     return env.data;
   } catch (err) {
     throw new Error(extractApiError(err));
