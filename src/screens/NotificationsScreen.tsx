@@ -45,7 +45,17 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
       navigation.navigate('JobDetails', { jobId: item.documentName });
       return;
     }
-    if (item.type === 'application') {
+    if (item.documentType === 'Industry Direct Request') {
+      navigation.navigate('MainTabs', {
+        screen: 'WorkTab',
+        params: { initialStage: 'offers' },
+      } as never);
+      return;
+    }
+    if (
+      item.documentType === 'Worker Job Application' ||
+      item.type === 'application'
+    ) {
       navigation.navigate('MyApplications');
     } else if (item.type === 'work') {
       navigation.navigate('MainTabs', { screen: 'WorkTab' } as never);

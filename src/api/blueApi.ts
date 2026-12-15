@@ -1,22 +1,32 @@
 import axios, { AxiosError } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  ApplicationStatus,
   AppNotification,
+  ApplyToJobPayload,
   AvailabilityStatus,
+  BlueApplicationStatus,
   BlueJobDetailItem,
   BlueJobItem,
   BlueNotificationItem,
   CityOption,
   DashboardResponse,
+  DirectRequestItem,
+  DirectRequestStatus,
   FileUploadAsset,
+  JobApplication,
   JobListing,
   Language,
   ListJobsResponse,
   LocationMode,
+  MessageReferenceDoctype,
   NotificationsResponse,
   PayUnit,
+  RequestMessageItem,
   ShiftType,
   TradeCategoryOption,
+  WorkerApplicationDetail,
+  WorkerApplicationSummary,
   WorkerCertificationRow,
   WorkerDocumentRow,
   WorkerHistoryRow,
@@ -69,6 +79,25 @@ export const BLUE_ENDPOINTS = {
   TOGGLE_SAVE_JOB:
     'stridenex_app.stridenex_blue.doctype.worker_saved_job.worker_saved_job.toggle_save_job',
   GET_DASHBOARD: 'stridenex_app.stridenex_blue.jobs.get_dashboard',
+  // Phase 3: Worker Applications, Document Sharing, Direct Requests & Messaging (Stridenex Blue role)
+  APPLY_TO_JOB:
+    'stridenex_app.stridenex_blue.doctype.worker_job_application.worker_job_application.apply_to_job',
+  GET_MY_APPLICATIONS:
+    'stridenex_app.stridenex_blue.doctype.worker_job_application.worker_job_application.get_my_applications',
+  GET_APPLICATION_DETAIL:
+    'stridenex_app.stridenex_blue.doctype.worker_job_application.worker_job_application.get_application_detail',
+  WITHDRAW_APPLICATION:
+    'stridenex_app.stridenex_blue.doctype.worker_job_application.worker_job_application.withdraw_application',
+  SHARE_APPLICATION_DOCUMENTS:
+    'stridenex_app.stridenex_blue.doctype.worker_job_application.worker_job_application.share_application_documents',
+  GET_DIRECT_REQUESTS:
+    'stridenex_app.stridenex_blue.doctype.industry_direct_request.industry_direct_request.get_direct_requests',
+  RESPOND_TO_REQUEST:
+    'stridenex_app.stridenex_blue.doctype.industry_direct_request.industry_direct_request.respond_to_request',
+  SEND_REQUEST_MESSAGE:
+    'stridenex_app.stridenex_blue.doctype.industry_direct_request.industry_direct_request.send_request_message',
+  GET_REQUEST_MESSAGES:
+    'stridenex_app.stridenex_blue.doctype.industry_direct_request.industry_direct_request.get_request_messages',
 } as const;
 
 export const CREDENTIAL_KEYS = {
@@ -963,6 +992,220 @@ export async function getWorkerDashboard(): Promise<DashboardResponse> {
     const res = await api.get(BLUE_ENDPOINTS.GET_DASHBOARD);
     const env = unwrapEnvelope<DashboardResponse>(res.data);
     return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+const VALID_APPLICATION_STATUSES: readonly BlueApplicationStatus[] = [
+  'Applied',
+  'Under Review',
+  'Shortlisted',
+  'Site Trial / Call',
+  'Offer',
+  'Hired',
+  'Rejected',
+  'Withdrawn',
+];
+
+export function normalizeApplicationStatus(raw?: string | null): ApplicationStatus {
+  if (raw && (VALID_APPLICATION_STATUSES as readonly string[]).includes(raw)) {
+    return raw as BlueApplicationStatus;
+  }
+  return 'Applied';
+}
+
+export function mapApplicationToJobApplication(
+  item: WorkerApplicationSummary | WorkerApplicationDetail,
+): JobApplication {
+  const detail = item as Partial<WorkerApplicationDetail>;
+  const docs = Array.isArray(detail.application_documents)
+    ? detail.application_documents
+    : undefined;
+  return {
+    id: item.name,
+    jobId: item.job_profile,
+    jobTitle: item.job_title || item.job_profile,
+    companyName: item.company_name || item.industry || 'Verified Employer',
+    industry: item.industry ?? null,
+    jobLocation: item.job_location ?? null,
+    appliedAt: item.application_date,
+    status: normalizeApplicationStatus(item.status),
+    expectedPay: item.expected_pay ?? null,
+    availableFrom: item.available_from ?? null,
+    statusUpdatedOn: item.status_updated_on ?? null,
+    sharedDocumentsCount:
+      typeof item.shared_documents_count === 'number'
+        ? item.shared_documents_count
+        : docs
+        ? docs.length
+        : 0,
+    resume: detail.resume ?? null,
+    industryRemarks: detail.industry_remarks ?? null,
+    applicationDocuments: docs,
+  };
+}
+
+// Phase 3 - 3.1 Apply to a Blue-Collar Job
+export async function applyToJobApi(
+  payload: ApplyToJobPayload,
+): Promise<WorkerApplicationDetail> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.APPLY_TO_JOB, payload);
+    const env = unwrapEnvelope<WorkerApplicationDetail>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 3 - 3.2 Get My Applications
+export async function getMyApplicationsApi(params?: {
+  status?: 'All' | BlueApplicationStatus;
+  limit?: number;
+  offset?: number;
+}): Promise<WorkerApplicationSummary[]> {
+  try {
+    const query: Record<string, string | number> = {};
+    if (params?.status) query.status = params.status;
+    query.limit = params?.limit ?? 50;
+    query.offset = params?.offset ?? 0;
+    const res = await api.get(BLUE_ENDPOINTS.GET_MY_APPLICATIONS, {
+      params: query,
+    });
+    const env = unwrapEnvelope<WorkerApplicationSummary[]>(res.data);
+    return Array.isArray(env.data) ? env.data : [];
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 3 - 3.3 Get Application Detail
+export async function getApplicationDetailApi(
+  application_id: string,
+): Promise<WorkerApplicationDetail> {
+  try {
+    const res = await api.get(BLUE_ENDPOINTS.GET_APPLICATION_DETAIL, {
+      params: { application_id },
+    });
+    const env = unwrapEnvelope<WorkerApplicationDetail>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 3 - 3.4 Withdraw Application
+export async function withdrawApplicationApi(
+  application_id: string,
+): Promise<{ name: string; status: string }> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.WITHDRAW_APPLICATION, {
+      application_id,
+    });
+    const env = unwrapEnvelope<{ name: string; status: string }>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 3 - 3.5 Share Additional Documents on Application
+export async function shareApplicationDocumentsApi(payload: {
+  application_id: string;
+  locker_document_ids?: string[];
+  documents?: ApplyToJobPayload['documents'];
+}): Promise<WorkerApplicationDetail> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.SHARE_APPLICATION_DOCUMENTS, payload);
+    const env = unwrapEnvelope<WorkerApplicationDetail>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 3 - 6.1 Get Incoming Direct Requests (Worker)
+export async function getDirectRequestsApi(params?: {
+  status?: DirectRequestStatus;
+  limit?: number;
+  offset?: number;
+}): Promise<DirectRequestItem[]> {
+  try {
+    const query: Record<string, string | number> = {};
+    if (params?.status) query.status = params.status;
+    query.limit = params?.limit ?? 50;
+    query.offset = params?.offset ?? 0;
+    const res = await api.get(BLUE_ENDPOINTS.GET_DIRECT_REQUESTS, {
+      params: query,
+    });
+    const env = unwrapEnvelope<DirectRequestItem[]>(res.data);
+    return Array.isArray(env.data) ? env.data : [];
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 3 - 6.2 Respond to Direct Request (Worker)
+export async function respondToDirectRequestApi(
+  request_id: string,
+  action: 'Accepted' | 'Declined',
+): Promise<{ name: string; status: string; responded_on: string }> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.RESPOND_TO_REQUEST, {
+      request_id,
+      action,
+    });
+    const env = unwrapEnvelope<{
+      name: string;
+      status: string;
+      responded_on: string;
+    }>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 3 - 6.3 Send Message (Worker or Industry)
+export async function sendRequestMessageApi(payload: {
+  reference_doctype?: MessageReferenceDoctype;
+  reference_name: string;
+  message_text: string;
+}): Promise<RequestMessageItem> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.SEND_REQUEST_MESSAGE, {
+      reference_doctype:
+        payload.reference_doctype || 'Industry Direct Request',
+      reference_name: payload.reference_name,
+      message_text: payload.message_text,
+    });
+    const env = unwrapEnvelope<RequestMessageItem>(res.data);
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 3 - 6.4 Get Message Thread (Worker or Industry)
+export async function getRequestMessagesApi(params: {
+  reference_doctype?: MessageReferenceDoctype;
+  reference_name: string;
+  limit?: number;
+  offset?: number;
+}): Promise<RequestMessageItem[]> {
+  try {
+    const query: Record<string, string | number> = {
+      reference_doctype: params.reference_doctype || 'Industry Direct Request',
+      reference_name: params.reference_name,
+      limit: params.limit ?? 50,
+      offset: params.offset ?? 0,
+    };
+    const res = await api.get(BLUE_ENDPOINTS.GET_REQUEST_MESSAGES, {
+      params: query,
+    });
+    const env = unwrapEnvelope<RequestMessageItem[]>(res.data);
+    return Array.isArray(env.data) ? env.data : [];
   } catch (err) {
     throw new Error(extractApiError(err));
   }

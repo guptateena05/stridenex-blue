@@ -12,24 +12,27 @@ import { Platform } from 'react-native';
 import {
   AppNotification,
   AppSettings,
+  ApplyToJobPayload,
   AvailabilityStatus,
+  BlueApplicationStatus,
   CityOption,
   DashboardResponse,
+  DirectRequestItem,
+  DirectRequestStatus,
   FileUploadAsset,
   JobApplication,
   JobCategoryId,
   JobListing,
   Language,
+  MessageReferenceDoctype,
+  RequestMessageItem,
   TradeCategoryOption,
   UserProfile,
   WorkAssignment,
   WorkerDocumentRow,
   WorkerProfileApiData,
 } from '@/types';
-import {
-  DEFAULT_USER_PROFILE,
-  INITIAL_WORK_ITEMS,
-} from '@/data/mockData';
+import { DEFAULT_USER_PROFILE } from '@/data/mockData';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import {
   hasValidGpsCoords,
@@ -42,22 +45,31 @@ import {
   RegisterPayload,
   UpdateLocationPayload,
   UpdateProfilePayload,
+  applyToJobApi,
   deleteWorkerDocument,
+  getApplicationDetailApi,
   getCities,
+  getDirectRequestsApi,
   getJobDetail,
+  getMyApplicationsApi,
   getNotifications,
   getRecommendedJobs,
+  getRequestMessagesApi,
   getTradeCategories,
   getWorkerDashboard,
   getWorkerProfile,
   listJobs,
   loginWorker,
   logoutWorker,
+  mapApplicationToJobApplication,
   mapBlueJobToListing,
   mapBlueNotification,
   markNotificationsRead,
   registerDeviceToken,
   registerWorker,
+  respondToDirectRequestApi,
+  sendRequestMessageApi,
+  shareApplicationDocumentsApi,
   toggleSaveJobApi,
   updateWorkerAvailability,
   updateWorkerLanguage,
@@ -65,6 +77,7 @@ import {
   updateWorkerProfile,
   uploadFrappeFile,
   uploadWorkerDocument,
+  withdrawApplicationApi,
 } from '@/api/blueApi';
 
 const STORAGE_KEYS = {
@@ -111,6 +124,9 @@ interface AppContextValue {
   dashboardLoading: boolean;
   savedJobIds: string[];
   applications: JobApplication[];
+  applicationsLoading: boolean;
+  directRequests: DirectRequestItem[];
+  directRequestsLoading: boolean;
   workItems: WorkAssignment[];
   notifications: AppNotification[];
   notificationsLoading: boolean;
@@ -149,11 +165,35 @@ interface AppContextValue {
   isJobSaved: (jobId: string) => boolean;
   hasAppliedToJob: (jobId: string) => boolean;
   getApplicationForJob: (jobId: string) => JobApplication | undefined;
-  submitJobApplication: (
-    jobId: string,
-    availability: JobApplication['availability'],
-    note: string,
-  ) => JobApplication;
+  refreshApplications: (
+    status?: 'All' | BlueApplicationStatus,
+  ) => Promise<JobApplication[]>;
+  fetchApplicationDetail: (applicationId: string) => Promise<JobApplication>;
+  submitJobApplication: (payload: ApplyToJobPayload) => Promise<JobApplication>;
+  withdrawJobApplication: (applicationId: string) => Promise<void>;
+  shareDocsOnApplication: (payload: {
+    application_id: string;
+    locker_document_ids?: string[];
+    documents?: ApplyToJobPayload['documents'];
+  }) => Promise<JobApplication>;
+  refreshDirectRequests: (
+    status?: DirectRequestStatus,
+  ) => Promise<DirectRequestItem[]>;
+  respondToDirectRequest: (
+    requestId: string,
+    action: 'Accepted' | 'Declined',
+  ) => Promise<void>;
+  fetchRequestMessages: (params: {
+    reference_doctype?: MessageReferenceDoctype;
+    reference_name: string;
+    limit?: number;
+    offset?: number;
+  }) => Promise<RequestMessageItem[]>;
+  sendMessageOnThread: (payload: {
+    reference_doctype?: MessageReferenceDoctype;
+    reference_name: string;
+    message_text: string;
+  }) => Promise<RequestMessageItem>;
   updateProfile: (updates: Partial<UserProfile>) => void;
   toggleWorkCheckIn: (workId: string) => void;
   completeWorkItem: (workId: string) => void;
@@ -209,6 +249,160 @@ const DEFAULT_SETTINGS: AppSettings = {
 const INITIAL_SAVED_IDS: string[] = [];
 
 const INITIAL_APPLICATIONS: JobApplication[] = [];
+
+const INITIAL_WORK_ITEMS_EMPTY: WorkAssignment[] = [];
+
+const STATIC_MOCK_WORK_IDS = new Set(['work-01', 'work-02', 'work-03']);
+
+function todayIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function buildWorkItemsFromApi(
+  directRequests: DirectRequestItem[],
+  applications: JobApplication[],
+  workHistory: UserProfile['workHistory'],
+  existing: WorkAssignment[],
+): WorkAssignment[] {
+  const existingMap = new Map(existing.map(w => [w.id, w]));
+  const today = todayIsoDate();
+  const derived: WorkAssignment[] = [];
+
+  for (const req of directRequests) {
+    if (req.status !== 'Accepted') continue;
+    const id = `req-${req.name}`;
+    const prev = existingMap.get(id);
+    const isUpcoming = Boolean(req.start_date && req.start_date > today);
+    const stage: WorkAssignment['stage'] =
+      prev?.stage === 'completed'
+        ? 'completed'
+        : isUpcoming
+        ? 'upcoming'
+        : 'current';
+    const payDisplay =
+      req.offered_pay_display ||
+      (req.offered_pay_amount
+        ? `₹${Math.round(Number(req.offered_pay_amount)).toLocaleString('en-IN')} ${req.pay_unit || ''}`.trim()
+        : '—');
+    derived.push({
+      id,
+      titleEn: req.role_title,
+      titleHi: req.role_title,
+      companyEn: req.company_name || req.industry || 'Employer',
+      companyHi: req.company_name || req.industry || 'Employer',
+      city: req.industry_city || '',
+      areaEn: req.work_site || '',
+      areaHi: req.work_site || '',
+      category: 'helper',
+      stage,
+      shiftTimeEn: req.duration_text || 'Regular Shift',
+      shiftTimeHi: req.duration_text || 'नियमित शिफ्ट',
+      dateLabelEn:
+        prev?.stage === 'completed'
+          ? prev.dateLabelEn
+          : req.start_date
+          ? `${isUpcoming ? 'Starts' : 'Started'} ${req.start_date}`
+          : req.request_kind,
+      dateLabelHi:
+        prev?.stage === 'completed'
+          ? prev.dateLabelHi
+          : req.start_date
+          ? `${isUpcoming ? 'शुरू' : 'प्रारंभ'}: ${req.start_date}`
+          : req.request_kind,
+      payLabelEn: payDisplay,
+      payLabelHi: payDisplay,
+      supervisorName: req.sent_by_name || req.company_name || 'Supervisor',
+      supervisorPhone: '',
+      checkedInToday: prev?.checkedInToday ?? false,
+    });
+  }
+
+  for (const app of applications) {
+    if (app.status !== 'Hired') continue;
+    const id = `app-${app.id}`;
+    const prev = existingMap.get(id);
+    const isUpcoming = Boolean(app.availableFrom && app.availableFrom > today);
+    const stage: WorkAssignment['stage'] =
+      prev?.stage === 'completed'
+        ? 'completed'
+        : isUpcoming
+        ? 'upcoming'
+        : 'current';
+    const payLabel = app.expectedPay
+      ? `₹${Math.round(app.expectedPay).toLocaleString('en-IN')}`
+      : '—';
+    derived.push({
+      id,
+      titleEn: app.jobTitle,
+      titleHi: app.jobTitle,
+      companyEn: app.companyName,
+      companyHi: app.companyName,
+      city: '',
+      areaEn: app.jobLocation || '',
+      areaHi: app.jobLocation || '',
+      category: 'helper',
+      stage,
+      shiftTimeEn: 'Regular Shift',
+      shiftTimeHi: 'नियमित शिफ्ट',
+      dateLabelEn:
+        prev?.stage === 'completed'
+          ? prev.dateLabelEn
+          : app.availableFrom
+          ? `${isUpcoming ? 'Starts' : 'Hired'} • ${app.availableFrom}`
+          : 'Hired',
+      dateLabelHi:
+        prev?.stage === 'completed'
+          ? prev.dateLabelHi
+          : app.availableFrom
+          ? `${app.availableFrom}`
+          : 'चयनित',
+      payLabelEn: payLabel,
+      payLabelHi: payLabel,
+      supervisorName: app.companyName,
+      supervisorPhone: '',
+      checkedInToday: prev?.checkedInToday ?? false,
+    });
+  }
+
+  for (let i = 0; i < (workHistory || []).length; i++) {
+    const hist = workHistory[i];
+    const id = `hist-${i}-${hist.company_name}-${hist.role_title}`;
+    const prev = existingMap.get(id);
+    const stage: WorkAssignment['stage'] =
+      prev?.stage === 'completed'
+        ? 'completed'
+        : hist.employment_status === 'Currently Working'
+        ? 'current'
+        : 'completed';
+    derived.push({
+      id,
+      titleEn: hist.role_title,
+      titleHi: hist.role_title,
+      companyEn: hist.company_name,
+      companyHi: hist.company_name,
+      city: '',
+      areaEn: hist.location || '',
+      areaHi: hist.location || '',
+      category: 'helper',
+      stage,
+      shiftTimeEn: hist.employment_status,
+      shiftTimeHi: hist.employment_status,
+      dateLabelEn: `${hist.start_date}${hist.end_date ? ` - ${hist.end_date}` : ''}`,
+      dateLabelHi: `${hist.start_date}${hist.end_date ? ` - ${hist.end_date}` : ''}`,
+      payLabelEn: hist.work_summary || '—',
+      payLabelHi: hist.work_summary || '—',
+      supervisorName: hist.company_name,
+      supervisorPhone: '',
+      checkedInToday: prev?.checkedInToday ?? false,
+    });
+  }
+
+  return derived;
+}
 
 function inferCategoryId(trade?: string): JobCategoryId {
   return tradeOptionToCategoryId(trade);
@@ -306,8 +500,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [savedJobIds, setSavedJobIds] = useState<string[]>(INITIAL_SAVED_IDS);
   const [applications, setApplications] =
     useState<JobApplication[]>(INITIAL_APPLICATIONS);
+  const [applicationsLoading, setApplicationsLoading] = useState(false);
+  const [directRequests, setDirectRequests] = useState<DirectRequestItem[]>([]);
+  const [directRequestsLoading, setDirectRequestsLoading] = useState(false);
   const [workItems, setWorkItems] =
-    useState<WorkAssignment[]>(INITIAL_WORK_ITEMS);
+    useState<WorkAssignment[]>(INITIAL_WORK_ITEMS_EMPTY);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -417,7 +614,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
         const storedWork = map.get(STORAGE_KEYS.WORK);
         if (storedWork) {
-          setWorkItems(JSON.parse(storedWork));
+          const parsedWork = JSON.parse(storedWork) as WorkAssignment[];
+          const nonMockWork = Array.isArray(parsedWork)
+            ? parsedWork.filter(w => !STATIC_MOCK_WORK_IDS.has(w.id))
+            : [];
+          setWorkItems(nonMockWork);
+          if (nonMockWork.length !== parsedWork.length) {
+            AsyncStorage.setItem(STORAGE_KEYS.WORK, JSON.stringify(nonMockWork)).catch(
+              () => {},
+            );
+          }
         }
 
         const storedNotifs = map.get(STORAGE_KEYS.NOTIFICATIONS);
@@ -796,6 +1002,70 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     [persistItem],
   );
 
+  const refreshApplications = useCallback(
+    async (
+      status?: 'All' | BlueApplicationStatus,
+    ): Promise<JobApplication[]> => {
+      const [apiKey, apiSecret] = await Promise.all([
+        AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
+        AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
+      ]);
+      if (!apiKey || !apiSecret) return [];
+
+      setApplicationsLoading(true);
+      try {
+        const list = await getMyApplicationsApi({
+          status: status || 'All',
+          limit: 50,
+          offset: 0,
+        });
+        const mapped = list
+          .map(mapApplicationToJobApplication)
+          .filter(a => a.status !== 'Withdrawn');
+        if (!status || status === 'All') {
+          setApplications(mapped);
+          persistItem(STORAGE_KEYS.APPLICATIONS, mapped);
+        }
+        return mapped;
+      } catch (err) {
+        console.warn('Could not refresh applications:', err);
+        return [];
+      } finally {
+        setApplicationsLoading(false);
+      }
+    },
+    [persistItem],
+  );
+
+  const refreshDirectRequests = useCallback(
+    async (status?: DirectRequestStatus): Promise<DirectRequestItem[]> => {
+      const [apiKey, apiSecret] = await Promise.all([
+        AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
+        AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
+      ]);
+      if (!apiKey || !apiSecret) return [];
+
+      setDirectRequestsLoading(true);
+      try {
+        const list = await getDirectRequestsApi({
+          status,
+          limit: 50,
+          offset: 0,
+        });
+        if (!status) {
+          setDirectRequests(list);
+        }
+        return list;
+      } catch (err) {
+        console.warn('Could not refresh direct requests:', err);
+        return [];
+      } finally {
+        setDirectRequestsLoading(false);
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
     if (hydrated && isAuthenticated) {
       refreshProfileFromServer().catch(() => {});
@@ -805,6 +1075,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         refreshRecommendedJobs(10).catch(() => {});
         refreshSavedJobs().catch(() => {});
         refreshNotifications().catch(() => {});
+        refreshApplications('All').catch(() => {});
+        refreshDirectRequests().catch(() => {});
       }
     }
   }, [
@@ -817,6 +1089,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     refreshRecommendedJobs,
     refreshSavedJobs,
     refreshNotifications,
+    refreshApplications,
+    refreshDirectRequests,
+  ]);
+
+  useEffect(() => {
+    if (!hydrated || !isAuthenticated) return;
+    setWorkItems(prev => {
+      const next = buildWorkItemsFromApi(
+        directRequests,
+        applications,
+        userProfile.workHistory,
+        prev,
+      );
+      persistItem(STORAGE_KEYS.WORK, next);
+      return next;
+    });
+  }, [
+    hydrated,
+    isAuthenticated,
+    directRequests,
+    applications,
+    userProfile.workHistory,
+    persistItem,
   ]);
 
   useEffect(() => {
@@ -1031,71 +1326,149 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const hasAppliedToJob = useCallback(
     (jobId: string) =>
-      applications.some(app => app.jobId === jobId) ||
+      applications.some(
+        app => app.jobId === jobId && app.status !== 'Withdrawn',
+      ) ||
       Boolean(jobs.find(j => j.id === jobId)?.isApplied) ||
       Boolean(recommendedJobs.find(j => j.id === jobId)?.isApplied),
     [applications, jobs, recommendedJobs],
   );
 
   const getApplicationForJob = useCallback(
-    (jobId: string) => applications.find(app => app.jobId === jobId),
+    (jobId: string) =>
+      applications.find(
+        app => app.jobId === jobId && app.status !== 'Withdrawn',
+      ),
     [applications],
   );
 
-  const submitJobApplication = useCallback(
-    (
-      jobId: string,
-      availability: JobApplication['availability'],
-      note: string,
-    ): JobApplication => {
-      const existing = applications.find(a => a.jobId === jobId);
-      if (existing) return existing;
-
-      const newApp: JobApplication = {
-        id: `APP-${Math.floor(1000 + Math.random() * 9000)}`,
-        jobId,
-        appliedAt: new Date().toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        }),
-        availability,
-        note: note.trim(),
-        status: 'applied',
-      };
-
+  const fetchApplicationDetail = useCallback(
+    async (applicationId: string): Promise<JobApplication> => {
+      const detail = await getApplicationDetailApi(applicationId);
+      const mapped = mapApplicationToJobApplication(detail);
       setApplications(prev => {
-        const next = [newApp, ...prev];
+        const exists = prev.some(a => a.id === mapped.id);
+        const next = exists
+          ? prev.map(a => (a.id === mapped.id ? mapped : a))
+          : [mapped, ...prev];
         persistItem(STORAGE_KEYS.APPLICATIONS, next);
         return next;
       });
-
-      const job =
-        jobs.find(j => j.id === jobId) ||
-        recommendedJobs.find(j => j.id === jobId);
-      if (job) {
-        const newNotif: AppNotification = {
-          id: `notif-${Date.now()}`,
-          titleEn: `Application Sent: ${job.titleEn}`,
-          titleHi: `आवेदन सफल: ${job.titleHi}`,
-          bodyEn: `You applied to ${job.companyEn} (${job.city}). Ref: ${newApp.id}`,
-          bodyHi: `आपने ${job.companyHi} (${job.city}) में आवेदन किया है। संदर्भ: ${newApp.id}`,
-          timeEn: 'Just now',
-          timeHi: 'अभी-अभी',
-          read: false,
-          type: 'application',
-        };
-        setNotifications(prev => {
-          const next = [newNotif, ...prev];
-          persistItem(STORAGE_KEYS.NOTIFICATIONS, next);
-          return next;
-        });
-        setUnreadCount(c => c + 1);
-      }
-
-      return newApp;
+      return mapped;
     },
-    [applications, jobs, persistItem, recommendedJobs],
+    [persistItem],
+  );
+
+  const submitJobApplication = useCallback(
+    async (payload: ApplyToJobPayload): Promise<JobApplication> => {
+      const detail = await applyToJobApi(payload);
+      const mapped = mapApplicationToJobApplication(detail);
+      setApplications(prev => {
+        const filtered = prev.filter(a => a.id !== mapped.id);
+        const next = [mapped, ...filtered];
+        persistItem(STORAGE_KEYS.APPLICATIONS, next);
+        return next;
+      });
+      setJobs(prev =>
+        prev.map(j =>
+          j.id === payload.job_profile ? { ...j, isApplied: true } : j,
+        ),
+      );
+      setRecommendedJobs(prev =>
+        prev.map(j =>
+          j.id === payload.job_profile ? { ...j, isApplied: true } : j,
+        ),
+      );
+      refreshDashboard().catch(() => {});
+      return mapped;
+    },
+    [persistItem, refreshDashboard],
+  );
+
+  const withdrawJobApplication = useCallback(
+    async (applicationId: string) => {
+      await withdrawApplicationApi(applicationId);
+      const targetApp = applications.find(a => a.id === applicationId);
+      setApplications(prev => {
+        const next = prev.filter(a => a.id !== applicationId);
+        persistItem(STORAGE_KEYS.APPLICATIONS, next);
+        return next;
+      });
+      if (targetApp?.jobId) {
+        setJobs(prev =>
+          prev.map(j =>
+            j.id === targetApp.jobId ? { ...j, isApplied: false } : j,
+          ),
+        );
+        setRecommendedJobs(prev =>
+          prev.map(j =>
+            j.id === targetApp.jobId ? { ...j, isApplied: false } : j,
+          ),
+        );
+      }
+      refreshDashboard().catch(() => {});
+    },
+    [applications, persistItem, refreshDashboard],
+  );
+
+  const shareDocsOnApplication = useCallback(
+    async (payload: {
+      application_id: string;
+      locker_document_ids?: string[];
+      documents?: ApplyToJobPayload['documents'];
+    }): Promise<JobApplication> => {
+      const detail = await shareApplicationDocumentsApi(payload);
+      const mapped = mapApplicationToJobApplication(detail);
+      setApplications(prev => {
+        const next = prev.map(a => (a.id === mapped.id ? mapped : a));
+        persistItem(STORAGE_KEYS.APPLICATIONS, next);
+        return next;
+      });
+      return mapped;
+    },
+    [persistItem],
+  );
+
+  const respondToDirectRequest = useCallback(
+    async (requestId: string, action: 'Accepted' | 'Declined') => {
+      const res = await respondToDirectRequestApi(requestId, action);
+      setDirectRequests(prev =>
+        prev.map(req =>
+          req.name === requestId
+            ? {
+                ...req,
+                status: res.status || action,
+                responded_on: res.responded_on,
+              }
+            : req,
+        ),
+      );
+      refreshDashboard().catch(() => {});
+    },
+    [refreshDashboard],
+  );
+
+  const fetchRequestMessages = useCallback(
+    async (params: {
+      reference_doctype?: MessageReferenceDoctype;
+      reference_name: string;
+      limit?: number;
+      offset?: number;
+    }): Promise<RequestMessageItem[]> => {
+      return getRequestMessagesApi(params);
+    },
+    [],
+  );
+
+  const sendMessageOnThread = useCallback(
+    async (payload: {
+      reference_doctype?: MessageReferenceDoctype;
+      reference_name: string;
+      message_text: string;
+    }): Promise<RequestMessageItem> => {
+      return sendRequestMessageApi(payload);
+    },
+    [],
   );
 
   const updateProfile = useCallback(
@@ -1192,18 +1565,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const resetDemoData = useCallback(() => {
     setApplications(INITIAL_APPLICATIONS);
-    setWorkItems(INITIAL_WORK_ITEMS);
+    setWorkItems(INITIAL_WORK_ITEMS_EMPTY);
     setSettingsState(DEFAULT_SETTINGS);
     persistItem(STORAGE_KEYS.APPLICATIONS, INITIAL_APPLICATIONS);
-    persistItem(STORAGE_KEYS.WORK, INITIAL_WORK_ITEMS);
+    persistItem(STORAGE_KEYS.WORK, INITIAL_WORK_ITEMS_EMPTY);
     persistItem(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
     refreshDashboard().catch(() => {});
     refreshJobs({ limit: 20, offset: 0 }).catch(() => {});
     refreshSavedJobs().catch(() => {});
     refreshNotifications().catch(() => {});
+    refreshApplications('All').catch(() => {});
+    refreshDirectRequests().catch(() => {});
   }, [
     persistItem,
+    refreshApplications,
     refreshDashboard,
+    refreshDirectRequests,
     refreshJobs,
     refreshNotifications,
     refreshSavedJobs,
@@ -1226,6 +1603,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       STORAGE_KEYS.NEEDS_ONBOARDING,
       STORAGE_KEYS.FCM_TOKEN,
       STORAGE_KEYS.SAVED,
+      STORAGE_KEYS.APPLICATIONS,
+      STORAGE_KEYS.WORK,
       STORAGE_KEYS.NOTIFICATIONS,
     ]);
     await AsyncStorage.setItem(STORAGE_KEYS.AUTH, 'false');
@@ -1237,6 +1616,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     setRecommendedJobs([]);
     setSavedJobs([]);
     setSavedJobIds([]);
+    setApplications([]);
+    setDirectRequests([]);
+    setWorkItems([]);
     setNotifications([]);
     setUnreadCount(0);
     setNeedsOnboarding(false);
@@ -1266,6 +1648,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       dashboardLoading,
       savedJobIds,
       applications,
+      applicationsLoading,
+      directRequests,
+      directRequestsLoading,
       workItems,
       notifications,
       notificationsLoading,
@@ -1296,7 +1681,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       isJobSaved,
       hasAppliedToJob,
       getApplicationForJob,
+      refreshApplications,
+      fetchApplicationDetail,
       submitJobApplication,
+      withdrawJobApplication,
+      shareDocsOnApplication,
+      refreshDirectRequests,
+      respondToDirectRequest,
+      fetchRequestMessages,
+      sendMessageOnThread,
       updateProfile,
       toggleWorkCheckIn,
       completeWorkItem,
@@ -1327,6 +1720,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       dashboardLoading,
       savedJobIds,
       applications,
+      applicationsLoading,
+      directRequests,
+      directRequestsLoading,
       workItems,
       notifications,
       notificationsLoading,
@@ -1357,7 +1753,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       isJobSaved,
       hasAppliedToJob,
       getApplicationForJob,
+      refreshApplications,
+      fetchApplicationDetail,
       submitJobApplication,
+      withdrawJobApplication,
+      shareDocsOnApplication,
+      refreshDirectRequests,
+      respondToDirectRequest,
+      fetchRequestMessages,
+      sendMessageOnThread,
       updateProfile,
       toggleWorkCheckIn,
       completeWorkItem,

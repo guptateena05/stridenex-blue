@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Modal,
   RefreshControl,
@@ -41,8 +40,10 @@ import {
 } from '@/utils/geolocation';
 import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
+import { AppAlert } from '@/utils/appAlert';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { AuthorizedImage } from '@/components/AuthorizedImage';
+import { CustomAlertHost } from '@/components/CustomAlertHost';
 import { JobCard } from '@/components/JobCard';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
@@ -76,6 +77,8 @@ export const HomeScreen: React.FC = () => {
     refreshRecommendedJobs,
     refreshJobs,
     refreshNotifications,
+    refreshApplications,
+    refreshDirectRequests,
   } = useApp();
   const cityDropdown = useCitySearch();
 
@@ -129,7 +132,7 @@ export const HomeScreen: React.FC = () => {
       );
       setDetectedPlaceLabel(place?.displayLabel || '');
     } catch (err) {
-      Alert.alert(
+      AppAlert.alert(
         t.onboarding.gpsMode,
         err instanceof Error ? err.message : t.onboarding.gpsFallbackMsg,
       );
@@ -145,7 +148,7 @@ export const HomeScreen: React.FC = () => {
         const latNum = parseFloat(latitude);
         const lngNum = parseFloat(longitude);
         if (Number.isNaN(latNum) || Number.isNaN(lngNum)) {
-          Alert.alert(t.onboarding.gpsMode, t.onboarding.gpsFallbackMsg);
+          AppAlert.alert(t.onboarding.gpsMode, t.onboarding.gpsFallbackMsg);
           setSavingLocation(false);
           return;
         }
@@ -158,7 +161,7 @@ export const HomeScreen: React.FC = () => {
         });
       } else {
         if (!selectedCity.trim()) {
-          Alert.alert(t.onboarding.manualMode, t.onboarding.searchCityLabel);
+          AppAlert.alert(t.onboarding.manualMode, t.onboarding.searchCityLabel);
           setSavingLocation(false);
           return;
         }
@@ -170,7 +173,7 @@ export const HomeScreen: React.FC = () => {
       }
       setCityModalOpen(false);
     } catch (err) {
-      Alert.alert(
+      AppAlert.alert(
         t.onboarding.manualMode,
         err instanceof Error ? err.message : 'Failed updating location',
       );
@@ -184,7 +187,7 @@ export const HomeScreen: React.FC = () => {
     try {
       await toggleAvailabilityStatus();
     } catch (err) {
-      Alert.alert(
+      AppAlert.alert(
         t.profile.availabilityLabel,
         err instanceof Error ? err.message : 'Could not update status',
       );
@@ -203,12 +206,16 @@ export const HomeScreen: React.FC = () => {
         refreshRecommendedJobs(10),
         refreshJobs({ limit: 20, offset: 0 }),
         refreshNotifications(),
+        refreshApplications('All'),
+        refreshDirectRequests(),
       ]);
     } finally {
       setRefreshing(false);
     }
   }, [
+    refreshApplications,
     refreshDashboard,
+    refreshDirectRequests,
     refreshJobs,
     refreshNotifications,
     refreshRecommendedJobs,
@@ -416,12 +423,18 @@ export const HomeScreen: React.FC = () => {
             </Text>
           </TouchableOpacity>
           <View style={styles.kpiDivider} />
-          <View style={styles.kpiChip}>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('WorkTab', { initialStage: 'offers' })
+            }
+            activeOpacity={0.85}
+            style={styles.kpiChip}
+          >
             <Text style={styles.kpiValue}>{pendingOffersCount}</Text>
             <Text style={styles.kpiLabel} numberOfLines={1}>
               Pending Offers
             </Text>
-          </View>
+          </TouchableOpacity>
           <View style={styles.kpiDivider} />
           <TouchableOpacity
             onPress={() => navigation.navigate('Notifications')}
@@ -446,11 +459,7 @@ export const HomeScreen: React.FC = () => {
                 <TouchableOpacity
                   key={req.name || idx}
                   onPress={() =>
-                    req.job_profile
-                      ? navigation.navigate('JobDetails', {
-                          jobId: req.job_profile,
-                        })
-                      : navigation.navigate('Notifications')
+                    navigation.navigate('WorkTab', { initialStage: 'offers' })
                   }
                   activeOpacity={0.85}
                   style={styles.pendingReqCard}
@@ -786,6 +795,7 @@ export const HomeScreen: React.FC = () => {
               )}
             </TouchableOpacity>
           </View>
+          {cityModalOpen ? <CustomAlertHost inline /> : null}
         </View>
       </Modal>
     </SafeAreaView>

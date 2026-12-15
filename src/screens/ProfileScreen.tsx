@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -38,6 +37,7 @@ import {
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { AuthorizedImage } from '@/components/AuthorizedImage';
 import { pickUploadAsset } from '@/utils/filePicker';
+import { AppAlert } from '@/utils/appAlert';
 import { formatCoordsShort, hasValidGpsCoords } from '@/utils/geolocation';
 import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
 import { CityName, WorkerDocumentRow } from '@/types';
@@ -149,7 +149,7 @@ export const ProfileScreen: React.FC = () => {
     try {
       await toggleAvailabilityStatus();
     } catch (err) {
-      Alert.alert(
+      AppAlert.alert(
         t.profile.availabilityLabel,
         err instanceof Error ? err.message : 'Could not update status',
       );
@@ -159,7 +159,7 @@ export const ProfileScreen: React.FC = () => {
   };
 
   const handleLogout = () => {
-    Alert.alert(t.profile.logoutConfirmTitle, t.profile.logoutConfirmMsg, [
+    AppAlert.alert(t.profile.logoutConfirmTitle, t.profile.logoutConfirmMsg, [
       { text: t.common.cancel, style: 'cancel' },
       {
         text: t.profile.logout,
@@ -178,7 +178,7 @@ export const ProfileScreen: React.FC = () => {
       setUpdatingPhoto(true);
       await saveRemoteProfile({ profilePhotoFile: asset });
     } catch (err) {
-      Alert.alert(
+      AppAlert.alert(
         'Profile Photo',
         err instanceof Error ? err.message : 'Failed uploading profile photo',
       );
@@ -192,7 +192,7 @@ export const ProfileScreen: React.FC = () => {
     try {
       await saveRemoteProfile({ profile_photo: null });
     } catch (err) {
-      Alert.alert(
+      AppAlert.alert(
         'Profile Photo',
         err instanceof Error ? err.message : 'Failed removing profile photo',
       );
@@ -207,7 +207,7 @@ export const ProfileScreen: React.FC = () => {
       pickAndUploadPhoto();
       return;
     }
-    Alert.alert('Profile Photo', 'Update or remove your profile photo', [
+    AppAlert.alert('Profile Photo', 'Update or remove your profile photo', [
       { text: 'Change Photo', onPress: pickAndUploadPhoto },
       {
         text: 'Remove Photo',
@@ -221,7 +221,7 @@ export const ProfileScreen: React.FC = () => {
   const handleDeleteDocument = (doc: WorkerDocumentRow) => {
     const docId = doc.name;
     if (!docId) return;
-    Alert.alert(
+    AppAlert.alert(
       'Remove Document',
       `Remove ${doc.document_type} from your Document Locker?`,
       [
@@ -234,7 +234,7 @@ export const ProfileScreen: React.FC = () => {
             try {
               await deleteDocumentFromLocker(docId);
             } catch (err) {
-              Alert.alert(
+              AppAlert.alert(
                 t.profile.documentsTitle,
                 err instanceof Error ? err.message : 'Failed removing document',
               );

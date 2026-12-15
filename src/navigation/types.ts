@@ -19,7 +19,11 @@ export type MainTabParamList = {
         initialSort?: 'newest' | 'salary' | 'nearby';
       }
     | undefined;
-  WorkTab: undefined;
+  WorkTab:
+    | {
+        initialStage?: 'offers' | 'current' | 'upcoming' | 'completed';
+      }
+    | undefined;
   ProfileTab: undefined;
 };
 

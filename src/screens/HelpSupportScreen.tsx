@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -23,6 +22,7 @@ import { MainStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
 import { FAQS_DATA } from '@/data/mockData';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { AppAlert } from '@/utils/appAlert';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'HelpSupport'>;
@@ -63,9 +63,12 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
             <Text style={styles.helplineSub}>{t.help.helplineSub}</Text>
             <TouchableOpacity
               onPress={() =>
-                Alert.alert(t.help.helplineTitle, '1800-120-4545 (Toll Free)', [
-                  { text: t.common.ok },
-                ])
+                AppAlert.alert(
+                  t.help.helplineTitle,
+                  '1800-120-4545 (Toll Free)',
+                  [{ text: t.common.ok }],
+                  { tone: 'phone' },
+                )
               }
               activeOpacity={0.85}
               style={styles.callNowBtn}

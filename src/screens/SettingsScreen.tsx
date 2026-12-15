@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Alert,
   ScrollView,
   StyleSheet,
   Switch,
@@ -23,6 +22,7 @@ import { useCitySearch } from '@/hooks/useCitySearch';
 import { SUPPORTED_LANGUAGES } from '@/i18n/translations';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
+import { AppAlert } from '@/utils/appAlert';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'Settings'>;
@@ -40,20 +40,22 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
   const cityDropdown = useCitySearch(t.common.all);
 
   const handleReset = () => {
-    Alert.alert(t.settings.resetConfirmTitle, t.settings.resetConfirmMsg, [
+    AppAlert.alert(t.settings.resetConfirmTitle, t.settings.resetConfirmMsg, [
       { text: t.common.cancel, style: 'cancel' },
       {
         text: t.common.reset,
         onPress: () => {
           resetDemoData();
-          Alert.alert(t.common.ok, t.settings.resetDone);
+          AppAlert.alert(t.common.ok, t.settings.resetDone, undefined, {
+            tone: 'success',
+          });
         },
       },
     ]);
   };
 
   const handleLogout = () => {
-    Alert.alert(t.profile.logoutConfirmTitle, t.profile.logoutConfirmMsg, [
+    AppAlert.alert(t.profile.logoutConfirmTitle, t.profile.logoutConfirmMsg, [
       { text: t.common.cancel, style: 'cancel' },
       { text: t.profile.logout, style: 'destructive', onPress: logout },
     ]);

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -41,6 +40,7 @@ import {
 } from '@/i18n/translations';
 import { isAllowedProfileFileExtension } from '@/api/blueApi';
 import { pickUploadAsset } from '@/utils/filePicker';
+import { AppAlert } from '@/utils/appAlert';
 import {
   detectCurrentCoordinates,
   reverseGeocodeCoordinates,
@@ -537,7 +537,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   const handleDeleteDoc = (doc: WorkerDocumentRow) => {
     const docId = doc.name;
     if (!docId) return;
-    Alert.alert(
+    AppAlert.alert(
       'Remove Document',
       `Remove ${doc.document_type} from your Document Locker?`,
       [

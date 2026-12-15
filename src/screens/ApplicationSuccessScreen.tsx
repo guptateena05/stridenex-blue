@@ -56,7 +56,7 @@ export const ApplicationSuccessScreen: React.FC<Props> = ({
               <Text style={styles.metaLabel}>{t.applySuccess.statusLabel}</Text>
               <View style={styles.statusPill}>
                 <Text style={styles.statusPillText}>
-                  {STATUS_LABELS[language].applied}
+                  {STATUS_LABELS[language].Applied}
                 </Text>
               </View>
             </View>

@@ -22,12 +22,35 @@ export type CityName =
 
 export type ShiftType = 'day' | 'night' | 'rotational';
 
-export type ApplicationStatus =
-  | 'applied'
-  | 'reviewing'
-  | 'shortlisted'
-  | 'interview'
-  | 'hired';
+export type BlueApplicationStatus =
+  | 'Applied'
+  | 'Under Review'
+  | 'Shortlisted'
+  | 'Site Trial / Call'
+  | 'Offer'
+  | 'Hired'
+  | 'Rejected'
+  | 'Withdrawn';
+
+export type ApplicationStatus = BlueApplicationStatus;
+
+export type DocumentVerificationStatus =
+  | 'Pending'
+  | 'Under Review'
+  | 'Verified'
+  | 'Rejected';
+
+export type DirectRequestKind = 'Direct Request' | 'Formal Job Offer';
+
+export type DirectRequestStatus =
+  | 'Pending'
+  | 'Accepted'
+  | 'Declined'
+  | 'Expired';
+
+export type MessageReferenceDoctype =
+  | 'Industry Direct Request'
+  | 'Worker Job Application';
 
 export type WorkStage = 'current' | 'upcoming' | 'completed';
 
@@ -264,13 +287,105 @@ export interface JobListing {
   verified: boolean;
 }
 
+export interface ApplicationDocumentItem {
+  name: string;
+  document_type: WorkerDocumentRow['document_type'] | string;
+  masked_number?: string | null;
+  document_file?: string | null;
+  verification_status: DocumentVerificationStatus | string;
+  verified_by_user?: string | null;
+  verified_on?: string | null;
+  verification_remarks?: string | null;
+}
+
+export interface ApplyToJobDocumentInput {
+  document_type: WorkerDocumentRow['document_type'] | string;
+  masked_number?: string;
+  document_file: string;
+}
+
+export interface ApplyToJobPayload {
+  job_profile: string;
+  expected_pay?: number;
+  available_from?: string;
+  resume?: string;
+  locker_document_ids?: string[];
+  documents?: ApplyToJobDocumentInput[];
+}
+
+export interface WorkerApplicationSummary {
+  name: string;
+  worker?: string;
+  job_profile: string;
+  industry?: string | null;
+  company_name?: string | null;
+  job_title: string;
+  job_location?: string | null;
+  application_date: string;
+  status: BlueApplicationStatus | string;
+  expected_pay?: number | null;
+  available_from?: string | null;
+  status_updated_on?: string | null;
+  shared_documents_count?: number | null;
+}
+
+export interface WorkerApplicationDetail extends WorkerApplicationSummary {
+  worker: string;
+  resume?: string | null;
+  industry_remarks?: string | null;
+  application_documents: ApplicationDocumentItem[];
+}
+
 export interface JobApplication {
   id: string;
   jobId: string;
+  jobTitle: string;
+  companyName: string;
+  industry?: string | null;
+  jobLocation?: string | null;
   appliedAt: string;
-  availability: 'immediate' | 'threeDays' | 'nextWeek';
-  note: string;
-  status: ApplicationStatus;
+  status: BlueApplicationStatus;
+  expectedPay?: number | null;
+  availableFrom?: string | null;
+  statusUpdatedOn?: string | null;
+  sharedDocumentsCount: number;
+  resume?: string | null;
+  industryRemarks?: string | null;
+  applicationDocuments?: ApplicationDocumentItem[];
+}
+
+export interface DirectRequestItem {
+  name: string;
+  request_kind: DirectRequestKind | string;
+  worker?: string;
+  industry?: string | null;
+  company_name?: string | null;
+  industry_city?: string | null;
+  job_profile?: string | null;
+  role_title: string;
+  offered_pay_display?: string | null;
+  offered_pay_amount?: number | null;
+  pay_unit?: PayUnit | string | null;
+  start_date?: string | null;
+  duration_text?: string | null;
+  work_site?: string | null;
+  sent_by_name?: string | null;
+  expires_on?: string | null;
+  supervisor_note?: string | null;
+  reporting_instructions?: string | null;
+  status: DirectRequestStatus | string;
+  responded_on?: string | null;
+  creation?: string | null;
+}
+
+export interface RequestMessageItem {
+  name: string;
+  reference_doctype?: MessageReferenceDoctype | string;
+  reference_name?: string;
+  sender_user?: string;
+  sender_type: 'Worker' | 'Industry' | string;
+  message_text: string;
+  sent_at: string;
 }
 
 export interface WorkAssignment {
@@ -279,7 +394,7 @@ export interface WorkAssignment {
   titleHi: string;
   companyEn: string;
   companyHi: string;
-  city: CityName;
+  city: string;
   areaEn: string;
   areaHi: string;
   category: JobCategoryId;

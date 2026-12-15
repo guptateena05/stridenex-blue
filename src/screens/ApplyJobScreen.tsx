@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,42 +12,195 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { CircleCheck, Send } from 'lucide-react-native';
+import {
+  CheckSquare,
+  CircleCheck,
+  FileText,
+  Send,
+  Square,
+} from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
-import { CityName, JobApplication } from '@/types';
+import {
+  ApplyToJobDocumentInput,
+  CityName,
+  FileUploadAsset,
+  WorkerDocumentRow,
+} from '@/types';
 import { useApp } from '@/context/AppContext';
 import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
 import { CATEGORY_LABELS, CITY_LABELS } from '@/i18n/translations';
+import { pickUploadAsset } from '@/utils/filePicker';
+import { AppAlert } from '@/utils/appAlert';
 import { CategoryIcon } from '@/components/CategoryIcon';
+import { FilePickerField } from '@/components/FilePickerField';
 import { formatSalaryRange } from '@/components/JobCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'ApplyJob'>;
 
+type AvailabilityPreset = 'immediate' | 'threeDays' | 'nextWeek';
+
+const DOC_TYPES: WorkerDocumentRow['document_type'][] = [
+  'ID Proof',
+  'ITI Certificate',
+  'Police Verification',
+  'Driving / Forklift License',
+  'Other',
+];
+
+function addDaysIso(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
-  const { language, t, jobs, userProfile, submitJobApplication } = useApp();
+  const {
+    language,
+    t,
+    jobs,
+    recommendedJobs,
+    savedJobs,
+    userProfile,
+    submitJobApplication,
+    uploadPrivateFile,
+  } = useApp();
+
   const gpsLocationLabel = useResolvedGpsLabel(
     userProfile.locationMode,
     userProfile.latitude,
     userProfile.longitude,
     userProfile.areaLocality,
   );
-  const job = jobs.find(j => j.id === route.params.jobId) || jobs[0];
+
+  const job = useMemo(
+    () =>
+      jobs.find(j => j.id === route.params.jobId) ||
+      recommendedJobs.find(j => j.id === route.params.jobId) ||
+      savedJobs.find(j => j.id === route.params.jobId) ||
+      jobs[0],
+    [jobs, recommendedJobs, savedJobs, route.params.jobId],
+  );
 
   const [availability, setAvailability] =
-    useState<JobApplication['availability']>('immediate');
-  const [note, setNote] = useState('');
+    useState<AvailabilityPreset>('immediate');
+  const [availableFrom, setAvailableFrom] = useState(() => addDaysIso(0));
+  const [expectedPay, setExpectedPay] = useState(() =>
+    userProfile.expectedSalary > 0
+      ? String(Math.round(userProfile.expectedSalary))
+      : job?.salaryMin > 0
+      ? String(Math.round(job.salaryMin))
+      : '',
+  );
+  const [selectedLockerIds, setSelectedLockerIds] = useState<string[]>(() =>
+    (userProfile.documents || [])
+      .map(d => d.name)
+      .filter((id): id is string => Boolean(id)),
+  );
+  const [extraDocType, setExtraDocType] =
+    useState<WorkerDocumentRow['document_type']>('ID Proof');
+  const [extraDocNumber, setExtraDocNumber] = useState('');
+  const [extraDocAsset, setExtraDocAsset] = useState<FileUploadAsset | null>(
+    null,
+  );
+  const [submitting, setSubmitting] = useState(false);
+
+  if (!job) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <ScreenHeader
+          title={t.applyJob.title}
+          onBack={() => navigation.goBack()}
+        />
+        <View style={styles.centerBox}>
+          <Text style={styles.emptyDocText}>Job not found.</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   const jobTitle = language === 'hi' ? job.titleHi : job.titleEn;
   const company = language === 'hi' ? job.companyHi : job.companyEn;
+  const lockerDocs = userProfile.documents || [];
 
-  const handleSubmit = () => {
-    const app = submitJobApplication(job.id, availability, note);
-    navigation.replace('ApplicationSuccess', {
-      applicationId: app.id,
-      jobId: job.id,
-    });
+  const handleSelectAvailability = (preset: AvailabilityPreset) => {
+    setAvailability(preset);
+    if (preset === 'immediate') setAvailableFrom(addDaysIso(0));
+    else if (preset === 'threeDays') setAvailableFrom(addDaysIso(3));
+    else setAvailableFrom(addDaysIso(7));
+  };
+
+  const toggleLockerDoc = (docId: string) => {
+    setSelectedLockerIds(prev =>
+      prev.includes(docId) ? prev.filter(id => id !== docId) : [...prev, docId],
+    );
+  };
+
+  const handlePickExtraDoc = async () => {
+    try {
+      const asset = await pickUploadAsset('document');
+      if (asset) setExtraDocAsset(asset);
+    } catch (err) {
+      AppAlert.alert(
+        t.applyJob.extraDocsTitle,
+        err instanceof Error ? err.message : 'Could not select document',
+      );
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (submitting) return;
+    const trimmedDate = availableFrom.trim();
+    if (trimmedDate && !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDate)) {
+      AppAlert.alert(
+        t.applyJob.title,
+        'Please enter Earliest Start Date in YYYY-MM-DD format.',
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const newDocs: ApplyToJobDocumentInput[] = [];
+      if (extraDocAsset) {
+        const uploadedUrl = await uploadPrivateFile(extraDocAsset);
+        newDocs.push({
+          document_type: extraDocType,
+          masked_number: extraDocNumber.trim() || undefined,
+          document_file: uploadedUrl,
+        });
+      }
+
+      const numericPay = Number(expectedPay.replace(/[^0-9.]/g, ''));
+      const app = await submitJobApplication({
+        job_profile: job.id,
+        expected_pay:
+          Number.isFinite(numericPay) && numericPay > 0
+            ? numericPay
+            : undefined,
+        available_from: trimmedDate || undefined,
+        resume: userProfile.resumeUrl || undefined,
+        locker_document_ids:
+          selectedLockerIds.length > 0 ? selectedLockerIds : undefined,
+        documents: newDocs.length > 0 ? newDocs : undefined,
+      });
+
+      navigation.replace('ApplicationSuccess', {
+        applicationId: app.id,
+        jobId: job.id,
+      });
+    } catch (err) {
+      AppAlert.alert(
+        t.applyJob.title,
+        err instanceof Error ? err.message : 'Failed submitting application',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -67,7 +221,12 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
         >
           {/* Selected Job Summary */}
           <View style={styles.jobSummaryCard}>
-            <CategoryIcon category={job.category} size={24} boxSize={48} />
+            <CategoryIcon
+              category={job.category}
+              tradeName={job.tradeCategory}
+              size={24}
+              boxSize={48}
+            />
             <View style={styles.jobSummaryBody}>
               <Text style={styles.company}>{company}</Text>
               <Text style={styles.title}>{jobTitle}</Text>
@@ -98,7 +257,8 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.detailVal}>
                 {gpsLocationLabel ||
                   CITY_LABELS[language][userProfile.city as CityName] ||
-                  userProfile.city}
+                  userProfile.city ||
+                  '—'}
               </Text>
             </View>
 
@@ -111,7 +271,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
           </View>
 
-          {/* Joining Availability */}
+          {/* Pay & Start Date */}
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{t.applyJob.availabilityTitle}</Text>
             {(
@@ -125,7 +285,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
               return (
                 <TouchableOpacity
                   key={option.id}
-                  onPress={() => setAvailability(option.id)}
+                  onPress={() => handleSelectAvailability(option.id)}
                   activeOpacity={0.85}
                   style={[
                     styles.radioRow,
@@ -149,30 +309,129 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
                 </TouchableOpacity>
               );
             })}
+
+            <Text style={styles.fieldLabel}>
+              {t.applyJob.availableFromLabel}
+            </Text>
+            <TextInput
+              value={availableFrom}
+              onChangeText={setAvailableFrom}
+              placeholder="YYYY-MM-DD"
+              placeholderTextColor={colors.text.muted}
+              style={styles.textInput}
+            />
+
+            <Text style={styles.fieldLabel}>{t.applyJob.expectedPayLabel}</Text>
+            <TextInput
+              value={expectedPay}
+              onChangeText={setExpectedPay}
+              placeholder="e.g. 28000"
+              placeholderTextColor={colors.text.muted}
+              keyboardType="numeric"
+              style={styles.textInput}
+            />
           </View>
 
-          {/* Note Input */}
+          {/* Document Locker Selection */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t.applyJob.noteTitle}</Text>
+            <Text style={styles.cardTitle}>{t.applyJob.lockerDocsTitle}</Text>
+            <Text style={styles.cardSub}>{t.applyJob.lockerDocsSub}</Text>
+            {lockerDocs.length > 0 ? (
+              lockerDocs.map((doc, idx) => {
+                const docId = doc.name;
+                const checked = docId
+                  ? selectedLockerIds.includes(docId)
+                  : false;
+                return (
+                  <TouchableOpacity
+                    key={docId || `${doc.document_type}-${idx}`}
+                    disabled={!docId}
+                    onPress={() => docId && toggleLockerDoc(docId)}
+                    activeOpacity={0.8}
+                    style={[styles.docRow, checked && styles.docRowSelected]}
+                  >
+                    {checked ? (
+                      <CheckSquare size={20} color={colors.primary.DEFAULT} />
+                    ) : (
+                      <Square size={20} color={colors.text.muted} />
+                    )}
+                    <FileText size={17} color={colors.primary.DEFAULT} />
+                    <View style={styles.docTextCol}>
+                      <Text style={styles.docTypeText}>
+                        {doc.document_type}
+                      </Text>
+                      {doc.masked_number ? (
+                        <Text style={styles.docNumText}>
+                          {doc.masked_number}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </TouchableOpacity>
+                );
+              })
+            ) : (
+              <Text style={styles.emptyDocText}>{t.applyJob.noLockerDocs}</Text>
+            )}
+          </View>
+
+          {/* Optional Extra Document Attachment */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{t.applyJob.extraDocsTitle}</Text>
+
+            <View style={styles.chipWrap}>
+              {DOC_TYPES.map(dt => {
+                const active = extraDocType === dt;
+                return (
+                  <TouchableOpacity
+                    key={dt}
+                    onPress={() => setExtraDocType(dt)}
+                    activeOpacity={0.8}
+                    style={[styles.chip, active && styles.chipActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        active && styles.chipTextActive,
+                      ]}
+                    >
+                      {dt}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
             <TextInput
-              value={note}
-              onChangeText={setNote}
-              placeholder={t.applyJob.notePh}
+              value={extraDocNumber}
+              onChangeText={setExtraDocNumber}
+              placeholder="Document / Masked Number (e.g. XXXX-1234)"
               placeholderTextColor={colors.text.muted}
-              multiline
-              numberOfLines={3}
-              textAlignVertical="top"
-              style={styles.noteInput}
+              style={styles.textInput}
+            />
+
+            <FilePickerField
+              fileName={extraDocAsset?.name}
+              placeholder={t.applyJob.addExtraDocBtn}
+              onPick={handlePickExtraDoc}
+              onClear={() => setExtraDocAsset(null)}
+              containerStyle={styles.pickerWrap}
             />
           </View>
 
           <TouchableOpacity
             onPress={handleSubmit}
+            disabled={submitting}
             activeOpacity={0.88}
-            style={styles.submitBtn}
+            style={[styles.submitBtn, submitting && styles.submitBtnDisabled]}
           >
-            <Send size={19} color={colors.text.inverse} />
-            <Text style={styles.submitBtnText}>{t.applyJob.submitBtn}</Text>
+            {submitting ? (
+              <ActivityIndicator size="small" color={colors.text.inverse} />
+            ) : (
+              <Send size={19} color={colors.text.inverse} />
+            )}
+            <Text style={styles.submitBtnText}>
+              {submitting ? t.applyJob.submittingBtn : t.applyJob.submitBtn}
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -188,6 +447,12 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
     backgroundColor: colors.background.light,
+  },
+  centerBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
   },
   scrollContent: {
     padding: spacing.md,
@@ -236,7 +501,12 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
-    marginBottom: 12,
+    marginBottom: 8,
+  },
+  cardSub: {
+    fontSize: typography.fontSize.xs + 1,
+    color: colors.text.secondary,
+    marginBottom: 10,
   },
   detailLine: {
     flexDirection: 'row',
@@ -266,7 +536,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: borderRadius.xl,
     paddingHorizontal: 14,
-    paddingVertical: 13,
+    paddingVertical: 12,
     marginBottom: 8,
     backgroundColor: '#F8FAFC',
   },
@@ -283,15 +553,84 @@ const styles = StyleSheet.create({
   radioTextSelected: {
     color: colors.primary.dark,
   },
-  noteInput: {
+  fieldLabel: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.secondary,
+    marginTop: 8,
+    marginBottom: 6,
+  },
+  textInput: {
     backgroundColor: '#F8FAFC',
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: borderRadius.xl,
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
     fontSize: typography.fontSize.sm + 1,
     color: colors.text.primary,
-    minHeight: 88,
+  },
+  docRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: '#F8FAFC',
+    borderRadius: borderRadius.xl,
+    padding: 12,
+    marginBottom: 8,
+  },
+  docRowSelected: {
+    borderColor: colors.primary.DEFAULT,
+    backgroundColor: colors.primary.light,
+  },
+  docTextCol: {
+    flex: 1,
+  },
+  docTypeText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  docNumText: {
+    fontSize: typography.fontSize.xs,
+    color: colors.text.secondary,
+    marginTop: 2,
+  },
+  emptyDocText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    lineHeight: 20,
+  },
+  chipWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 10,
+  },
+  chip: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  chipActive: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderColor: colors.primary.DEFAULT,
+  },
+  chipText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.secondary,
+  },
+  chipTextActive: {
+    color: colors.text.inverse,
+  },
+  pickerWrap: {
+    marginTop: 10,
   },
   submitBtn: {
     backgroundColor: colors.primary.DEFAULT,
@@ -302,6 +641,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     marginTop: 4,
+  },
+  submitBtnDisabled: {
+    opacity: 0.65,
   },
   submitBtnText: {
     color: colors.text.inverse,
