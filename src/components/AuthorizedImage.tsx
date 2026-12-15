@@ -76,6 +76,7 @@ export const AuthorizedImage: React.FC<AuthorizedImageProps> = ({
   const isFrappePrivate =
     resolvedUri.startsWith(`${API_DOMAIN}/private/`) ||
     resolvedUri.includes('/private/files/') ||
+    resolvedUri.includes('worker_profile.view_document') ||
     resolvedUri.includes('download_file?file_url=');
   const needsAuthFetch =
     !isDirectLocal &&

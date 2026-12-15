@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Linking,
   Modal,
   Pressable,
   RefreshControl,
@@ -13,7 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { WebView } from 'react-native-webview';
 import {
   Calendar,
   CheckSquare,
@@ -35,8 +33,8 @@ import {
   FileUploadAsset,
   JobApplication,
   WorkerDocumentRow,
+  WorkerDocumentViewParams,
 } from '@/types';
-import { resolveFrappeFileUrl } from '@/api/blueApi';
 import { useApp } from '@/context/AppContext';
 import {
   DOC_VERIFICATION_LABELS,
@@ -50,6 +48,7 @@ import { CustomAlertHost } from '@/components/CustomAlertHost';
 import { FilePickerField } from '@/components/FilePickerField';
 import { RequestMessagesModal } from '@/components/RequestMessagesModal';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { WorkerDocumentViewerModal } from '@/components/WorkerDocumentViewerModal';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'MyApplications'>;
@@ -201,7 +200,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
   const [chatTarget, setChatTarget] = useState<JobApplication | null>(null);
   const [previewDoc, setPreviewDoc] = useState<{
     title: string;
-    filePath: string;
+    subtitle?: string;
+    viewParams: WorkerDocumentViewParams;
   } | null>(null);
 
   const loadList = useCallback(
@@ -332,11 +332,6 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
       prev.includes(docId) ? prev.filter(id => id !== docId) : [...prev, docId],
     );
   };
-
-  const resolvedPreviewUrl = previewDoc
-    ? resolveFrappeFileUrl(previewDoc.filePath)
-    : '';
-  const previewIsImage = previewDoc ? isImagePath(previewDoc.filePath) : false;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -660,7 +655,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                         onPress={() =>
                           setPreviewDoc({
                             title: 'Resume',
-                            filePath: selectedApp.resume || '',
+                            subtitle: getFileName(selectedApp.resume),
+                            viewParams: { file_url: selectedApp.resume || '' },
                           })
                         }
                         style={styles.inlineViewBtn}
@@ -715,7 +711,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                             fileUrl &&
                             setPreviewDoc({
                               title: doc.document_type,
-                              filePath: fileUrl,
+                              subtitle: fileName,
+                              viewParams: { file_url: fileUrl },
                             })
                           }
                           style={styles.sharedDocItem}
@@ -968,72 +965,15 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
               </ScrollView>
             ) : null}
 
-            {/* In-Modal Document Preview Viewer (avoids nested native Modal issues) */}
-            {previewDoc ? (
-              <View style={styles.previewOverlay}>
-                <View style={styles.previewHeader}>
-                  <View style={styles.previewHeaderText}>
-                    <Text style={styles.previewTitle} numberOfLines={1}>
-                      {previewDoc.title}
-                    </Text>
-                    <Text style={styles.previewSub} numberOfLines={1}>
-                      {getFileName(previewDoc.filePath)}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => setPreviewDoc(null)}
-                    style={styles.closeBtn}
-                  >
-                    <X size={18} color={colors.text.primary} />
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.previewBody}>
-                  {previewIsImage ? (
-                    <AuthorizedImage
-                      uri={previewDoc.filePath}
-                      authHeader={authTokenHeader}
-                      style={styles.previewFullImage}
-                      resizeMode="contain"
-                      fallback={
-                        <View style={styles.previewFallback}>
-                          <FileText size={40} color={colors.text.muted} />
-                          <Text style={styles.previewFallbackText}>
-                            Could not load image preview.
-                          </Text>
-                        </View>
-                      }
-                    />
-                  ) : resolvedPreviewUrl ? (
-                    <WebView
-                      source={{
-                        uri: resolvedPreviewUrl,
-                        headers: authTokenHeader
-                          ? { Authorization: authTokenHeader }
-                          : undefined,
-                      }}
-                      style={styles.previewWebView}
-                      startInLoadingState
-                    />
-                  ) : null}
-                </View>
-
-                {resolvedPreviewUrl ? (
-                  <View style={styles.previewFooter}>
-                    <TouchableOpacity
-                      onPress={() =>
-                        Linking.openURL(resolvedPreviewUrl).catch(() => {})
-                      }
-                      style={styles.openExternalBtn}
-                    >
-                      <Text style={styles.openExternalText}>
-                        Open in Browser
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                ) : null}
-              </View>
-            ) : null}
+            {/* In-Modal Document Preview Viewer (uses worker_profile.view_document API) */}
+            <WorkerDocumentViewerModal
+              inline
+              visible={Boolean(previewDoc)}
+              onClose={() => setPreviewDoc(null)}
+              title={previewDoc?.title || 'Document'}
+              subtitle={previewDoc?.subtitle}
+              viewParams={previewDoc?.viewParams || null}
+            />
           </View>
           {selectedApp ? <CustomAlertHost inline /> : null}
         </View>
@@ -1569,75 +1509,6 @@ const styles = StyleSheet.create({
   reapplyText: {
     color: colors.status.successText,
     fontSize: typography.fontSize.sm + 1,
-    fontWeight: typography.fontWeight.bold,
-  },
-  previewOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.surface,
-    zIndex: 20,
-  },
-  previewHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-    gap: 10,
-  },
-  previewHeaderText: {
-    flex: 1,
-  },
-  previewTitle: {
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-  },
-  previewSub: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.secondary,
-    marginTop: 2,
-  },
-  previewBody: {
-    flex: 1,
-    backgroundColor: '#0F172A',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  previewFullImage: {
-    width: '100%',
-    height: '100%',
-  },
-  previewWebView: {
-    flex: 1,
-    width: '100%',
-  },
-  previewFallback: {
-    alignItems: 'center',
-    gap: 8,
-    padding: spacing.lg,
-  },
-  previewFallbackText: {
-    color: '#E2E8F0',
-    fontSize: typography.fontSize.sm,
-  },
-  previewFooter: {
-    padding: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  openExternalBtn: {
-    backgroundColor: colors.primary.DEFAULT,
-    borderRadius: borderRadius.xl,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  openExternalText: {
-    color: colors.text.inverse,
-    fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.bold,
   },
 });

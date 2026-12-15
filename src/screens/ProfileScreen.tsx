@@ -19,6 +19,7 @@ import {
   ChevronRight,
   CircleCheck,
   CircleQuestionMark,
+  Eye,
   FileText,
   FolderLock,
   LogOut,
@@ -36,11 +37,16 @@ import {
 } from '@/i18n/translations';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { AuthorizedImage } from '@/components/AuthorizedImage';
+import { WorkerDocumentViewerModal } from '@/components/WorkerDocumentViewerModal';
 import { pickUploadAsset } from '@/utils/filePicker';
 import { AppAlert } from '@/utils/appAlert';
 import { formatCoordsShort, hasValidGpsCoords } from '@/utils/geolocation';
 import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
-import { CityName, WorkerDocumentRow } from '@/types';
+import {
+  CityName,
+  WorkerDocumentRow,
+  WorkerDocumentViewParams,
+} from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type ProfileNavProp = CompositeNavigationProp<
@@ -137,6 +143,12 @@ export const ProfileScreen: React.FC = () => {
     PAY_UNIT_LABELS[language][userProfile.expectedPayUnit] ||
     t.common.perMonth;
 
+  const [viewerDoc, setViewerDoc] = useState<{
+    title: string;
+    subtitle?: string;
+    viewParams: WorkerDocumentViewParams;
+  } | null>(null);
+
   const formattedExpectedSalary =
     userProfile.expectedSalary > 0
       ? `₹${userProfile.expectedSalary.toLocaleString('en-IN')} / ${payUnitDisplay}`
@@ -208,6 +220,15 @@ export const ProfileScreen: React.FC = () => {
       return;
     }
     AppAlert.alert('Profile Photo', 'Update or remove your profile photo', [
+      {
+        text: 'View Photo',
+        onPress: () =>
+          setViewerDoc({
+            title: 'Profile Photo',
+            subtitle: `${userProfile.firstName} ${userProfile.lastName}`.trim(),
+            viewParams: { file_type: 'profile_photo' },
+          }),
+      },
       { text: 'Change Photo', onPress: pickAndUploadPhoto },
       {
         text: 'Remove Photo',
@@ -466,6 +487,34 @@ export const ProfileScreen: React.FC = () => {
               </Text>
             </>
           ) : null}
+          {userProfile.resumeUrl ? (
+            <>
+              <View style={styles.skillsDivider} />
+              <View style={styles.docRow}>
+                <View style={styles.docInfoCol}>
+                  <Text style={styles.fieldLabel}>Resume / CV</Text>
+                  <Text style={styles.docNum} numberOfLines={1}>
+                    {userProfile.resumeUrl.split('/').pop() ||
+                      userProfile.resumeUrl}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() =>
+                    setViewerDoc({
+                      title: 'Resume / CV',
+                      subtitle: userProfile.resumeUrl?.split('/').pop(),
+                      viewParams: { file_type: 'resume' },
+                    })
+                  }
+                  style={styles.docViewBtn}
+                  activeOpacity={0.8}
+                >
+                  <Eye size={14} color={colors.primary.DEFAULT} />
+                  <Text style={styles.docViewBtnText}>View</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          ) : null}
         </View>
 
         {/* Certifications Card (PDF 5.1 / 5.2) */}
@@ -475,10 +524,32 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.cardDivider} />
             {userProfile.certifications.map((cert, idx) => (
               <View key={`${cert.certificate_name}-${idx}`} style={styles.docRow}>
-                <Text style={styles.docType}>{cert.certificate_name}</Text>
-                <Text style={styles.docNum}>
-                  {cert.issuing_authority || t.common.verified}
-                </Text>
+                <View style={styles.docInfoCol}>
+                  <Text style={styles.docType}>{cert.certificate_name}</Text>
+                  <Text style={styles.docNum}>
+                    {cert.issuing_authority || t.common.verified}
+                  </Text>
+                </View>
+                {cert.name || cert.certificate_file ? (
+                  <TouchableOpacity
+                    onPress={() =>
+                      setViewerDoc({
+                        title: cert.certificate_name,
+                        subtitle:
+                          cert.issuing_authority ||
+                          cert.certificate_file?.split('/').pop(),
+                        viewParams: cert.name
+                          ? { certification_id: cert.name }
+                          : { file_url: cert.certificate_file || '' },
+                      })
+                    }
+                    style={styles.docViewBtn}
+                    activeOpacity={0.8}
+                  >
+                    <Eye size={14} color={colors.primary.DEFAULT} />
+                    <Text style={styles.docViewBtnText}>View</Text>
+                  </TouchableOpacity>
+                ) : null}
               </View>
             ))}
           </View>
@@ -543,23 +614,45 @@ export const ProfileScreen: React.FC = () => {
                         t.common.verified}
                     </Text>
                   </View>
-                  {doc.name ? (
-                    <TouchableOpacity
-                      onPress={() => handleDeleteDocument(doc)}
-                      disabled={isDeleting}
-                      style={styles.docDeleteBtn}
-                      hitSlop={6}
-                    >
-                      {isDeleting ? (
-                        <ActivityIndicator
-                          size="small"
-                          color={colors.status.dangerText}
-                        />
-                      ) : (
-                        <Trash2 size={15} color={colors.status.dangerText} />
-                      )}
-                    </TouchableOpacity>
-                  ) : null}
+                  <View style={styles.docActionsRow}>
+                    {doc.name || doc.document_file ? (
+                      <TouchableOpacity
+                        onPress={() =>
+                          setViewerDoc({
+                            title: doc.document_type,
+                            subtitle:
+                              doc.masked_number ||
+                              doc.document_file?.split('/').pop(),
+                            viewParams: doc.name
+                              ? { document_id: doc.name }
+                              : { file_url: doc.document_file || '' },
+                          })
+                        }
+                        style={styles.docViewBtn}
+                        hitSlop={6}
+                      >
+                        <Eye size={14} color={colors.primary.DEFAULT} />
+                        <Text style={styles.docViewBtnText}>View</Text>
+                      </TouchableOpacity>
+                    ) : null}
+                    {doc.name ? (
+                      <TouchableOpacity
+                        onPress={() => handleDeleteDocument(doc)}
+                        disabled={isDeleting}
+                        style={styles.docDeleteBtn}
+                        hitSlop={6}
+                      >
+                        {isDeleting ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={colors.status.dangerText}
+                          />
+                        ) : (
+                          <Trash2 size={15} color={colors.status.dangerText} />
+                        )}
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
                 </View>
               );
             })
@@ -666,6 +759,14 @@ export const ProfileScreen: React.FC = () => {
           <Text style={styles.logoutText}>{t.profile.logout}</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <WorkerDocumentViewerModal
+        visible={Boolean(viewerDoc)}
+        onClose={() => setViewerDoc(null)}
+        title={viewerDoc?.title || 'Document'}
+        subtitle={viewerDoc?.subtitle}
+        viewParams={viewerDoc?.viewParams || null}
+      />
     </SafeAreaView>
   );
 };
@@ -915,6 +1016,27 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xs + 1,
     color: colors.text.secondary,
     marginTop: 1,
+  },
+  docActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  docViewBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: borderRadius.md,
+    backgroundColor: colors.primary.light,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  docViewBtnText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
   },
   docDeleteBtn: {
     padding: 6,

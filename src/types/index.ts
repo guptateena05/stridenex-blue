@@ -79,9 +79,18 @@ export interface WorkerSkillRow {
 }
 
 export interface WorkerCertificationRow {
+  name?: string;
   certificate_name: string;
   issuing_authority?: string;
   certificate_file?: string | null;
+}
+
+export interface WorkerDocumentViewParams {
+  document_id?: string;
+  certification_id?: string;
+  file_type?: 'profile_photo' | 'resume';
+  file_url?: string;
+  download?: 0 | 1;
 }
 
 export interface FileUploadAsset {

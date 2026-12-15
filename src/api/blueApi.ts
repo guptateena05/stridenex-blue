@@ -29,6 +29,7 @@ import {
   WorkerApplicationSummary,
   WorkerCertificationRow,
   WorkerDocumentRow,
+  WorkerDocumentViewParams,
   WorkerHistoryRow,
   WorkerProfileApiData,
   WorkerSkillRow,
@@ -67,6 +68,8 @@ export const BLUE_ENDPOINTS = {
     'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.upload_document',
   DELETE_DOCUMENT:
     'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.delete_document',
+  VIEW_DOCUMENT:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.view_document',
   // 5.2 Built-in Frappe file upload for resume, profile_photo, certificate_file
   UPLOAD_FILE: 'upload_file',
   // Phase 2: Notifications & Jobs (Stridenex Blue role)
@@ -141,16 +144,38 @@ export async function getAuthHeader(): Promise<string | null> {
   return null;
 }
 
+export function buildWorkerDocumentUrl(
+  params: WorkerDocumentViewParams,
+): string {
+  const parts: string[] = [];
+  if (params.document_id) {
+    parts.push(`document_id=${encodeURIComponent(params.document_id)}`);
+  } else if (params.certification_id) {
+    parts.push(
+      `certification_id=${encodeURIComponent(params.certification_id)}`,
+    );
+  } else if (params.file_type) {
+    parts.push(`file_type=${encodeURIComponent(params.file_type)}`);
+  } else if (params.file_url) {
+    parts.push(`file_url=${encodeURIComponent(params.file_url)}`);
+  }
+  if (params.download !== undefined) {
+    parts.push(`download=${params.download}`);
+  }
+  const qs = parts.join('&');
+  return `${API_METHOD_BASE}${BLUE_ENDPOINTS.VIEW_DOCUMENT}${qs ? `?${qs}` : ''}`;
+}
+
 export function resolveFrappeFileUrl(filePath?: string | null): string {
   const clean = (filePath || '').trim();
   if (!clean) return '';
 
   if (clean.startsWith('/private/')) {
-    return `${API_METHOD_BASE}download_file?file_url=${encodeURIComponent(clean)}`;
+    return buildWorkerDocumentUrl({ file_url: clean, download: 0 });
   }
   if (clean.startsWith(`${API_DOMAIN}/private/`)) {
     const relPath = clean.slice(API_DOMAIN.length);
-    return `${API_METHOD_BASE}download_file?file_url=${encodeURIComponent(relPath)}`;
+    return buildWorkerDocumentUrl({ file_url: relPath, download: 0 });
   }
 
   const encoded = clean.includes(' ') ? encodeURI(clean) : clean;
