@@ -80,3 +80,6 @@ yarn-error.log
 *.jks
 *.keystore
 android/keystore.properties
+.app-env.override
+.env.local
+.env

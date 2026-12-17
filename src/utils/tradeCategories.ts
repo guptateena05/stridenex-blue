@@ -84,3 +84,19 @@ export function tradeOptionToCategoryId(
 ): JobCategoryId {
   return getTradeVisualMeta(tradeName, tradeCode).categoryId;
 }
+
+export const LEGACY_CATEGORY_COLORS: Record<
+  JobCategoryId,
+  { accentColor: string; bgColor: string }
+> = {
+  electrician: { accentColor: '#D97706', bgColor: '#FEF3C7' },
+  plumber: { accentColor: '#0284C7', bgColor: '#E0F2FE' },
+  driver: { accentColor: '#2563EB', bgColor: '#DBEAFE' },
+  construction: { accentColor: '#EA580C', bgColor: '#FFEDD5' },
+  delivery: { accentColor: '#059669', bgColor: '#D1FAE5' },
+  security: { accentColor: '#4F46E5', bgColor: '#E0E7FF' },
+  factory: { accentColor: '#7C3AED', bgColor: '#EDE9FE' },
+  housekeeping: { accentColor: '#0D9488', bgColor: '#CCFBF1' },
+  painter: { accentColor: '#DB2777', bgColor: '#FCE7F3' },
+  helper: { accentColor: '#475569', bgColor: '#E2E8F0' },
+};

@@ -8,6 +8,8 @@
     </base-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">devstridenex.quantcloud.in</domain>
+        <domain includeSubdomains="true">officestridenex.quantcloud.in</domain>
+        <domain includeSubdomains="true">stridenex.ai</domain>
         <domain includeSubdomains="true">localhost</domain>
         <domain includeSubdomains="true">10.0.2.2</domain>
         <trust-anchors>

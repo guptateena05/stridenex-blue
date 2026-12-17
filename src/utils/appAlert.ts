@@ -41,12 +41,7 @@ function inferTone(
   if (buttons.some(b => b.style === 'destructive')) {
     return 'danger';
   }
-  if (
-    hay.includes('helpline') ||
-    hay.includes('calling') ||
-    hay.includes('1800-') ||
-    hay.includes('phone')
-  ) {
+  if (hay.includes('calling') || hay.includes('phone')) {
     return 'phone';
   }
   if (

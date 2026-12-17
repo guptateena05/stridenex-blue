@@ -32,7 +32,6 @@ import {
   WorkerDocumentRow,
   WorkerProfileApiData,
 } from '@/types';
-import { DEFAULT_USER_PROFILE } from '@/data/mockData';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import {
   hasValidGpsCoords,
@@ -46,6 +45,7 @@ import {
   UpdateLocationPayload,
   UpdateProfilePayload,
   applyToJobApi,
+  changePasswordApi,
   deleteWorkerDocument,
   getApplicationDetailApi,
   getCities,
@@ -72,6 +72,7 @@ import {
   shareApplicationDocumentsApi,
   toggleSaveJobApi,
   updateWorkerAvailability,
+  updateWorkerEmailApi,
   updateWorkerLanguage,
   updateWorkerLocation,
   updateWorkerProfile,
@@ -95,7 +96,20 @@ const STORAGE_KEYS = {
   FCM_TOKEN: '@stridenex_blue_fcm_token',
 } as const;
 
-const VALID_LANGUAGES: readonly Language[] = ['en', 'hi', 'mr', 'ta', 'gu'];
+const VALID_LANGUAGES: readonly Language[] = [
+  'en',
+  'hi',
+  'mr',
+  'ta',
+  'gu',
+  'te',
+  'kn',
+  'bn',
+  'ml',
+  'ur',
+  'pa',
+  'bho',
+];
 
 export interface SaveProfileInput extends UpdateProfilePayload {
   profilePhotoFile?: FileUploadAsset;
@@ -200,7 +214,16 @@ interface AppContextValue {
   markNotificationRead: (notifId: string) => Promise<void>;
   markAllNotificationsRead: () => Promise<void>;
   updateSettings: (updates: Partial<AppSettings>) => void;
-  resetDemoData: () => void;
+  changePassword: (payload: {
+    current_password: string;
+    new_password: string;
+    confirm_password: string;
+  }) => Promise<string>;
+  updateAccountEmail: (email: string) => Promise<{
+    user: string;
+    worker_id: string;
+    message: string;
+  }>;
   logout: () => Promise<void>;
 }
 
@@ -483,7 +506,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [language, setLanguageState] = useState<Language>('en');
   const [userProfile, setUserProfile] =
-    useState<UserProfile>(DEFAULT_USER_PROFILE);
+    useState<UserProfile>(EMPTY_AUTHENTICATED_PROFILE);
   const [tradeCategories, setTradeCategories] = useState<TradeCategoryOption[]>(
     [],
   );
@@ -573,7 +596,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         const map = new Map<string, string | null>(pairs);
 
         const storedLang = map.get(STORAGE_KEYS.LANGUAGE) as Language | null;
-        if (storedLang && ['en', 'hi', 'mr', 'ta', 'gu'].includes(storedLang)) {
+        if (storedLang && VALID_LANGUAGES.includes(storedLang)) {
           setLanguageState(storedLang);
         }
 
@@ -597,7 +620,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         const storedProfile = map.get(STORAGE_KEYS.PROFILE);
         if (storedProfile) {
           setUserProfile({
-            ...DEFAULT_USER_PROFILE,
+            ...EMPTY_AUTHENTICATED_PROFILE,
             ...JSON.parse(storedProfile),
           });
         }
@@ -1563,29 +1586,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     [persistItem],
   );
 
-  const resetDemoData = useCallback(() => {
-    setApplications(INITIAL_APPLICATIONS);
-    setWorkItems(INITIAL_WORK_ITEMS_EMPTY);
-    setSettingsState(DEFAULT_SETTINGS);
-    persistItem(STORAGE_KEYS.APPLICATIONS, INITIAL_APPLICATIONS);
-    persistItem(STORAGE_KEYS.WORK, INITIAL_WORK_ITEMS_EMPTY);
-    persistItem(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
-    refreshDashboard().catch(() => {});
-    refreshJobs({ limit: 20, offset: 0 }).catch(() => {});
-    refreshSavedJobs().catch(() => {});
-    refreshNotifications().catch(() => {});
-    refreshApplications('All').catch(() => {});
-    refreshDirectRequests().catch(() => {});
-  }, [
-    persistItem,
-    refreshApplications,
-    refreshDashboard,
-    refreshDirectRequests,
-    refreshJobs,
-    refreshNotifications,
-    refreshSavedJobs,
-  ]);
-
   const logout = useCallback(async () => {
     const fcmToken = await AsyncStorage.getItem(STORAGE_KEYS.FCM_TOKEN);
     try {
@@ -1625,6 +1625,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsAuthenticated(false);
   }, [persistItem]);
 
+  const changePassword = useCallback(
+    async (payload: {
+      current_password: string;
+      new_password: string;
+      confirm_password: string;
+    }): Promise<string> => {
+      const msg = await changePasswordApi(payload);
+      await logout();
+      return msg;
+    },
+    [logout],
+  );
+
+  const updateAccountEmail = useCallback(
+    async (
+      email: string,
+    ): Promise<{ user: string; worker_id: string; message: string }> => {
+      const res = await updateWorkerEmailApi(email);
+      setUserProfile(prev => {
+        const next: UserProfile = {
+          ...prev,
+          userEmail: res.user,
+          workerId: res.worker_id || prev.workerId,
+        };
+        persistItem(STORAGE_KEYS.PROFILE, next);
+        return next;
+      });
+      refreshProfileFromServer(true).catch(() => {});
+      return res;
+    },
+    [persistItem, refreshProfileFromServer],
+  );
+
   const value: AppContextValue = useMemo(
     () => ({
       hydrated,
@@ -1633,7 +1666,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       authTokenHeader,
       needsOnboarding,
       language,
-      t: TRANSLATIONS[language],
+      t: TRANSLATIONS[language] || TRANSLATIONS.en,
       userProfile,
       tradeCategories,
       tradeCategoriesLoading,
@@ -1696,7 +1729,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       markNotificationRead,
       markAllNotificationsRead,
       updateSettings,
-      resetDemoData,
+      changePassword,
+      updateAccountEmail,
       logout,
     }),
     [
@@ -1768,7 +1802,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       markNotificationRead,
       markAllNotificationsRead,
       updateSettings,
-      resetDemoData,
+      changePassword,
+      updateAccountEmail,
       logout,
     ],
   );

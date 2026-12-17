@@ -22,7 +22,9 @@ import {
   Eye,
   FileText,
   FolderLock,
+  Lock,
   LogOut,
+  Mail,
   Pencil,
   Settings,
   Trash2,
@@ -38,8 +40,13 @@ import {
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { AuthorizedImage } from '@/components/AuthorizedImage';
 import { WorkerDocumentViewerModal } from '@/components/WorkerDocumentViewerModal';
+import {
+  ChangePasswordModal,
+  UpdateEmailModal,
+} from '@/components/AccountSecurityModals';
 import { pickUploadAsset } from '@/utils/filePicker';
 import { AppAlert } from '@/utils/appAlert';
+import { isUnsetOrDummyEmail } from '@/utils/email';
 import { formatCoordsShort, hasValidGpsCoords } from '@/utils/geolocation';
 import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
 import {
@@ -76,6 +83,10 @@ export const ProfileScreen: React.FC = () => {
   const [togglingAvailability, setTogglingAvailability] = useState(false);
   const [updatingPhoto, setUpdatingPhoto] = useState(false);
   const [deletingDocId, setDeletingDocId] = useState<string | null>(null);
+  const [emailModalVisible, setEmailModalVisible] = useState(false);
+  const [passwordModalVisible, setPasswordModalVisible] = useState(false);
+
+  const hasUpdatedEmail = !isUnsetOrDummyEmail(userProfile.userEmail);
 
   useEffect(() => {
     refreshProfileFromServer();
@@ -430,6 +441,35 @@ export const ProfileScreen: React.FC = () => {
               <Text style={styles.fieldValue}>{personalLocationDetail}</Text>
             </View>
           </View>
+
+          <View style={styles.skillsDivider} />
+          <View style={styles.infoHeaderRow}>
+            {hasUpdatedEmail ? (
+              <View style={styles.emailInfoCol}>
+                <View style={styles.docTitleRow}>
+                  <Mail size={14} color={colors.text.muted} />
+                  <Text style={styles.fieldLabel}>{t.settings.emailLabel}</Text>
+                </View>
+                <Text style={styles.fieldValue} numberOfLines={1}>
+                  {userProfile.userEmail}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.docTitleRow}>
+                <Mail size={15} color={colors.text.muted} />
+                <Text style={styles.fieldLabel}>{t.settings.emailLabel}</Text>
+              </View>
+            )}
+            <TouchableOpacity
+              onPress={() => setEmailModalVisible(true)}
+              activeOpacity={0.8}
+              style={styles.emailActionBtn}
+            >
+              <Text style={styles.editLinkText}>
+                {t.settings.updateEmailBtn}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Work Information Card */}
@@ -737,6 +777,20 @@ export const ProfileScreen: React.FC = () => {
           <View style={styles.menuDivider} />
 
           <TouchableOpacity
+            onPress={() => setPasswordModalVisible(true)}
+            style={styles.menuRow}
+            activeOpacity={0.8}
+          >
+            <View style={styles.menuIconWrap}>
+              <Lock size={18} color={colors.primary.DEFAULT} />
+            </View>
+            <Text style={styles.menuTitle}>{t.settings.changePasswordBtn}</Text>
+            <ChevronRight size={18} color={colors.text.muted} />
+          </TouchableOpacity>
+
+          <View style={styles.menuDivider} />
+
+          <TouchableOpacity
             onPress={() => navigation.navigate('HelpSupport')}
             style={styles.menuRow}
             activeOpacity={0.8}
@@ -766,6 +820,15 @@ export const ProfileScreen: React.FC = () => {
         title={viewerDoc?.title || 'Document'}
         subtitle={viewerDoc?.subtitle}
         viewParams={viewerDoc?.viewParams || null}
+      />
+
+      <UpdateEmailModal
+        visible={emailModalVisible}
+        onClose={() => setEmailModalVisible(false)}
+      />
+      <ChangePasswordModal
+        visible={passwordModalVisible}
+        onClose={() => setPasswordModalVisible(false)}
       />
     </SafeAreaView>
   );
@@ -966,6 +1029,16 @@ const styles = StyleSheet.create({
   },
   gridCol: {
     flex: 1,
+  },
+  emailInfoCol: {
+    flex: 1,
+    paddingRight: 10,
+  },
+  emailActionBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.primary.light,
   },
   fieldLabel: {
     fontSize: typography.fontSize.xs,

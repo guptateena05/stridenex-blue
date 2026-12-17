@@ -3,6 +3,7 @@ import { JobCategoryId } from '@/types';
 export type AuthStackParamList = {
   Register: undefined;
   Login: undefined;
+  ForgotPassword: { initialMobile?: string } | undefined;
 };
 
 export type OnboardingStackParamList = {

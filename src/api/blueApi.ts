@@ -24,7 +24,11 @@ import {
   PayUnit,
   RequestMessageItem,
   ShiftType,
+  TicketDetail,
+  TicketPriority,
+  TicketSummary,
   TradeCategoryOption,
+  UpdateWorkerEmailData,
   WorkerApplicationDetail,
   WorkerApplicationSummary,
   WorkerCertificationRow,
@@ -35,9 +39,9 @@ import {
   WorkerSkillRow,
 } from '@/types';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
+import { API_DOMAIN, API_METHOD_BASE } from '@/config/env';
 
-export const API_DOMAIN = 'https://devstridenex.quantcloud.in';
-export const API_METHOD_BASE = `${API_DOMAIN}/api/method/`;
+export { API_DOMAIN, API_METHOD_BASE };
 
 export const BLUE_ENDPOINTS = {
   // 3. Master Lookups
@@ -101,6 +105,21 @@ export const BLUE_ENDPOINTS = {
     'stridenex_app.stridenex_blue.doctype.industry_direct_request.industry_direct_request.send_request_message',
   GET_REQUEST_MESSAGES:
     'stridenex_app.stridenex_blue.doctype.industry_direct_request.industry_direct_request.get_request_messages',
+  // Phase 4: Password Management, Helpdesk Tickets & Account Email
+  FORGOT_PASSWORD_SEND_OTP:
+    'stridenex_app.stridenex_blue.auth.forgot_password_send_otp',
+  FORGOT_PASSWORD_VERIFY_OTP:
+    'stridenex_app.stridenex_blue.auth.forgot_password_verify_otp',
+  RESET_PASSWORD: 'stridenex_app.stridenex_blue.auth.reset_password',
+  CHANGE_PASSWORD: 'stridenex_app.stridenex_blue.auth.change_password',
+  CREATE_TICKET: 'stridenex_app.api_stridenex_app.ticket.create_ticket',
+  GET_MY_TICKETS: 'stridenex_app.api_stridenex_app.ticket.get_my_tickets',
+  GET_TICKET_DETAILS:
+    'stridenex_app.api_stridenex_app.ticket.get_ticket_details',
+  ADD_TICKET_COMMENT:
+    'stridenex_app.api_stridenex_app.ticket.add_ticket_comment',
+  UPDATE_EMAIL:
+    'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.update_email',
 } as const;
 
 export const CREDENTIAL_KEYS = {
@@ -116,6 +135,9 @@ const GUEST_ROUTES = new Set<string>([
   BLUE_ENDPOINTS.VERIFY_OTP,
   BLUE_ENDPOINTS.REGISTER,
   BLUE_ENDPOINTS.LOGIN,
+  BLUE_ENDPOINTS.FORGOT_PASSWORD_SEND_OTP,
+  BLUE_ENDPOINTS.FORGOT_PASSWORD_VERIFY_OTP,
+  BLUE_ENDPOINTS.RESET_PASSWORD,
 ]);
 
 export interface FrappeEnvelope<T> {
@@ -1231,6 +1253,305 @@ export async function getRequestMessagesApi(params: {
     });
     const env = unwrapEnvelope<RequestMessageItem[]>(res.data);
     return Array.isArray(env.data) ? env.data : [];
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4: Password Management, Helpdesk Tickets & Account Email
+// ---------------------------------------------------------------------------
+
+function unwrapTicketResponse<T>(raw: unknown): {
+  status: number;
+  message: string;
+  data: T;
+} {
+  const root = raw as {
+    status?: number | string;
+    http_status_code?: number;
+    message?: string | { status?: number | string; message?: string; data?: T };
+    data?: T;
+  };
+  if (root && typeof root.status === 'number') {
+    if (root.status >= 400) {
+      const msg =
+        typeof root.message === 'string'
+          ? root.message
+          : 'Support ticket request failed';
+      throw new Error(msg);
+    }
+    return {
+      status: root.status,
+      message: typeof root.message === 'string' ? root.message : 'Success',
+      data: (root.data as T) ?? ({} as T),
+    };
+  }
+  if (root?.http_status_code && root.http_status_code >= 400) {
+    const msg =
+      typeof root.message === 'string'
+        ? root.message
+        : 'Support ticket request failed';
+    throw new Error(msg);
+  }
+  if (root?.message && typeof root.message === 'object') {
+    const nested = root.message;
+    if (
+      nested.status === 'error' ||
+      (typeof nested.status === 'number' && nested.status >= 400)
+    ) {
+      throw new Error(nested.message || 'Support ticket request failed');
+    }
+    return {
+      status: typeof nested.status === 'number' ? nested.status : 200,
+      message: nested.message || 'Success',
+      data: (nested.data as T) ?? (root.data as T) ?? ({} as T),
+    };
+  }
+  return {
+    status: 200,
+    message: typeof root?.message === 'string' ? root.message : 'Success',
+    data: (root?.data as T) ?? ({} as T),
+  };
+}
+
+// Phase 4 - 3.1 Forgot Password — Send Mobile OTP (Guest)
+export async function forgotPasswordSendOtpApi(mobile_no: string): Promise<{
+  mobile_no: string;
+  expires_in_sec: number;
+  message: string;
+}> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.FORGOT_PASSWORD_SEND_OTP, {
+      mobile_no: mobile_no.trim(),
+    });
+    const env = unwrapEnvelope<{ mobile_no: string; expires_in_sec: number }>(
+      res.data,
+    );
+    return { ...env.data, message: env.message };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 4 - 3.2 Forgot Password — Verify OTP (Guest)
+export async function forgotPasswordVerifyOtpApi(
+  mobile_no: string,
+  otp: string,
+): Promise<{
+  mobile_no: string;
+  verified: boolean;
+  verified_token: string;
+  expires_in_sec: number;
+  message: string;
+}> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.FORGOT_PASSWORD_VERIFY_OTP, {
+      mobile_no: mobile_no.trim(),
+      otp: otp.trim(),
+    });
+    const env = unwrapEnvelope<{
+      mobile_no: string;
+      verified: boolean;
+      verified_token: string;
+      expires_in_sec: number;
+    }>(res.data);
+    return { ...env.data, message: env.message };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 4 - 3.3 Reset Password (Guest)
+export async function resetPasswordApi(payload: {
+  mobile_no: string;
+  reset_token: string;
+  new_password: string;
+  confirm_password: string;
+}): Promise<string> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.RESET_PASSWORD, {
+      mobile_no: payload.mobile_no.trim(),
+      reset_token: payload.reset_token.trim(),
+      new_password: payload.new_password,
+      confirm_password: payload.confirm_password,
+    });
+    const env = unwrapEnvelope<Record<string, unknown>>(res.data);
+    return (
+      env.message ||
+      'Password reset successfully. You can now log in with your new password.'
+    );
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 4 - 3.4 Change Password (Authenticated)
+export async function changePasswordApi(payload: {
+  current_password: string;
+  new_password: string;
+  confirm_password: string;
+}): Promise<string> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.CHANGE_PASSWORD, {
+      current_password: payload.current_password,
+      new_password: payload.new_password,
+      confirm_password: payload.confirm_password,
+    });
+    const env = unwrapEnvelope<Record<string, unknown>>(res.data);
+    return env.message || 'Password changed successfully.';
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 4 - 4.1 Create Support Ticket (Authenticated)
+export async function createTicketApi(payload: {
+  subject: string;
+  description: string;
+  priority?: TicketPriority;
+  attachments?: FileUploadAsset[];
+}): Promise<{
+  ticket_id?: string;
+  message: string;
+  data: Record<string, unknown>;
+}> {
+  try {
+    const hasFiles = Boolean(
+      payload.attachments && payload.attachments.length > 0,
+    );
+    let raw: unknown;
+    if (hasFiles && payload.attachments) {
+      const formData = new FormData();
+      formData.append('subject', payload.subject.trim());
+      formData.append('description', payload.description.trim());
+      formData.append('priority', payload.priority || 'Low');
+      payload.attachments.forEach((att, index) => {
+        const fileObj = {
+          uri: att.uri,
+          name: att.name || `attachment_${index + 1}`,
+          type: att.type || 'application/octet-stream',
+        } as unknown as Blob;
+        if (index === 0) {
+          formData.append('file', fileObj);
+        }
+        formData.append('attachments', fileObj);
+      });
+      raw = await postMultipart<unknown>(BLUE_ENDPOINTS.CREATE_TICKET, formData);
+    } else {
+      const res = await api.post(BLUE_ENDPOINTS.CREATE_TICKET, {
+        subject: payload.subject.trim(),
+        description: payload.description.trim(),
+        priority: payload.priority || 'Low',
+      });
+      raw = res.data;
+    }
+
+    const parsed = unwrapTicketResponse<
+      { ticket_id?: string; name?: string } & Record<string, unknown>
+    >(raw);
+    return {
+      ticket_id: parsed.data?.ticket_id || parsed.data?.name,
+      message: parsed.message,
+      data: parsed.data || {},
+    };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 4 - 4.2 Get My Tickets (Authenticated)
+export async function getMyTicketsApi(): Promise<TicketSummary[]> {
+  try {
+    const res = await api.get(BLUE_ENDPOINTS.GET_MY_TICKETS);
+    const parsed = unwrapTicketResponse<
+      { tickets?: TicketSummary[] } | TicketSummary[]
+    >(res.data);
+    if (Array.isArray(parsed.data)) {
+      return parsed.data;
+    }
+    return Array.isArray(parsed.data?.tickets) ? parsed.data.tickets : [];
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 4 - 4.3 Get Ticket Details (Authenticated)
+export async function getTicketDetailsApi(
+  ticketId: string | number,
+): Promise<TicketDetail> {
+  try {
+    const res = await api.get(BLUE_ENDPOINTS.GET_TICKET_DETAILS, {
+      params: { ticket_id: String(ticketId) },
+    });
+    const parsed = unwrapTicketResponse<TicketDetail>(res.data);
+    return parsed.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 4 - 4.4 Add Ticket Comment / Reply (Authenticated)
+export async function addTicketCommentApi(payload: {
+  ticket_id: string | number;
+  message: string;
+  attachments?: FileUploadAsset[];
+}): Promise<{ message: string; data: Record<string, unknown> }> {
+  try {
+    const hasFiles = Boolean(
+      payload.attachments && payload.attachments.length > 0,
+    );
+    let raw: unknown;
+    if (hasFiles && payload.attachments) {
+      const formData = new FormData();
+      formData.append('ticket_id', String(payload.ticket_id));
+      formData.append('message', payload.message.trim());
+      payload.attachments.forEach((att, index) => {
+        const fileObj = {
+          uri: att.uri,
+          name: att.name || `reply_${index + 1}`,
+          type: att.type || 'application/octet-stream',
+        } as unknown as Blob;
+        if (index === 0) {
+          formData.append('file', fileObj);
+        }
+        formData.append('attachments', fileObj);
+      });
+      raw = await postMultipart<unknown>(
+        BLUE_ENDPOINTS.ADD_TICKET_COMMENT,
+        formData,
+      );
+    } else {
+      const res = await api.post(BLUE_ENDPOINTS.ADD_TICKET_COMMENT, {
+        ticket_id: payload.ticket_id,
+        message: payload.message.trim(),
+      });
+      raw = res.data;
+    }
+
+    const parsed = unwrapTicketResponse<Record<string, unknown>>(raw);
+    return {
+      message: parsed.message,
+      data: parsed.data || {},
+    };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 4 - 5.1 Update / Link Worker Email (Authenticated)
+export async function updateWorkerEmailApi(
+  email: string,
+): Promise<UpdateWorkerEmailData> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.UPDATE_EMAIL, {
+      email: email.trim(),
+    });
+    const env = unwrapEnvelope<{ user: string; worker_id: string }>(res.data);
+    return {
+      ...env.data,
+      message: env.message || 'Email updated successfully',
+    };
   } catch (err) {
     throw new Error(extractApiError(err));
   }

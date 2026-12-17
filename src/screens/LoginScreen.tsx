@@ -129,6 +129,20 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             </View>
 
             <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('ForgotPassword', {
+                  initialMobile: usr.trim(),
+                })
+              }
+              activeOpacity={0.75}
+              style={styles.forgotLinkWrap}
+            >
+              <Text style={styles.forgotLinkText}>
+                {t.auth.forgotPasswordLink}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
               onPress={handleLogin}
               disabled={loading}
               activeOpacity={0.85}
@@ -278,6 +292,15 @@ const styles = StyleSheet.create({
   eyeBtn: {
     paddingHorizontal: 12,
     paddingVertical: 10,
+  },
+  forgotLinkWrap: {
+    alignSelf: 'flex-end',
+    marginTop: 8,
+  },
+  forgotLinkText: {
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
   },
   primaryBtn: {
     marginTop: spacing.lg,

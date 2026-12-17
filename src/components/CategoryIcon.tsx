@@ -21,8 +21,11 @@ import {
   Zap,
 } from 'lucide-react-native';
 import { JobCategoryId } from '@/types';
-import { JOB_CATEGORIES } from '@/data/mockData';
-import { TradeIconKey, getTradeVisualMeta } from '@/utils/tradeCategories';
+import {
+  LEGACY_CATEGORY_COLORS,
+  TradeIconKey,
+  getTradeVisualMeta,
+} from '@/utils/tradeCategories';
 
 interface CategoryIconProps {
   category?: JobCategoryId;
@@ -77,7 +80,7 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({
       : undefined;
 
   const legacyMeta =
-    JOB_CATEGORIES.find(c => c.id === category) || JOB_CATEGORIES[0];
+    LEGACY_CATEGORY_COLORS[category] || LEGACY_CATEGORY_COLORS.electrician;
 
   const IconComponent = tradeMeta
     ? TRADE_ICON_MAP[tradeMeta.icon]

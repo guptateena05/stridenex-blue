@@ -22,9 +22,32 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'mr', nativeLabel: 'मराठी', englishLabel: 'Marathi', shortLabel: 'मराठी' },
   { code: 'ta', nativeLabel: 'தமிழ்', englishLabel: 'Tamil', shortLabel: 'தமிழ்' },
   { code: 'gu', nativeLabel: 'ગુજરાતી', englishLabel: 'Gujarati', shortLabel: 'ગુજરાતી' },
+  { code: 'te', nativeLabel: 'తెలుగు', englishLabel: 'Telugu', shortLabel: 'తెలుగు' },
+  { code: 'kn', nativeLabel: 'ಕನ್ನಡ', englishLabel: 'Kannada', shortLabel: 'ಕನ್ನಡ' },
+  { code: 'bn', nativeLabel: 'বাংলা', englishLabel: 'Bengali', shortLabel: 'বাংলা' },
+  { code: 'ml', nativeLabel: 'മലയാളം', englishLabel: 'Malayalam', shortLabel: 'മലയാളം' },
+  { code: 'ur', nativeLabel: 'اردو', englishLabel: 'Urdu', shortLabel: 'اردو' },
+  { code: 'pa', nativeLabel: 'ਪੰਜਾਬੀ', englishLabel: 'Punjabi', shortLabel: 'ਪੰਜਾਬੀ' },
+  { code: 'bho', nativeLabel: 'भोजपुरी', englishLabel: 'Bhojpuri', shortLabel: 'भोजपुरी' },
 ];
 
-export const CATEGORY_LABELS: Record<Language, Record<JobCategoryId, string>> = {
+type CoreLanguage = 'en' | 'hi' | 'mr' | 'ta' | 'gu';
+
+function expandLanguages<T>(base: Record<CoreLanguage, T>): Record<Language, T> {
+  return {
+    ...base,
+    te: base.en,
+    kn: base.en,
+    bn: base.en,
+    ml: base.en,
+    ur: base.en,
+    pa: base.en,
+    bho: base.hi,
+  };
+}
+
+export const CATEGORY_LABELS: Record<Language, Record<JobCategoryId, string>> =
+  expandLanguages({
   en: {
     electrician: 'Electrician',
     plumber: 'Plumber',
@@ -85,9 +108,10 @@ export const CATEGORY_LABELS: Record<Language, Record<JobCategoryId, string>> = 
     painter: 'પેઇન્ટર',
     helper: 'હેલ્પર',
   },
-};
+});
 
-export const CITY_LABELS: Record<Language, Record<CityName | 'All', string>> = {
+export const CITY_LABELS: Record<Language, Record<CityName | 'All', string>> =
+  expandLanguages({
   en: {
     All: 'All Cities',
     Jaipur: 'Jaipur',
@@ -133,10 +157,10 @@ export const CITY_LABELS: Record<Language, Record<CityName | 'All', string>> = {
     Pune: 'પુણે',
     Mumbai: 'મુંબઈ',
   },
-};
+});
 
 export const STATUS_LABELS: Record<Language, Record<ApplicationStatus, string>> =
-  {
+  expandLanguages({
     en: {
       Applied: 'Applied',
       'Under Review': 'Under Review',
@@ -187,12 +211,12 @@ export const STATUS_LABELS: Record<Language, Record<ApplicationStatus, string>> 
       Rejected: 'નામંજૂર',
       Withdrawn: 'પાછું ખેંચ્યું',
     },
-  };
+  });
 
 export const DIRECT_REQUEST_STATUS_LABELS: Record<
   Language,
   Record<'Pending' | 'Accepted' | 'Declined' | 'Expired', string>
-> = {
+> = expandLanguages({
   en: {
     Pending: 'Pending',
     Accepted: 'Accepted',
@@ -223,12 +247,12 @@ export const DIRECT_REQUEST_STATUS_LABELS: Record<
     Declined: 'નકાર્યું',
     Expired: 'સમય પૂરો',
   },
-};
+});
 
 export const DOC_VERIFICATION_LABELS: Record<
   Language,
   Record<'Pending' | 'Under Review' | 'Verified' | 'Rejected', string>
-> = {
+> = expandLanguages({
   en: {
     Pending: 'Pending',
     'Under Review': 'Under Review',
@@ -259,12 +283,12 @@ export const DOC_VERIFICATION_LABELS: Record<
     Verified: 'ચકાસાયેલ',
     Rejected: 'નામંજૂર',
   },
-};
+});
 
 export const AVAILABILITY_LABELS: Record<
   Language,
   Record<AvailabilityStatus, string>
-> = {
+> = expandLanguages({
   en: {
     'Available for Work': 'Available for Work',
     'Busy / On Assignment': 'Busy / On Assignment',
@@ -285,17 +309,19 @@ export const AVAILABILITY_LABELS: Record<
     'Available for Work': 'કામ માટે ઉપલબ્ધ',
     'Busy / On Assignment': 'વ્યસ્ત / કામ પર',
   },
-};
+});
 
-export const PAY_UNIT_LABELS: Record<Language, Record<PayUnit, string>> = {
+export const PAY_UNIT_LABELS: Record<Language, Record<PayUnit, string>> =
+  expandLanguages({
   en: { 'Per Month': 'Per Month', 'Per Day': 'Per Day' },
   hi: { 'Per Month': 'प्रति माह', 'Per Day': 'प्रति दिन' },
   mr: { 'Per Month': 'प्रति महिना', 'Per Day': 'प्रति दिन' },
   ta: { 'Per Month': 'மாதம்', 'Per Day': 'நாள்' },
   gu: { 'Per Month': 'દર મહિને', 'Per Day': 'દરરોજ' },
-};
+});
 
-export const WORK_STAGE_LABELS: Record<Language, Record<WorkStage, string>> = {
+export const WORK_STAGE_LABELS: Record<Language, Record<WorkStage, string>> =
+  expandLanguages({
   en: {
     current: 'Current',
     upcoming: 'Upcoming',
@@ -321,9 +347,10 @@ export const WORK_STAGE_LABELS: Record<Language, Record<WorkStage, string>> = {
     upcoming: 'આગામી કામ',
     completed: 'પૂર્ણ',
   },
-};
+});
 
-export const SHIFT_LABELS: Record<Language, Record<ShiftType, string>> = {
+export const SHIFT_LABELS: Record<Language, Record<ShiftType, string>> =
+  expandLanguages({
   en: {
     day: 'Day Shift',
     night: 'Night Shift',
@@ -349,7 +376,7 @@ export const SHIFT_LABELS: Record<Language, Record<ShiftType, string>> = {
     night: 'રાતની શિફ્ટ',
     rotational: 'રોટેશનલ શિફ્ટ',
   },
-};
+});
 
 const EN = {
   appName: 'STRIDENEX BLUE',
@@ -438,6 +465,14 @@ const EN = {
     errLoginMissing: 'Please enter mobile/email and password.',
     otpSentInfo: 'OTP sent! Valid for 10 minutes.',
     otpVerifiedInfo: 'Mobile number verified successfully.',
+    forgotPasswordLink: 'Forgot Password?',
+    forgotTitle: 'Forgot Password',
+    forgotSubtitle: 'Verify your registered mobile number with OTP to set a new password.',
+    newPasswordLabel: 'New Password *',
+    confirmNewPasswordLabel: 'Confirm New Password *',
+    resetPasswordBtn: 'Reset Password',
+    resetSuccessTitle: 'Password Reset',
+    resetSuccessMsg: 'Password reset successfully. You can now log in with your new password.',
   },
   onboarding: {
     stepPrefix: 'Step',
@@ -481,7 +516,6 @@ const EN = {
     password: 'Password',
     passwordPh: 'Minimum 8 characters',
     continueBtn: 'Register',
-    demoFill: 'Fill Demo Details',
     errFirstName: 'Please enter your first name.',
     errLastName: 'Please enter your last name.',
     errMobile: 'Please enter a valid 10-digit mobile number.',
@@ -704,31 +738,38 @@ const EN = {
   },
   help: {
     title: 'Help & Support',
-    helplineTitle: '24x7 Worker Helpline',
-    helplineSub: 'Need help with a job or salary? Call our toll-free support team.',
-    callNowBtn: 'Call 1800-120-4545',
-    faqTitle: 'Common Questions (FAQs)',
-    contactTitle: 'Send a Message',
     subjectPh: 'e.g. Salary or call issue',
     messagePh: 'Write your question in simple words...',
-    sendBtn: 'Send Support Request',
-    sentTitle: 'Message Sent!',
-    sentSub: 'Our support team will call you back shortly.',
+    tabRaiseTicket: 'Raise Ticket',
+    tabMyTickets: 'My Tickets',
+    priorityLabel: 'Priority',
+    subjectLabel: 'Subject *',
+    descriptionLabel: 'Describe your issue *',
+    attachmentsLabel: 'Attachments (Optional)',
+    attachBtn: 'Attach File',
+    submitTicketBtn: 'Submit Support Ticket',
+    noTicketsTitle: 'No support tickets yet',
+    noTicketsSub: 'Raise a ticket if you need help from our support team.',
+    replyPh: 'Write your reply...',
+    sendReplyBtn: 'Send Reply',
+    ticketDetailsTitle: 'Ticket Details',
   },
   settings: {
     title: 'Settings',
     languageCard: 'App Language / ऐप की भाषा',
-    languageDesc: 'Switch all screens between English, Hindi, Marathi, Tamil & Gujarati.',
+    languageDesc: 'Switch all screens across 12 supported languages.',
     notificationsCard: 'Notifications & Alerts',
     pushLabel: 'Shift & Application Updates',
     alertsLabel: 'Daily Nearby Job Alerts',
     cityCard: 'Preferred Work City',
-    resetBtn: 'Reset Demo Data',
-    resetConfirmTitle: 'Reset Demo Data?',
-    resetConfirmMsg:
-      'This restores sample saved jobs, work shifts, and notifications.',
-    resetDone: 'Demo data restored.',
-    versionLabel: 'StrideNex Blue • Phase 1 Connected',
+    securityCard: 'Account & Security',
+    emailLabel: 'Account Email',
+    updateEmailBtn: 'Update Email',
+    changePasswordBtn: 'Change Password',
+    currentPasswordLabel: 'Current Password *',
+    newPasswordLabel: 'New Password *',
+    confirmPasswordLabel: 'Confirm New Password *',
+    versionLabel: 'StrideNex Blue',
   },
 };
 
@@ -821,6 +862,14 @@ const HI: TranslationShape = {
     errLoginMissing: 'कृपया मोबाइल/ईमेल और पासवर्ड डालें।',
     otpSentInfo: 'OTP भेज दिया गया है (10 मिनट तक मान्य)।',
     otpVerifiedInfo: 'मोबाइल नंबर सफलतापूर्वक सत्यापित हो गया।',
+    forgotPasswordLink: 'पासवर्ड भूल गए?',
+    forgotTitle: 'पासवर्ड रीसेट करें',
+    forgotSubtitle: 'मोबाइल OTP से सत्यापन करें और नया पासवर्ड सेट करें।',
+    newPasswordLabel: 'नया पासवर्ड *',
+    confirmNewPasswordLabel: 'नया पासवर्ड दोबारा लिखें *',
+    resetPasswordBtn: 'पासवर्ड रीसेट करें',
+    resetSuccessTitle: 'पासवर्ड बदल गया',
+    resetSuccessMsg: 'पासवर्ड सफलतापूर्वक रीसेट हो गया। अब नए पासवर्ड से लॉगिन करें।',
   },
   onboarding: {
     stepPrefix: 'चरण',
@@ -864,7 +913,6 @@ const HI: TranslationShape = {
     password: 'पासवर्ड',
     passwordPh: 'कम से कम 8 अक्षर',
     continueBtn: 'रजिस्टर करें',
-    demoFill: 'डेमो जानकारी भरें',
     errFirstName: 'कृपया अपना पहला नाम लिखें।',
     errLastName: 'कृपया अपना सरनेम लिखें।',
     errMobile: 'कृपया सही 10 अंकों का मोबाइल नंबर डालें।',
@@ -1087,30 +1135,38 @@ const HI: TranslationShape = {
   },
   help: {
     title: 'मदद और सहायता',
-    helplineTitle: '24x7 कामगार हेल्पलाइन',
-    helplineSub: 'नौकरी या पगार से जुड़ी किसी भी मदद के लिए कॉल करें।',
-    callNowBtn: 'कॉल करें 1800-120-4545',
-    faqTitle: 'सामान्य सवाल (FAQ)',
-    contactTitle: 'संदेश भेजें',
     subjectPh: 'जैसे: पगार या कॉल समस्या',
     messagePh: 'अपनी बात आसान शब्दों में लिखें...',
-    sendBtn: 'संदेश भेजें',
-    sentTitle: 'संदेश मिल गया!',
-    sentSub: 'हमारी टीम जल्द ही आपको कॉल करेगी।',
+    tabRaiseTicket: 'टिकट बनाएं',
+    tabMyTickets: 'मेरे टिकट',
+    priorityLabel: 'प्राथमिकता',
+    subjectLabel: 'विषय *',
+    descriptionLabel: 'समस्या का विवरण *',
+    attachmentsLabel: 'दस्तावेज / फोटो (वैकल्पिक)',
+    attachBtn: 'फाइल जोड़ें',
+    submitTicketBtn: 'सपोर्ट टिकट भेजें',
+    noTicketsTitle: 'अभी कोई सपोर्ट टिकट नहीं है',
+    noTicketsSub: 'सहायता के लिए नया सपोर्ट टिकट बनाएं।',
+    replyPh: 'अपना जवाब लिखें...',
+    sendReplyBtn: 'जवाब भेजें',
+    ticketDetailsTitle: 'टिकट विवरण',
   },
   settings: {
     title: 'सेटिंग्स',
     languageCard: 'ऐप की भाषा / App Language',
-    languageDesc: 'English, हिन्दी, मराठी, தமிழ் और ગુજરાતી में तुरंत बदलें।',
+    languageDesc: '12 भारतीय भाषाओं में तुरंत बदलें।',
     notificationsCard: 'सूचनाएं और अलर्ट',
     pushLabel: 'शिफ्ट और आवेदन अपडेट',
     alertsLabel: 'रोजाना पास की नौकरी अलर्ट',
     cityCard: 'पसंदीदा शहर',
-    resetBtn: 'डेमो डेटा रीसेट करें',
-    resetConfirmTitle: 'डेमो डेटा रीसेट करें?',
-    resetConfirmMsg: 'इससे सैंपल सेव नौकरियां, काम और सूचनाएं वापस आ जाएंगी।',
-    resetDone: 'डेमो डेटा रीसेट हो गया।',
-    versionLabel: 'StrideNex Blue • Phase 1 Connected',
+    securityCard: 'खाता और सुरक्षा',
+    emailLabel: 'अकाउंट ईमेल',
+    updateEmailBtn: 'ईमेल बदलें',
+    changePasswordBtn: 'पासवर्ड बदलें',
+    currentPasswordLabel: 'मौजूदा पासवर्ड *',
+    newPasswordLabel: 'नया पासवर्ड *',
+    confirmPasswordLabel: 'नया पासवर्ड दोबारा लिखें *',
+    versionLabel: 'StrideNex Blue',
   },
 };
 
@@ -1229,10 +1285,46 @@ const GU = mergeLang({
   },
 });
 
+const TE = mergeLang({
+  languageSelect: { title: 'మీ భాషను ఎంచుకోండి', continueBtn: 'కొనసాగండి' },
+  tabs: { home: 'హోమ్', jobs: 'ఉద్యోగాలు', work: 'నా పని', profile: 'ప్రొఫైల్' },
+});
+const KN = mergeLang({
+  languageSelect: { title: 'ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ', continueBtn: 'ಮುಂದುವರಿಸಿ' },
+  tabs: { home: 'ಮುಖಪುಟ', jobs: 'ಉದ್ಯೋಗಗಳು', work: 'ನನ್ನ ಕೆಲಸ', profile: 'ಪ್ರೊಫೈಲ್' },
+});
+const BN = mergeLang({
+  languageSelect: { title: 'আপনার ভাষা বেছে নিন', continueBtn: 'এগিয়ে যান' },
+  tabs: { home: 'হোম', jobs: 'চাকরি খুঁজুন', work: 'আমার কাজ', profile: 'প্রোফাইল' },
+});
+const ML = mergeLang({
+  languageSelect: { title: 'നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക', continueBtn: 'തുടരുക' },
+  tabs: { home: 'ഹോം', jobs: 'ജോലികൾ', work: 'എന്റെ ജോലി', profile: 'പ്രൊഫൈൽ' },
+});
+const UR = mergeLang({
+  languageSelect: { title: 'اپنی زبان منتخب کریں', continueBtn: 'آگے بڑھیں' },
+  tabs: { home: 'ہوم', jobs: 'نوکریاں', work: 'میرا کام', profile: 'پروفائل' },
+});
+const PA = mergeLang({
+  languageSelect: { title: 'ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ', continueBtn: 'ਅੱਗੇ ਵਧੋ' },
+  tabs: { home: 'ਹੋਮ', jobs: 'ਨੌਕਰੀਆਂ', work: 'ਮੇਰਾ ਕੰਮ', profile: 'ਪ੍ਰੋਫਾਈਲ' },
+});
+const BHO = mergeLang({
+  languageSelect: { title: 'आपन भाषा चुनीं', continueBtn: 'आगे बढ़ीं' },
+  tabs: { home: 'होम', jobs: 'नौकरी खोजीं', work: 'हमार काम', profile: 'प्रोफाइल' },
+});
+
 export const TRANSLATIONS: Record<Language, TranslationShape> = {
   en: EN,
   hi: HI,
   mr: MR,
   ta: TA,
   gu: GU,
+  te: TE,
+  kn: KN,
+  bn: BN,
+  ml: ML,
+  ur: UR,
+  pa: PA,
+  bho: BHO,
 };

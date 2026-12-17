@@ -1,4 +1,16 @@
-export type Language = 'en' | 'hi' | 'mr' | 'ta' | 'gu';
+export type Language =
+  | 'en'
+  | 'hi'
+  | 'mr'
+  | 'ta'
+  | 'gu'
+  | 'te'
+  | 'kn'
+  | 'bn'
+  | 'ml'
+  | 'ur'
+  | 'pa'
+  | 'bho';
 
 export type JobCategoryId =
   | 'electrician'
@@ -474,4 +486,49 @@ export interface AppSettings {
   pushNotifications: boolean;
   jobAlerts: boolean;
   preferredCity: string;
+}
+
+// Phase 4: Helpdesk Support Tickets & Account Management
+export type TicketPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
+
+export interface TicketAttachment {
+  file_name: string;
+  file_url: string;
+  file_size?: number;
+  uploaded_at?: string;
+}
+
+export interface TicketSummary {
+  ticket_id: string;
+  subject: string;
+  status: string;
+  priority: TicketPriority | string;
+  creation: string;
+  modified?: string;
+}
+
+export interface TicketComment {
+  comment_id: string;
+  comment_by: string;
+  message: string;
+  created_at: string;
+  is_user: boolean;
+  attachments?: TicketAttachment[];
+}
+
+export interface TicketDetail {
+  ticket_id: string;
+  subject: string;
+  description: string;
+  status: string;
+  priority: TicketPriority | string;
+  created_at: string;
+  attachments?: TicketAttachment[];
+  comments: TicketComment[];
+}
+
+export interface UpdateWorkerEmailData {
+  user: string;
+  worker_id: string;
+  message: string;
 }

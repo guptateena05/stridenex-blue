@@ -16,6 +16,7 @@ import { colors, typography } from '@/theme';
 import { LanguageSelectScreen } from '@/screens/LanguageSelectScreen';
 import { RegisterScreen } from '@/screens/RegisterScreen';
 import { LoginScreen } from '@/screens/LoginScreen';
+import { ForgotPasswordScreen } from '@/screens/ForgotPasswordScreen';
 import { OnboardingScreen } from '@/screens/OnboardingScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
 import { FindJobsScreen } from '@/screens/FindJobsScreen';
@@ -190,6 +191,10 @@ const RootNavigator: React.FC = () => {
         >
           <AuthStack.Screen name="Login" component={LoginScreen} />
           <AuthStack.Screen name="Register" component={RegisterScreen} />
+          <AuthStack.Screen
+            name="ForgotPassword"
+            component={ForgotPasswordScreen}
+          />
         </AuthStack.Navigator>
       ) : needsOnboarding ? (
         <OnboardingStack.Navigator screenOptions={{ headerShown: false }}>

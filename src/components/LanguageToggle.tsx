@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -75,37 +76,42 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
                 </TouchableOpacity>
               </View>
 
-              {SUPPORTED_LANGUAGES.map(opt => {
-                const active = opt.code === language;
-                return (
-                  <TouchableOpacity
-                    key={opt.code}
-                    onPress={() => {
-                      setLanguage(opt.code);
-                      setPickerVisible(false);
-                    }}
-                    activeOpacity={0.8}
-                    style={[styles.langRow, active && styles.langRowActive]}
-                  >
-                    <View>
-                      <Text
-                        style={[
-                          styles.langNative,
-                          active && styles.langNativeActive,
-                        ]}
-                      >
-                        {opt.nativeLabel}
-                      </Text>
-                      <Text style={styles.langEnglish}>{opt.englishLabel}</Text>
-                    </View>
-                    {active ? (
-                      <View style={styles.checkBadge}>
-                        <Check size={15} color="#FFFFFF" />
+              <ScrollView
+                style={styles.langScroll}
+                showsVerticalScrollIndicator={false}
+              >
+                {SUPPORTED_LANGUAGES.map(opt => {
+                  const active = opt.code === language;
+                  return (
+                    <TouchableOpacity
+                      key={opt.code}
+                      onPress={() => {
+                        setLanguage(opt.code);
+                        setPickerVisible(false);
+                      }}
+                      activeOpacity={0.8}
+                      style={[styles.langRow, active && styles.langRowActive]}
+                    >
+                      <View>
+                        <Text
+                          style={[
+                            styles.langNative,
+                            active && styles.langNativeActive,
+                          ]}
+                        >
+                          {opt.nativeLabel}
+                        </Text>
+                        <Text style={styles.langEnglish}>{opt.englishLabel}</Text>
                       </View>
-                    ) : null}
-                  </TouchableOpacity>
-                );
-              })}
+                      {active ? (
+                        <View style={styles.checkBadge}>
+                          <Check size={15} color="#FFFFFF" />
+                        </View>
+                      ) : null}
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
             </Pressable>
           </Pressable>
         </Modal>
@@ -212,6 +218,9 @@ const styles = StyleSheet.create({
     padding: 4,
     borderRadius: borderRadius.full,
     backgroundColor: '#F1F5F9',
+  },
+  langScroll: {
+    maxHeight: 400,
   },
   langRow: {
     flexDirection: 'row',

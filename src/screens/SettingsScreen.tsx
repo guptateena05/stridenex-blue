@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -11,10 +11,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   Bell,
+  ChevronRight,
   Globe,
+  Lock,
   LogOut,
+  Mail,
   MapPin,
-  RotateCcw,
+  ShieldCheck,
 } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
@@ -22,7 +25,12 @@ import { useCitySearch } from '@/hooks/useCitySearch';
 import { SUPPORTED_LANGUAGES } from '@/i18n/translations';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
+import {
+  ChangePasswordModal,
+  UpdateEmailModal,
+} from '@/components/AccountSecurityModals';
 import { AppAlert } from '@/utils/appAlert';
+import { isUnsetOrDummyEmail } from '@/utils/email';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'Settings'>;
@@ -32,27 +40,16 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
     language,
     setLanguage,
     t,
+    userProfile,
     settings,
     updateSettings,
-    resetDemoData,
     logout,
   } = useApp();
   const cityDropdown = useCitySearch(t.common.all);
+  const [emailModalVisible, setEmailModalVisible] = useState(false);
+  const [passwordModalVisible, setPasswordModalVisible] = useState(false);
 
-  const handleReset = () => {
-    AppAlert.alert(t.settings.resetConfirmTitle, t.settings.resetConfirmMsg, [
-      { text: t.common.cancel, style: 'cancel' },
-      {
-        text: t.common.reset,
-        onPress: () => {
-          resetDemoData();
-          AppAlert.alert(t.common.ok, t.settings.resetDone, undefined, {
-            tone: 'success',
-          });
-        },
-      },
-    ]);
-  };
+  const hasUpdatedEmail = !isUnsetOrDummyEmail(userProfile.userEmail);
 
   const handleLogout = () => {
     AppAlert.alert(t.profile.logoutConfirmTitle, t.profile.logoutConfirmMsg, [
@@ -166,16 +163,69 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
           />
         </View>
 
-        {/* Reset & Logout */}
-        <TouchableOpacity
-          onPress={handleReset}
-          activeOpacity={0.85}
-          style={styles.resetBtn}
-        >
-          <RotateCcw size={18} color={colors.primary.DEFAULT} />
-          <Text style={styles.resetText}>{t.settings.resetBtn}</Text>
-        </TouchableOpacity>
+        {/* Account & Security (Phase 4: Update Email & Change Password) */}
+        <View style={styles.card}>
+          <View style={styles.cardTitleRow}>
+            <ShieldCheck size={20} color={colors.primary.DEFAULT} />
+            <Text style={styles.cardTitle}>{t.settings.securityCard}</Text>
+          </View>
 
+          <TouchableOpacity
+            onPress={() => setEmailModalVisible(true)}
+            activeOpacity={0.85}
+            style={styles.securityRow}
+          >
+            <View style={styles.securityIconWrap}>
+              <Mail size={18} color={colors.primary.DEFAULT} />
+            </View>
+            {hasUpdatedEmail ? (
+              <>
+                <View style={styles.securityBody}>
+                  <Text style={styles.securityLabel}>
+                    {t.settings.emailLabel}
+                  </Text>
+                  <Text style={styles.securityValue} numberOfLines={1}>
+                    {userProfile.userEmail}
+                  </Text>
+                </View>
+                <View style={styles.securityActionBadge}>
+                  <Text style={styles.securityActionText}>
+                    {t.settings.updateEmailBtn}
+                  </Text>
+                </View>
+              </>
+            ) : (
+              <>
+                <View style={styles.securityBody}>
+                  <Text style={styles.securityRowTitle}>
+                    {t.settings.updateEmailBtn}
+                  </Text>
+                </View>
+                <ChevronRight size={18} color={colors.text.muted} />
+              </>
+            )}
+          </TouchableOpacity>
+
+          <View style={styles.divider} />
+
+          <TouchableOpacity
+            onPress={() => setPasswordModalVisible(true)}
+            activeOpacity={0.85}
+            style={styles.securityRow}
+          >
+            <View style={styles.securityIconWrap}>
+              <Lock size={18} color={colors.primary.DEFAULT} />
+            </View>
+            <View style={styles.securityBody}>
+              <Text style={styles.securityRowTitle}>
+                {t.settings.changePasswordBtn}
+              </Text>
+            </View>
+            <ChevronRight size={18} color={colors.text.muted} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Logout */}
         <TouchableOpacity
           onPress={handleLogout}
           activeOpacity={0.85}
@@ -187,6 +237,15 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
 
         <Text style={styles.versionText}>{t.settings.versionLabel}</Text>
       </ScrollView>
+
+      <UpdateEmailModal
+        visible={emailModalVisible}
+        onClose={() => setEmailModalVisible(false)}
+      />
+      <ChangePasswordModal
+        visible={passwordModalVisible}
+        onClose={() => setPasswordModalVisible(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -297,23 +356,6 @@ const styles = StyleSheet.create({
   chipTextActive: {
     color: colors.text.inverse,
   },
-  resetBtn: {
-    backgroundColor: colors.primary.light,
-    borderColor: colors.primary.soft,
-    borderWidth: 1,
-    borderRadius: borderRadius['2xl'],
-    paddingVertical: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    marginBottom: 10,
-  },
-  resetText: {
-    color: colors.primary.DEFAULT,
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.bold,
-  },
   logoutBtn: {
     backgroundColor: colors.status.dangerBg,
     borderColor: colors.status.dangerBorder,
@@ -338,5 +380,51 @@ const styles = StyleSheet.create({
   },
   cityDropdown: {
     marginTop: 4,
+  },
+  securityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    gap: 12,
+  },
+  securityIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: colors.primary.light,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  securityBody: {
+    flex: 1,
+  },
+  securityLabel: {
+    fontSize: typography.fontSize.xs,
+    color: colors.text.muted,
+    fontWeight: typography.fontWeight.medium,
+  },
+  securityValue: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.primary,
+    marginTop: 2,
+  },
+  securityRowTitle: {
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  securityActionBadge: {
+    backgroundColor: colors.primary.light,
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  securityActionText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
   },
 });

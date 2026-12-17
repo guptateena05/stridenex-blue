@@ -84,3 +84,57 @@ dependencies {
         implementation jscFlavor
     }
 }
+
+// Auto-select environment URLs by build output:
+// - Release APK (assembleRelease / installRelease) -> development URLs for QA testing
+// - Play Store AAB (bundleRelease) -> production URLs
+// Explicit -PAPP_ENV=... or APP_ENV=... overrides this default.
+def requestedGradleTasks = gradle.startParameter.taskNames.collect { it.toLowerCase() }
+def isAabBundleBuild = requestedGradleTasks.any { it.contains("bundle") }
+def isReleaseApkBuild = !isAabBundleBuild && requestedGradleTasks.any { it.contains("assemblerelease") || it.contains("installrelease") }
+def explicitAppEnv = project.findProperty("APP_ENV")?.toString() ?: System.getenv("APP_ENV")
+def releaseAppEnv
+if (explicitAppEnv == "development" || explicitAppEnv == "production") {
+    releaseAppEnv = explicitAppEnv
+} else if (isReleaseApkBuild) {
+    releaseAppEnv = "development"
+} else {
+    releaseAppEnv = "production"
+}
+
+def rnRootDir = rootProject.projectDir.parentFile
+def appEnvOverrideFile = new File(rnRootDir, ".app-env.override")
+def envGeneratedFile = new File(rnRootDir, "src/config/env.generated.ts")
+def devEnvFile = new File(rnRootDir, ".env.development")
+def prodEnvFile = new File(rnRootDir, ".env.production")
+def metroConfigFile = new File(rnRootDir, "metro.config.js")
+
+tasks.configureEach { task ->
+    if (task.name == "createBundleReleaseJsAndAssets") {
+        task.inputs.property("stridenexAppEnv", releaseAppEnv)
+        if (devEnvFile.exists()) {
+            task.inputs.file(devEnvFile)
+        }
+        if (prodEnvFile.exists()) {
+            task.inputs.file(prodEnvFile)
+        }
+        if (metroConfigFile.exists()) {
+            task.inputs.file(metroConfigFile)
+        }
+        task.doFirst {
+            appEnvOverrideFile.setText(releaseAppEnv, "UTF-8")
+        }
+        task.doLast {
+            if (appEnvOverrideFile.exists()) {
+                appEnvOverrideFile.delete()
+            }
+            if (envGeneratedFile.exists()) {
+                def content = envGeneratedFile.getText("UTF-8")
+                def resetContent = content.replaceFirst('"forcedMode":\\s*"(development|production)"', '"forcedMode": null')
+                if (resetContent != content) {
+                    envGeneratedFile.setText(resetContent, "UTF-8")
+                }
+            }
+        }
+    }
+}
