@@ -33,7 +33,12 @@ export type MainStackParamList = {
   JobCategories: undefined;
   JobDetails: { jobId: string };
   ApplyJob: { jobId: string };
-  ApplicationSuccess: { applicationId: string; jobId: string };
+  ApplicationSuccess: {
+    applicationId: string;
+    jobId: string;
+    jobTitle?: string;
+    companyName?: string;
+  };
   SavedJobs: undefined;
   MyApplications: undefined;
   Notifications: undefined;

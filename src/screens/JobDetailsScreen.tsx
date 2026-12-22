@@ -249,7 +249,9 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.infoLabel}>
                 {t.jobDetails.experienceTitle}
               </Text>
-              <Text style={styles.infoValue}>{experience}</Text>
+              <Text style={styles.infoValue}>
+                {experience || t.jobDetails.notSpecified}
+              </Text>
             </View>
           </View>
         </View>

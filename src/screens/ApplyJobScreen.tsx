@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
+  AlertCircle,
   CheckSquare,
   CircleCheck,
   FileText,
@@ -35,6 +36,7 @@ import { CategoryIcon } from '@/components/CategoryIcon';
 import { FilePickerField } from '@/components/FilePickerField';
 import { formatSalaryRange } from '@/components/JobCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { JobListing } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'ApplyJob'>;
@@ -66,6 +68,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
     recommendedJobs,
     savedJobs,
     userProfile,
+    fetchJobDetail,
     submitJobApplication,
     uploadPrivateFile,
   } = useApp();
@@ -77,14 +80,62 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
     userProfile.areaLocality,
   );
 
-  const job = useMemo(
+  const requestedJobId = route.params?.jobId;
+  const cachedJob = useMemo(
     () =>
-      jobs.find(j => j.id === route.params.jobId) ||
-      recommendedJobs.find(j => j.id === route.params.jobId) ||
-      savedJobs.find(j => j.id === route.params.jobId) ||
-      jobs[0],
-    [jobs, recommendedJobs, savedJobs, route.params.jobId],
+      requestedJobId
+        ? jobs.find(j => j.id === requestedJobId) ||
+          recommendedJobs.find(j => j.id === requestedJobId) ||
+          savedJobs.find(j => j.id === requestedJobId)
+        : undefined,
+    [jobs, recommendedJobs, savedJobs, requestedJobId],
   );
+  const [fetchedJob, setFetchedJob] = useState<JobListing | null>(null);
+  const [loadingJob, setLoadingJob] = useState<boolean>(
+    () => Boolean(requestedJobId) && !cachedJob,
+  );
+  const [jobError, setJobError] = useState<string | null>(() =>
+    requestedJobId ? null : 'Missing job reference. Please select a job again.',
+  );
+
+  const job = cachedJob || fetchedJob;
+
+  useEffect(() => {
+    if (!requestedJobId) {
+      setLoadingJob(false);
+      setJobError('Missing job reference. Please select a job again.');
+      return;
+    }
+    if (cachedJob) {
+      setLoadingJob(false);
+      setJobError(null);
+      return;
+    }
+    let active = true;
+    setLoadingJob(true);
+    setJobError(null);
+    fetchJobDetail(requestedJobId)
+      .then(detail => {
+        if (active) {
+          setFetchedJob(detail);
+        }
+      })
+      .catch(err => {
+        if (active) {
+          setJobError(
+            err instanceof Error
+              ? err.message
+              : 'Could not load job details. Please go back and try again.',
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingJob(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [cachedJob, fetchJobDetail, requestedJobId]);
 
   const [availability, setAvailability] =
     useState<AvailabilityPreset>('immediate');
@@ -92,15 +143,16 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
   const [expectedPay, setExpectedPay] = useState(() =>
     userProfile.expectedSalary > 0
       ? String(Math.round(userProfile.expectedSalary))
-      : job?.salaryMin > 0
+      : job?.salaryMin && job.salaryMin > 0
       ? String(Math.round(job.salaryMin))
       : '',
   );
-  const [selectedLockerIds, setSelectedLockerIds] = useState<string[]>(() =>
-    (userProfile.documents || [])
-      .map(d => d.name)
-      .filter((id): id is string => Boolean(id)),
-  );
+  useEffect(() => {
+    if (!expectedPay && job?.salaryMin && job.salaryMin > 0) {
+      setExpectedPay(String(Math.round(job.salaryMin)));
+    }
+  }, [expectedPay, job?.salaryMin]);
+  const [selectedLockerIds, setSelectedLockerIds] = useState<string[]>([]);
   const [extraDocType, setExtraDocType] =
     useState<WorkerDocumentRow['document_type']>('ID Proof');
   const [extraDocNumber, setExtraDocNumber] = useState('');
@@ -109,7 +161,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
   );
   const [submitting, setSubmitting] = useState(false);
 
-  if (!job) {
+  if (loadingJob && !job) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <ScreenHeader
@@ -117,7 +169,31 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
           onBack={() => navigation.goBack()}
         />
         <View style={styles.centerBox}>
-          <Text style={styles.emptyDocText}>Job not found.</Text>
+          <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!job || jobError) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <ScreenHeader
+          title={t.applyJob.title}
+          onBack={() => navigation.goBack()}
+        />
+        <View style={styles.centerBox}>
+          <AlertCircle size={36} color={colors.text.muted} />
+          <Text style={[styles.emptyDocText, styles.errorTextCenter]}>
+            {jobError || 'Job not found.'}
+          </Text>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.goBackBtn}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.goBackBtnText}>Go Back</Text>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
@@ -152,16 +228,9 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const handleSubmit = async () => {
+  const performSubmit = async () => {
     if (submitting) return;
     const trimmedDate = availableFrom.trim();
-    if (trimmedDate && !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDate)) {
-      AppAlert.alert(
-        t.applyJob.title,
-        'Please enter Earliest Start Date in YYYY-MM-DD format.',
-      );
-      return;
-    }
 
     setSubmitting(true);
     try {
@@ -192,6 +261,8 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
       navigation.replace('ApplicationSuccess', {
         applicationId: app.id,
         jobId: job.id,
+        jobTitle,
+        companyName: company,
       });
     } catch (err) {
       AppAlert.alert(
@@ -201,6 +272,37 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async () => {
+    if (submitting) return;
+    const trimmedDate = availableFrom.trim();
+    if (trimmedDate && !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDate)) {
+      AppAlert.alert(
+        t.applyJob.title,
+        'Please enter Earliest Start Date in YYYY-MM-DD format.',
+      );
+      return;
+    }
+
+    if (selectedLockerIds.length === 0 && !extraDocAsset) {
+      AppAlert.alert(
+        t.applyJob.noDocsConfirmTitle,
+        t.applyJob.noDocsConfirmBody,
+        [
+          { text: t.common.cancel, style: 'cancel' },
+          {
+            text: t.applyJob.submitAnywayBtn,
+            onPress: () => {
+              performSubmit().catch(() => {});
+            },
+          },
+        ],
+      );
+      return;
+    }
+
+    await performSubmit();
   };
 
   return (
@@ -334,7 +436,39 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
 
           {/* Document Locker Selection */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t.applyJob.lockerDocsTitle}</Text>
+            <View style={styles.lockerHeaderRow}>
+              <Text style={[styles.cardTitle, styles.lockerTitleFlex]}>
+                {t.applyJob.lockerDocsTitle}
+              </Text>
+              {lockerDocs.length > 0 ? (
+                <View style={styles.lockerBulkActions}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      setSelectedLockerIds(
+                        lockerDocs
+                          .map(d => d.name)
+                          .filter((id): id is string => Boolean(id)),
+                      )
+                    }
+                    style={styles.lockerBulkBtn}
+                  >
+                    <Text style={styles.lockerBulkBtnText}>
+                      {t.applyJob.selectAllDocs}
+                    </Text>
+                  </TouchableOpacity>
+                  {selectedLockerIds.length > 0 ? (
+                    <TouchableOpacity
+                      onPress={() => setSelectedLockerIds([])}
+                      style={styles.lockerBulkBtn}
+                    >
+                      <Text style={styles.lockerBulkBtnTextMuted}>
+                        {t.applyJob.clearAllDocs}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
             <Text style={styles.cardSub}>{t.applyJob.lockerDocsSub}</Text>
             {lockerDocs.length > 0 ? (
               lockerDocs.map((doc, idx) => {
@@ -649,5 +783,55 @@ const styles = StyleSheet.create({
     color: colors.text.inverse,
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.bold,
+  },
+  errorTextCenter: {
+    textAlign: 'center',
+    marginTop: 10,
+    marginBottom: 14,
+  },
+  goBackBtn: {
+    backgroundColor: colors.primary.DEFAULT,
+    paddingHorizontal: 20,
+    paddingVertical: 11,
+    borderRadius: borderRadius.xl,
+  },
+  goBackBtnText: {
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+  },
+  lockerHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 6,
+  },
+  lockerTitleFlex: {
+    flex: 1,
+    marginBottom: 0,
+  },
+  lockerBulkActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  lockerBulkBtn: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: borderRadius.full,
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  lockerBulkBtnText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  lockerBulkBtnTextMuted: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.secondary,
   },
 });

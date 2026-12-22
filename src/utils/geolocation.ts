@@ -81,22 +81,41 @@ export async function detectCurrentCoordinates(): Promise<DetectedCoords> {
     Geolocation.setRNConfiguration({
       skipPermissionRequests: false,
       authorizationLevel: 'whenInUse',
-      locationProvider: 'playServices',
+      locationProvider: 'auto',
     });
   }
 
   try {
     return await getPositionPromise(true);
-  } catch {
-    // Fallback to Android LocationManager coarse/network location if Play Services or fine GPS times out indoors
+  } catch (primaryErr) {
+    // Fallback to Android LocationManager if auto/high-accuracy GPS fails indoors
     if (Platform.OS === 'android') {
       Geolocation.setRNConfiguration({
         skipPermissionRequests: false,
         authorizationLevel: 'whenInUse',
         locationProvider: 'android',
       });
+      try {
+        return await getPositionPromise(true);
+      } catch {
+        // Fall through to coarse attempt below
+      }
     }
-    return await getPositionPromise(false);
+    try {
+      return await getPositionPromise(false);
+    } catch (fallbackErr) {
+      const rawMsg =
+        (fallbackErr instanceof Error ? fallbackErr.message : '') ||
+        (primaryErr instanceof Error ? primaryErr.message : '');
+      if (rawMsg.toLowerCase().includes('no location provider available')) {
+        throw new Error(
+          'Please turn on Location (GPS) in your phone settings and try again.',
+        );
+      }
+      throw fallbackErr instanceof Error
+        ? fallbackErr
+        : new Error(rawMsg || 'Could not detect location.');
+    }
   }
 }
 

@@ -38,6 +38,7 @@ import {
   reverseGeocodeCoordinates,
 } from '@/utils/geolocation';
 import { TRANSLATIONS, TranslationShape } from '@/i18n/translations';
+import { AppAlert } from '@/utils/appAlert';
 import {
   CREDENTIAL_KEYS,
   ListJobsParams,
@@ -158,9 +159,16 @@ interface AppContextValue {
   refreshJobs: (
     params?: ListJobsParams,
   ) => Promise<{ total: number; items: JobListing[] }>;
-  refreshSavedJobs: () => Promise<void>;
+  refreshSavedJobs: (options?: {
+    limit?: number;
+    offset?: number;
+    append?: boolean;
+  }) => Promise<{ total: number; items: JobListing[] }>;
   fetchJobDetail: (jobProfile: string) => Promise<JobListing>;
-  refreshNotifications: (unreadOnly?: 0 | 1) => Promise<void>;
+  refreshNotifications: (
+    unreadOnly?: 0 | 1,
+    options?: { limit?: number; offset?: number; append?: boolean },
+  ) => Promise<AppNotification[]>;
   uploadPrivateFile: (file: FileUploadAsset) => Promise<string>;
   saveRemoteProfile: (payload: SaveProfileInput) => Promise<void>;
   toggleAvailabilityStatus: () => Promise<void>;
@@ -181,6 +189,7 @@ interface AppContextValue {
   getApplicationForJob: (jobId: string) => JobApplication | undefined;
   refreshApplications: (
     status?: 'All' | BlueApplicationStatus,
+    options?: { limit?: number; offset?: number; append?: boolean },
   ) => Promise<JobApplication[]>;
   fetchApplicationDetail: (applicationId: string) => Promise<JobApplication>;
   submitJobApplication: (payload: ApplyToJobPayload) => Promise<JobApplication>;
@@ -192,6 +201,7 @@ interface AppContextValue {
   }) => Promise<JobApplication>;
   refreshDirectRequests: (
     status?: DirectRequestStatus,
+    options?: { limit?: number; offset?: number; append?: boolean },
   ) => Promise<DirectRequestItem[]>;
   respondToDirectRequest: (
     requestId: string,
@@ -931,7 +941,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setJobsLoading(true);
       try {
         const res = await listJobs(params);
-        const mapped = res.items.map(item => mapBlueJobToListing(item));
+        const mapped = res.items.map(item =>
+          mapBlueJobToListing(item, { maxTravelKm: params?.radius_km }),
+        );
         const hasFilters = Boolean(
           params?.trade ||
             params?.work_type ||
@@ -953,29 +965,53 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     [syncSavedIdsFromListings],
   );
 
-  const refreshSavedJobs = useCallback(async () => {
-    const [apiKey, apiSecret] = await Promise.all([
-      AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
-      AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
-    ]);
-    if (!apiKey || !apiSecret) return;
+  const refreshSavedJobs = useCallback(
+    async (options?: {
+      limit?: number;
+      offset?: number;
+      append?: boolean;
+    }): Promise<{ total: number; items: JobListing[] }> => {
+      const [apiKey, apiSecret] = await Promise.all([
+        AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
+        AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
+      ]);
+      if (!apiKey || !apiSecret) return { total: 0, items: [] };
 
-    setSavedJobsLoading(true);
-    try {
-      const res = await listJobs({ only_saved: 1, limit: 50, offset: 0 });
-      const mapped = res.items.map(item =>
-        mapBlueJobToListing({ ...item, is_saved: true }),
-      );
-      setSavedJobs(mapped);
-      const ids = mapped.map(j => j.id);
-      setSavedJobIds(ids);
-      persistItem(STORAGE_KEYS.SAVED, ids);
-    } catch (err) {
-      console.warn('Could not refresh saved jobs:', err);
-    } finally {
-      setSavedJobsLoading(false);
-    }
-  }, [persistItem]);
+      const limit = options?.limit ?? 50;
+      const offset = options?.offset ?? 0;
+      const append = Boolean(options?.append && offset > 0);
+
+      setSavedJobsLoading(true);
+      try {
+        const res = await listJobs({ only_saved: 1, limit, offset });
+        const mapped = res.items.map(item =>
+          mapBlueJobToListing({ ...item, is_saved: true }),
+        );
+        if (append) {
+          setSavedJobs(prev => {
+            const seen = new Set(prev.map(j => j.id));
+            const next = [...prev, ...mapped.filter(j => !seen.has(j.id))];
+            const ids = next.map(j => j.id);
+            setSavedJobIds(ids);
+            persistItem(STORAGE_KEYS.SAVED, ids);
+            return next;
+          });
+        } else {
+          setSavedJobs(mapped);
+          const ids = mapped.map(j => j.id);
+          setSavedJobIds(ids);
+          persistItem(STORAGE_KEYS.SAVED, ids);
+        }
+        return { total: res.total, items: mapped };
+      } catch (err) {
+        console.warn('Could not refresh saved jobs:', err);
+        return { total: 0, items: [] };
+      } finally {
+        setSavedJobsLoading(false);
+      }
+    },
+    [persistItem],
+  );
 
   const fetchJobDetail = useCallback(
     async (jobProfile: string): Promise<JobListing> => {
@@ -998,26 +1034,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const refreshNotifications = useCallback(
-    async (unreadOnly: 0 | 1 = 0) => {
+    async (
+      unreadOnly: 0 | 1 = 0,
+      options?: { limit?: number; offset?: number; append?: boolean },
+    ): Promise<AppNotification[]> => {
       const [apiKey, apiSecret] = await Promise.all([
         AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
         AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
       ]);
-      if (!apiKey || !apiSecret) return;
+      if (!apiKey || !apiSecret) return [];
+
+      const limit = options?.limit ?? 50;
+      const offset = options?.offset ?? 0;
+      const append = Boolean(options?.append && offset > 0);
 
       setNotificationsLoading(true);
       try {
         const res = await getNotifications({
-          limit: 50,
-          offset: 0,
+          limit,
+          offset,
           unread_only: unreadOnly,
         });
         const mapped = res.items.map(mapBlueNotification);
-        setNotifications(mapped);
+        if (append) {
+          setNotifications(prev => {
+            const seen = new Set(prev.map(n => n.id));
+            const next = [...prev, ...mapped.filter(n => !seen.has(n.id))];
+            persistItem(STORAGE_KEYS.NOTIFICATIONS, next);
+            return next;
+          });
+        } else {
+          setNotifications(mapped);
+          persistItem(STORAGE_KEYS.NOTIFICATIONS, mapped);
+        }
         setUnreadCount(res.unread_count);
-        persistItem(STORAGE_KEYS.NOTIFICATIONS, mapped);
+        return mapped;
       } catch (err) {
         console.warn('Could not refresh notifications:', err);
+        return [];
       } finally {
         setNotificationsLoading(false);
       }
@@ -1028,6 +1082,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const refreshApplications = useCallback(
     async (
       status?: 'All' | BlueApplicationStatus,
+      options?: { limit?: number; offset?: number; append?: boolean },
     ): Promise<JobApplication[]> => {
       const [apiKey, apiSecret] = await Promise.all([
         AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
@@ -1035,19 +1090,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       ]);
       if (!apiKey || !apiSecret) return [];
 
+      const limit = options?.limit ?? 50;
+      const offset = options?.offset ?? 0;
+      const append = Boolean(options?.append && offset > 0);
+
       setApplicationsLoading(true);
       try {
         const list = await getMyApplicationsApi({
           status: status || 'All',
-          limit: 50,
-          offset: 0,
+          limit,
+          offset,
         });
-        const mapped = list
-          .map(mapApplicationToJobApplication)
-          .filter(a => a.status !== 'Withdrawn');
+        const mapped = list.map(mapApplicationToJobApplication);
         if (!status || status === 'All') {
-          setApplications(mapped);
-          persistItem(STORAGE_KEYS.APPLICATIONS, mapped);
+          if (append) {
+            setApplications(prev => {
+              const seen = new Set(prev.map(a => a.id));
+              const next = [...prev, ...mapped.filter(a => !seen.has(a.id))];
+              persistItem(STORAGE_KEYS.APPLICATIONS, next);
+              return next;
+            });
+          } else {
+            setApplications(mapped);
+            persistItem(STORAGE_KEYS.APPLICATIONS, mapped);
+          }
         }
         return mapped;
       } catch (err) {
@@ -1061,22 +1127,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const refreshDirectRequests = useCallback(
-    async (status?: DirectRequestStatus): Promise<DirectRequestItem[]> => {
+    async (
+      status?: DirectRequestStatus,
+      options?: { limit?: number; offset?: number; append?: boolean },
+    ): Promise<DirectRequestItem[]> => {
       const [apiKey, apiSecret] = await Promise.all([
         AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
         AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
       ]);
       if (!apiKey || !apiSecret) return [];
 
+      const limit = options?.limit ?? 50;
+      const offset = options?.offset ?? 0;
+      const append = Boolean(options?.append && offset > 0);
+
       setDirectRequestsLoading(true);
       try {
         const list = await getDirectRequestsApi({
           status,
-          limit: 50,
-          offset: 0,
+          limit,
+          offset,
         });
         if (!status) {
-          setDirectRequests(list);
+          if (append) {
+            setDirectRequests(prev => {
+              const seen = new Set(prev.map(r => r.name));
+              return [...prev, ...list.filter(r => !seen.has(r.name))];
+            });
+          } else {
+            setDirectRequests(list);
+          }
         }
         return list;
       } catch (err) {
@@ -1337,9 +1417,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       } catch (err) {
         applySavedState(prevSaved);
         console.warn('Could not toggle saved job:', err);
+        AppAlert.alert(
+          TRANSLATIONS[language].savedJobs.title,
+          err instanceof Error
+            ? err.message
+            : 'Could not update saved job. Please try again.',
+        );
       }
     },
-    [jobs, persistItem, recommendedJobs, savedJobIds],
+    [jobs, language, persistItem, recommendedJobs, savedJobIds],
   );
 
   const isJobSaved = useCallback(
@@ -1413,7 +1499,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       await withdrawApplicationApi(applicationId);
       const targetApp = applications.find(a => a.id === applicationId);
       setApplications(prev => {
-        const next = prev.filter(a => a.id !== applicationId);
+        const next = prev.map(a =>
+          a.id === applicationId ? { ...a, status: 'Withdrawn' as const } : a,
+        );
         persistItem(STORAGE_KEYS.APPLICATIONS, next);
         return next;
       });

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
+import { Dirs, FileSystem } from 'react-native-file-access';
 import { AlertCircle, Download, FileText, RefreshCw, X } from 'lucide-react-native';
 import { WorkerDocumentViewParams } from '@/types';
 import { buildWorkerDocumentUrl, getAuthHeader } from '@/api/blueApi';
@@ -72,13 +73,26 @@ function isPdfKind(mime: string, nameHint: string): boolean {
   return /\.pdf(\?.*)?$/i.test(nameHint);
 }
 
+function sniffImageMimeFromBase64(b64: string): string | null {
+  if (b64.startsWith('/9j/')) return 'image/jpeg';
+  if (b64.startsWith('iVBOR')) return 'image/png';
+  if (b64.startsWith('R0lGOD')) return 'image/gif';
+  if (b64.startsWith('UklGR')) return 'image/webp';
+  if (b64.startsWith('Qk')) return 'image/bmp';
+  return null;
+}
+
+function sniffPdfFromBase64(b64: string): boolean {
+  return b64.startsWith('JVBERi0');
+}
+
 function buildPdfHtml(base64Pdf: string): string {
   const safeB64 = base64Pdf.replace(/[^A-Za-z0-9+/=]/g, '');
   return `<!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="pdf.min.js"></script>
 <style>
   body { margin: 0; padding: 12px; background-color: #0F172A; text-align: center; }
   canvas { width: 100%; height: auto; margin: 0 auto 12px auto; display: block; background: #FFFFFF; border-radius: 8px; }
@@ -93,7 +107,10 @@ function buildPdfHtml(base64Pdf: string): string {
     var raw = atob("${safeB64}");
     var bytes = new Uint8Array(raw.length);
     for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    if (typeof pdfjsLib === 'undefined') {
+      throw new Error('Local PDF viewer library failed to load.');
+    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
     pdfjsLib.getDocument({ data: bytes }).promise.then(function(pdf) {
       document.getElementById('msg').style.display = 'none';
       var container = document.getElementById('pdf-container');
@@ -137,7 +154,6 @@ export const WorkerDocumentViewerModal: React.FC<
   const [resolvedFileName, setResolvedFileName] = useState<string>(
     subtitle || 'document',
   );
-  const [webDownloadUrl, setWebDownloadUrl] = useState<string | null>(null);
 
   const loadDocument = useCallback(async () => {
     if (!viewParams) return;
@@ -189,23 +205,30 @@ export const WorkerDocumentViewerModal: React.FC<
 
       const rawUri = await blobToDataUri(blob);
       const effectiveMime = (contentType || blob.type || '').toLowerCase();
+      const b64 = extractBase64FromDataUri(rawUri);
+      const sniffedImgMime = sniffImageMimeFromBase64(b64);
+      const sniffedPdf = sniffPdfFromBase64(b64);
 
-      if (isImageKind(effectiveMime, fileHint)) {
-        const cleanMime = effectiveMime.startsWith('image/')
-          ? effectiveMime
-          : fileHint.toLowerCase().includes('.png')
-          ? 'image/png'
-          : 'image/jpeg';
-        const fixedUri = rawUri
-          .replace('data:application/octet-stream;', `data:${cleanMime};`)
-          .replace('data:;base64,', `data:${cleanMime};base64,`);
+      if (isImageKind(effectiveMime, fileHint) || sniffedImgMime) {
+        const cleanMime =
+          sniffedImgMime ||
+          (effectiveMime.startsWith('image/')
+            ? effectiveMime
+            : fileHint.toLowerCase().includes('.png')
+            ? 'image/png'
+            : 'image/jpeg');
+        const fixedUri = b64
+          ? `data:${cleanMime};base64,${b64}`
+          : rawUri
+              .replace('data:application/octet-stream;', `data:${cleanMime};`)
+              .replace('data:;base64,', `data:${cleanMime};base64,`);
         setKind('image');
         setDataUri(fixedUri);
-      } else if (isPdfKind(effectiveMime, fileHint)) {
-        const b64 = extractBase64FromDataUri(rawUri);
+      } else if (isPdfKind(effectiveMime, fileHint) || sniffedPdf) {
+        const pdfUri = `data:application/pdf;base64,${b64}`;
         setKind('pdf');
         setPdfHtml(buildPdfHtml(b64));
-        setDataUri(rawUri);
+        setDataUri(pdfUri);
       } else {
         setKind('other');
         setDataUri(rawUri);
@@ -226,7 +249,6 @@ export const WorkerDocumentViewerModal: React.FC<
       setDataUri(null);
       setPdfHtml(null);
       setErrorMsg(null);
-      setWebDownloadUrl(null);
     }
   }, [visible, viewParams, loadDocument]);
 
@@ -236,28 +258,29 @@ export const WorkerDocumentViewerModal: React.FC<
     try {
       const auth = authHeader || (await getAuthHeader());
       const dlUrl = buildWorkerDocumentUrl({ ...viewParams, download: 1 });
-      const res = await fetch(dlUrl, {
+      const safeName =
+        (resolvedFileName || subtitle || 'document').replace(
+          /[^A-Za-z0-9._-]/g,
+          '_',
+        ) || 'document';
+      const localPath = `${Dirs.CacheDir}/${Date.now()}_${safeName}`;
+      const res = await FileSystem.fetch(dlUrl, {
         method: 'GET',
         headers: auth ? { Authorization: auth } : undefined,
+        path: localPath,
       });
 
       if (!res.ok) {
         throw new Error(friendlyStatusError(res.status));
       }
 
-      const blob = await res.blob();
-      const rawUri = await blobToDataUri(blob);
-
-      if (Platform.OS === 'ios') {
-        await Share.share({
-          title: resolvedFileName,
-          url: rawUri,
-        });
+      if (Platform.OS === 'android') {
+        await FileSystem.cpExternal(localPath, safeName, 'downloads');
+        AppAlert.alert(title, `Saved ${safeName} to Downloads.`);
       } else {
-        setWebDownloadUrl(dlUrl);
         await Share.share({
-          title: resolvedFileName,
-          message: `${title} (${resolvedFileName})\n${dlUrl}`,
+          title: safeName,
+          url: `file://${localPath}`,
         });
       }
     } catch (err) {
@@ -324,33 +347,61 @@ export const WorkerDocumentViewerModal: React.FC<
             source={{ uri: dataUri }}
             style={styles.fullImage}
             resizeMode="contain"
+            onError={() =>
+              setErrorMsg(
+                'Unable to display image preview. You can still download the file below.',
+              )
+            }
           />
-        ) : kind === 'pdf' && pdfHtml ? (
-          <WebView
-            originWhitelist={['*']}
-            source={{ html: pdfHtml }}
-            style={styles.webView}
-          />
+        ) : kind === 'pdf' && (Platform.OS === 'android' ? pdfHtml : dataUri) ? (
+          <View style={styles.webViewWrap}>
+            {Platform.OS === 'android' && pdfHtml ? (
+              <WebView
+                originWhitelist={['*']}
+                source={{
+                  html: pdfHtml,
+                  baseUrl: 'file:///android_asset/pdfjs/',
+                }}
+                javaScriptEnabled
+                domStorageEnabled
+                allowFileAccess
+                allowFileAccessFromFileURLs
+                allowUniversalAccessFromFileURLs
+                mixedContentMode="always"
+                onError={() =>
+                  setErrorMsg(
+                    'Unable to render PDF preview. You can download the file below.',
+                  )
+                }
+                style={styles.webView}
+              />
+            ) : (
+              <WebView
+                originWhitelist={['*']}
+                source={{ uri: dataUri as string }}
+                javaScriptEnabled
+                style={styles.webView}
+              />
+            )}
+          </View>
         ) : (
-          <WebView
-            source={{
-              uri: fallbackInlineUrl,
-              headers: authHeader ? { Authorization: authHeader } : undefined,
-            }}
-            style={styles.webView}
-            startInLoadingState
-          />
+          <View style={styles.webViewWrap}>
+            <WebView
+              source={{
+                uri: fallbackInlineUrl,
+                headers: authHeader ? { Authorization: authHeader } : undefined,
+              }}
+              javaScriptEnabled
+              onError={() =>
+                setErrorMsg(
+                  'Preview is not available for this file type. Use Download below to open it.',
+                )
+              }
+              style={styles.webView}
+              startInLoadingState
+            />
+          </View>
         )}
-
-        {webDownloadUrl ? (
-          <WebView
-            source={{
-              uri: webDownloadUrl,
-              headers: authHeader ? { Authorization: authHeader } : undefined,
-            }}
-            style={styles.hiddenDownloader}
-          />
-        ) : null}
       </View>
 
       <View style={styles.footer}>
@@ -451,14 +502,17 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     backgroundColor: '#0F172A',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   centerBox: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.lg,
     gap: 12,
+  },
+  webViewWrap: {
+    flex: 1,
+    width: '100%',
   },
   loadingText: {
     color: '#CBD5E1',
@@ -482,12 +536,14 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.bold,
   },
   fullImage: {
+    flex: 1,
     width: '100%',
     height: '100%',
   },
   webView: {
     flex: 1,
     width: '100%',
+    backgroundColor: '#0F172A',
   },
   hiddenDownloader: {
     width: 0,

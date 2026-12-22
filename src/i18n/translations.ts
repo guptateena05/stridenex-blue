@@ -568,6 +568,7 @@ const EN = {
     requirementsTitle: 'What You Need',
     verifiedNote: 'Verified Employer • Direct Joining • Zero Commission',
     alreadyAppliedBtn: 'Already Applied',
+    notSpecified: 'Not specified',
   },
   applyJob: {
     title: 'Confirm Job Application',
@@ -580,6 +581,12 @@ const EN = {
     availableFromLabel: 'Earliest Start Date (YYYY-MM-DD)',
     lockerDocsTitle: 'Share from Document Locker',
     lockerDocsSub: 'Tap documents to share with this employer',
+    selectAllDocs: 'Select All',
+    clearAllDocs: 'Clear',
+    noDocsConfirmTitle: 'No Document Selected',
+    noDocsConfirmBody:
+      "You haven't selected any document to share with this employer. Are you sure you want to submit your application without any documents?",
+    submitAnywayBtn: 'Submit Without Docs',
     noLockerDocs: 'No documents in locker yet. Attach a new document below if needed.',
     extraDocsTitle: 'Attach Additional Document (Optional)',
     addExtraDocBtn: 'Attach Document',
@@ -965,6 +972,7 @@ const HI: TranslationShape = {
     requirementsTitle: 'जरूरी दस्तावेज / सामान',
     verifiedNote: 'सत्यापित कंपनी • सीधी भर्ती • कोई कमीशन नहीं',
     alreadyAppliedBtn: 'आवेदन हो चुका है',
+    notSpecified: 'निर्दिष्ट नहीं',
   },
   applyJob: {
     title: 'आवेदन पक्का करें',
@@ -977,6 +985,12 @@ const HI: TranslationShape = {
     availableFromLabel: 'शुरू करने की तारीख (YYYY-MM-DD)',
     lockerDocsTitle: 'दस्तावेज़ लॉकर से साझा करें',
     lockerDocsSub: 'कंपनी को दिखाने के लिए दस्तावेज़ चुनें',
+    selectAllDocs: 'सभी चुनें',
+    clearAllDocs: 'हटाएं',
+    noDocsConfirmTitle: 'कोई दस्तावेज़ नहीं चुना गया',
+    noDocsConfirmBody:
+      'आपने इस कंपनी के साथ साझा करने के लिए कोई दस्तावेज़ नहीं चुना है। क्या आप बिना किसी दस्तावेज़ के आवेदन जमा करना चाहते हैं?',
+    submitAnywayBtn: 'बिना दस्तावेज़ जमा करें',
     noLockerDocs: 'लॉकर में कोई दस्तावेज़ नहीं है। आप नीचे नया दस्तावेज़ जोड़ सकते हैं।',
     extraDocsTitle: 'अतिरिक्त दस्तावेज़ जोड़ें (वैकल्पिक)',
     addExtraDocBtn: 'दस्तावेज़ जोड़ें',

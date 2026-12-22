@@ -152,9 +152,11 @@ export const JobCard: React.FC<JobCardProps> = ({
           <View style={styles.categoryTag}>
             <Text style={styles.categoryTagText}>{categoryLabel}</Text>
           </View>
-          <View style={styles.expTag}>
-            <Text style={styles.expTagText}>{experience}</Text>
-          </View>
+          {experience?.trim() ? (
+            <View style={styles.expTag}>
+              <Text style={styles.expTagText}>{experience.trim()}</Text>
+            </View>
+          ) : null}
         </View>
 
         {applied ? (

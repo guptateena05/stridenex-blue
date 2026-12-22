@@ -21,11 +21,29 @@ export const ApplicationSuccessScreen: React.FC<Props> = ({
   navigation,
   route,
 }) => {
-  const { language, t, jobs } = useApp();
-  const job = jobs.find(j => j.id === route.params.jobId) || jobs[0];
+  const { language, t, jobs, recommendedJobs, savedJobs, applications } =
+    useApp();
+  const matchedApp = applications.find(
+    a => a.id === route.params.applicationId,
+  );
+  const targetJobId = route.params.jobId || matchedApp?.jobId;
+  const job =
+    (targetJobId
+      ? jobs.find(j => j.id === targetJobId) ||
+        recommendedJobs.find(j => j.id === targetJobId) ||
+        savedJobs.find(j => j.id === targetJobId)
+      : undefined);
 
-  const title = language === 'hi' ? job.titleHi : job.titleEn;
-  const company = language === 'hi' ? job.companyHi : job.companyEn;
+  const title =
+    (job ? (language === 'hi' ? job.titleHi : job.titleEn) : '') ||
+    matchedApp?.jobTitle ||
+    route.params.jobTitle ||
+    t.applySuccess.title;
+  const company =
+    (job ? (language === 'hi' ? job.companyHi : job.companyEn) : '') ||
+    matchedApp?.companyName ||
+    route.params.companyName ||
+    '';
 
   return (
     <SafeAreaView style={styles.safeArea}>

@@ -797,7 +797,7 @@ function mapShiftType(shiftType?: string | null): ShiftType {
 
 export function mapBlueJobToListing(
   item: BlueJobItem | BlueJobDetailItem,
-  options?: { isRecommended?: boolean; isNearby?: boolean },
+  options?: { isRecommended?: boolean; isNearby?: boolean; maxTravelKm?: number },
 ): JobListing {
   const detail = item as BlueJobDetailItem;
   const salaryMin = Number(item.salary_from ?? item.salary_to ?? 0);
@@ -817,6 +817,8 @@ export function mapBlueJobToListing(
   if (item.duration_label?.trim()) {
     requirements.push(`Duration: ${item.duration_label.trim()}`);
   }
+
+  const rawExperience = (detail.experience || '').trim();
 
   return {
     id: item.name,
@@ -839,10 +841,8 @@ export function mapBlueJobToListing(
     workingHoursEn: item.shift_timing || item.shift_type || 'Day Shift',
     workingHoursHi: item.shift_timing || item.shift_type || 'Day Shift',
     shift: mapShiftType(item.shift_type),
-    experienceEn:
-      detail.experience || item.duration_label || item.work_type || 'Full-Time',
-    experienceHi:
-      detail.experience || item.duration_label || item.work_type || 'Full-Time',
+    experienceEn: rawExperience,
+    experienceHi: rawExperience,
     descriptionEn: detail.job_description || '',
     descriptionHi: detail.job_description || '',
     requirementsEn: requirements,
@@ -858,7 +858,12 @@ export function mapBlueJobToListing(
     isSaved: Boolean(item.is_saved),
     isApplied: Boolean(item.is_applied),
     vacancies: Number(item.openings || 1),
-    isNearby: Boolean(options?.isNearby ?? item.distance_km != null),
+    isNearby: Boolean(
+      options?.isNearby ??
+        (item.distance_km != null &&
+          (options?.maxTravelKm == null ||
+            Number(item.distance_km) <= options.maxTravelKm)),
+    ),
     isRecommended: Boolean(options?.isRecommended),
     postedDaysAgo: computePostedDaysAgo(item.published_on),
     verified: true,

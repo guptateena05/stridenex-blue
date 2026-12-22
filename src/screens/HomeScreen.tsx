@@ -198,13 +198,51 @@ export const HomeScreen: React.FC = () => {
 
   const [refreshing, setRefreshing] = useState(false);
 
+  const buildHomeJobsParams = useCallback(
+    () =>
+      userProfile.locationMode === 'GPS Auto-Detect' &&
+      userProfile.latitude != null &&
+      userProfile.longitude != null
+        ? {
+            limit: 20,
+            offset: 0,
+            lat: userProfile.latitude,
+            lng: userProfile.longitude,
+            radius_km: userProfile.maxTravelKm || 25,
+          }
+        : { limit: 20, offset: 0 },
+    [
+      userProfile.latitude,
+      userProfile.locationMode,
+      userProfile.longitude,
+      userProfile.maxTravelKm,
+    ],
+  );
+
+  React.useEffect(() => {
+    if (
+      userProfile.locationMode === 'GPS Auto-Detect' &&
+      userProfile.latitude != null &&
+      userProfile.longitude != null
+    ) {
+      refreshJobs(buildHomeJobsParams()).catch(() => {});
+    }
+  }, [
+    buildHomeJobsParams,
+    refreshJobs,
+    userProfile.latitude,
+    userProfile.locationMode,
+    userProfile.longitude,
+    userProfile.maxTravelKm,
+  ]);
+
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
       await Promise.allSettled([
         refreshDashboard(),
         refreshRecommendedJobs(10),
-        refreshJobs({ limit: 20, offset: 0 }),
+        refreshJobs(buildHomeJobsParams()),
         refreshNotifications(),
         refreshApplications('All'),
         refreshDirectRequests(),
@@ -213,6 +251,7 @@ export const HomeScreen: React.FC = () => {
       setRefreshing(false);
     }
   }, [
+    buildHomeJobsParams,
     refreshApplications,
     refreshDashboard,
     refreshDirectRequests,
@@ -223,14 +262,18 @@ export const HomeScreen: React.FC = () => {
 
   const nearbyJobs = useMemo(
     () =>
-      jobs.filter(
-        j =>
+      jobs.filter(j => {
+        if (userProfile.locationMode === 'GPS Auto-Detect') {
+          const maxKm = userProfile.maxTravelKm || 25;
+          return j.distanceKm != null && j.distanceKm <= maxKm;
+        }
+        return (
           j.isNearby ||
-          (userProfile.locationMode !== 'GPS Auto-Detect' &&
-            userProfile.city &&
-            j.city.toLowerCase() === userProfile.city.toLowerCase()),
-      ),
-    [jobs, userProfile.city, userProfile.locationMode],
+          (Boolean(userProfile.city) &&
+            j.city.toLowerCase() === userProfile.city.toLowerCase())
+        );
+      }),
+    [jobs, userProfile.city, userProfile.locationMode, userProfile.maxTravelKm],
   );
 
   const recentJobs = useMemo(

@@ -87,8 +87,6 @@ export const MyWorkScreen: React.FC = () => {
     directRequestsLoading,
     refreshDirectRequests,
     respondToDirectRequest,
-    toggleWorkCheckIn,
-    completeWorkItem,
   } = useApp();
 
   const [stage, setStage] = useState<StageOrOffers>(
@@ -99,6 +97,8 @@ export const MyWorkScreen: React.FC = () => {
   );
   const [filteredRequests, setFilteredRequests] =
     useState<DirectRequestItem[]>(directRequests);
+  const [reqHasMore, setReqHasMore] = useState(false);
+  const [loadingMoreReqs, setLoadingMoreReqs] = useState(false);
   const [respondingId, setRespondingId] = useState<string | null>(null);
   const [chatTarget, setChatTarget] = useState<DirectRequestItem | null>(null);
 
@@ -108,19 +108,37 @@ export const MyWorkScreen: React.FC = () => {
     }
   }, [route.params?.initialStage]);
 
+  const PAGE_SIZE = 50;
+
   const loadRequests = useCallback(
-    async (statusFilter: 'All' | DirectRequestStatus) => {
-      const list = await refreshDirectRequests(
-        statusFilter === 'All' ? undefined : statusFilter,
-      );
-      setFilteredRequests(list);
+    async (
+      statusFilter: 'All' | DirectRequestStatus,
+      offset = 0,
+      append = false,
+    ) => {
+      if (append) setLoadingMoreReqs(true);
+      try {
+        const list = await refreshDirectRequests(
+          statusFilter === 'All' ? undefined : statusFilter,
+          { limit: PAGE_SIZE, offset, append },
+        );
+        setReqHasMore(list.length >= PAGE_SIZE);
+        setFilteredRequests(prev => {
+          if (!append) return list;
+          const seen = new Set(prev.map(r => r.name));
+          const additions = list.filter(r => !seen.has(r.name));
+          return [...prev, ...additions];
+        });
+      } finally {
+        if (append) setLoadingMoreReqs(false);
+      }
     },
     [refreshDirectRequests],
   );
 
   useEffect(() => {
     if (stage === 'offers') {
-      loadRequests(reqFilter).catch(() => {});
+      loadRequests(reqFilter, 0, false).catch(() => {});
     }
   }, [stage, reqFilter, loadRequests]);
 
@@ -469,7 +487,24 @@ export const MyWorkScreen: React.FC = () => {
               <Text style={styles.emptyText}>{t.directRequests.emptySub}</Text>
             </View>
           )
-        ) : filteredItems.length > 0 ? (
+        ) : null}
+        {stage === 'offers' && reqHasMore ? (
+          <TouchableOpacity
+            onPress={() =>
+              loadRequests(reqFilter, filteredRequests.length, true)
+            }
+            disabled={loadingMoreReqs || directRequestsLoading}
+            style={styles.loadMoreBtn}
+            activeOpacity={0.85}
+          >
+            {loadingMoreReqs ? (
+              <ActivityIndicator size="small" color={colors.primary.DEFAULT} />
+            ) : (
+              <Text style={styles.loadMoreBtnText}>Load More</Text>
+            )}
+          </TouchableOpacity>
+        ) : null}
+        {stage !== 'offers' && filteredItems.length > 0 ? (
           filteredItems.map(item => {
             const title = language === 'hi' ? item.titleHi : item.titleEn;
             const company = language === 'hi' ? item.companyHi : item.companyEn;
@@ -547,49 +582,6 @@ export const MyWorkScreen: React.FC = () => {
                   ) : null}
                 </View>
 
-                {/* Actions for Current / Completed */}
-                {item.stage === 'current' ? (
-                  <View style={styles.actionRow}>
-                    <TouchableOpacity
-                      onPress={() => toggleWorkCheckIn(item.id)}
-                      activeOpacity={0.85}
-                      style={[
-                        styles.checkInBtn,
-                        item.checkedInToday && styles.checkedInBtn,
-                      ]}
-                    >
-                      <CircleCheck
-                        size={18}
-                        color={
-                          item.checkedInToday
-                            ? colors.status.successText
-                            : colors.text.inverse
-                        }
-                      />
-                      <Text
-                        style={[
-                          styles.checkInBtnText,
-                          item.checkedInToday && styles.checkedInBtnText,
-                        ]}
-                      >
-                        {item.checkedInToday
-                          ? t.myWork.checkedInBadge
-                          : t.myWork.checkInBtn}
-                      </Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      onPress={() => completeWorkItem(item.id)}
-                      activeOpacity={0.85}
-                      style={styles.completeBtn}
-                    >
-                      <Text style={styles.completeBtnText}>
-                        {t.myWork.markCompleteBtn}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                ) : null}
-
                 {item.stage === 'completed' ? (
                   <View style={styles.settledBadge}>
                     <CircleCheck size={16} color={colors.status.successText} />
@@ -601,12 +593,12 @@ export const MyWorkScreen: React.FC = () => {
               </View>
             );
           })
-        ) : (
+        ) : stage !== 'offers' ? (
           <View style={styles.emptyBox}>
             <Briefcase size={36} color={colors.text.muted} />
             <Text style={styles.emptyText}>{t.myWork.emptyStage}</Text>
           </View>
-        )}
+        ) : null}
       </ScrollView>
 
       {/* 2-Way Messages Modal for Industry Direct Request (6.3, 6.4) */}
@@ -995,5 +987,20 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm + 1,
     color: colors.text.secondary,
     textAlign: 'center',
+  },
+  loadMoreBtn: {
+    marginTop: spacing.md,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 11,
+    borderRadius: borderRadius.xl,
+    borderWidth: 1,
+    borderColor: colors.primary.DEFAULT,
+    backgroundColor: colors.surface,
+  },
+  loadMoreBtnText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
   },
 });

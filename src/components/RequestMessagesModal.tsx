@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -41,8 +41,11 @@ export const RequestMessagesModal: React.FC<RequestMessagesModalProps> = ({
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState('');
 
+  const loadSeqRef = useRef(0);
+
   const loadMessages = useCallback(async () => {
     if (!referenceName) return;
+    const seq = ++loadSeqRef.current;
     setLoading(true);
     try {
       const list = await fetchRequestMessages({
@@ -51,24 +54,32 @@ export const RequestMessagesModal: React.FC<RequestMessagesModalProps> = ({
         limit: 100,
         offset: 0,
       });
+      if (loadSeqRef.current !== seq) return;
       setMessages(list);
     } catch (err) {
+      if (loadSeqRef.current !== seq) return;
       AppAlert.alert(
         t.messages.title,
         err instanceof Error ? err.message : 'Failed loading messages',
       );
     } finally {
-      setLoading(false);
+      if (loadSeqRef.current === seq) {
+        setLoading(false);
+      }
     }
   }, [fetchRequestMessages, referenceDoctype, referenceName, t.messages.title]);
 
   useEffect(() => {
     if (visible && referenceName) {
+      setMessages([]);
       loadMessages().catch(() => {});
-    } else if (!visible) {
+    } else {
+      loadSeqRef.current += 1;
+      setMessages([]);
       setDraft('');
+      setLoading(false);
     }
-  }, [visible, referenceName, loadMessages]);
+  }, [visible, referenceDoctype, referenceName, loadMessages]);
 
   const handleSend = async () => {
     const text = draft.trim();

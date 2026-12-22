@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -21,15 +21,32 @@ type Props = NativeStackScreenProps<MainStackParamList, 'SavedJobs'>;
 
 export const SavedJobsScreen: React.FC<Props> = ({ navigation }) => {
   const { t, savedJobs, savedJobsLoading, refreshSavedJobs } = useApp();
+  const [totalSaved, setTotalSaved] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const loadPage = useCallback(
+    async (offset = 0, append = false) => {
+      if (append) setLoadingMore(true);
+      try {
+        const res = await refreshSavedJobs({ limit: 50, offset, append });
+        setTotalSaved(res.total);
+      } finally {
+        if (append) setLoadingMore(false);
+      }
+    },
+    [refreshSavedJobs],
+  );
 
   useEffect(() => {
-    refreshSavedJobs().catch(() => {});
-  }, [refreshSavedJobs]);
+    loadPage(0, false).catch(() => {});
+  }, [loadPage]);
+
+  const hasMore = savedJobs.length < totalSaved;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={`${t.savedJobs.title} (${savedJobs.length})`}
+        title={`${t.savedJobs.title} (${totalSaved || savedJobs.length})`}
         onBack={() => navigation.goBack()}
       />
 
@@ -39,8 +56,8 @@ export const SavedJobsScreen: React.FC<Props> = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={savedJobsLoading}
-            onRefresh={() => refreshSavedJobs()}
+            refreshing={savedJobsLoading && !loadingMore}
+            onRefresh={() => loadPage(0, false)}
             colors={[colors.primary.DEFAULT]}
           />
         }
@@ -50,15 +67,34 @@ export const SavedJobsScreen: React.FC<Props> = ({ navigation }) => {
             <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
           </View>
         ) : savedJobs.length > 0 ? (
-          savedJobs.map(job => (
-            <JobCard
-              key={job.id}
-              job={job}
-              onPress={() =>
-                navigation.navigate('JobDetails', { jobId: job.id })
-              }
-            />
-          ))
+          <>
+            {savedJobs.map(job => (
+              <JobCard
+                key={job.id}
+                job={job}
+                onPress={() =>
+                  navigation.navigate('JobDetails', { jobId: job.id })
+                }
+              />
+            ))}
+            {hasMore ? (
+              <TouchableOpacity
+                onPress={() => loadPage(savedJobs.length, true)}
+                disabled={loadingMore || savedJobsLoading}
+                style={styles.loadMoreBtn}
+                activeOpacity={0.85}
+              >
+                {loadingMore ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={colors.primary.DEFAULT}
+                  />
+                ) : (
+                  <Text style={styles.loadMoreBtnText}>Load More</Text>
+                )}
+              </TouchableOpacity>
+            ) : null}
+          </>
         ) : (
           <View style={styles.emptyBox}>
             <View style={styles.emptyIcon}>
@@ -137,5 +173,20 @@ const styles = StyleSheet.create({
     color: colors.text.inverse,
     fontSize: typography.fontSize.sm + 1,
     fontWeight: typography.fontWeight.bold,
+  },
+  loadMoreBtn: {
+    marginTop: spacing.md,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 11,
+    borderRadius: borderRadius.xl,
+    borderWidth: 1,
+    borderColor: colors.primary.DEFAULT,
+    backgroundColor: colors.surface,
+  },
+  loadMoreBtnText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
   },
 });

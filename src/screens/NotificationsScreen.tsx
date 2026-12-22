@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -32,10 +32,30 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
   } = useApp();
 
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const PAGE_SIZE = 50;
+
+  const loadNotifications = useCallback(
+    async (offset = 0, append = false) => {
+      if (append) setLoadingMore(true);
+      try {
+        const list = await refreshNotifications(unreadOnly ? 1 : 0, {
+          limit: PAGE_SIZE,
+          offset,
+          append,
+        });
+        setHasMore(list.length >= PAGE_SIZE);
+      } finally {
+        if (append) setLoadingMore(false);
+      }
+    },
+    [refreshNotifications, unreadOnly],
+  );
 
   useEffect(() => {
-    refreshNotifications(unreadOnly ? 1 : 0).catch(() => {});
-  }, [refreshNotifications, unreadOnly]);
+    loadNotifications(0, false).catch(() => {});
+  }, [loadNotifications]);
 
   const handleTapItem = (item: AppNotification) => {
     if (!item.read) {
@@ -124,8 +144,8 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={notificationsLoading}
-            onRefresh={() => refreshNotifications(unreadOnly ? 1 : 0)}
+            refreshing={notificationsLoading && !loadingMore}
+            onRefresh={() => loadNotifications(0, false)}
             colors={[colors.primary.DEFAULT]}
           />
         }
@@ -135,40 +155,59 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
             <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
           </View>
         ) : notifications.length > 0 ? (
-          notifications.map(item => {
-            const title = language === 'hi' ? item.titleHi : item.titleEn;
-            const body = language === 'hi' ? item.bodyHi : item.bodyEn;
-            const time = language === 'hi' ? item.timeHi : item.timeEn;
+          <>
+            {notifications.map(item => {
+              const title = language === 'hi' ? item.titleHi : item.titleEn;
+              const body = language === 'hi' ? item.bodyHi : item.bodyEn;
+              const time = language === 'hi' ? item.timeHi : item.timeEn;
 
-            const IconComponent =
-              item.type === 'application'
-                ? FileText
-                : item.type === 'work'
-                ? Briefcase
-                : Bell;
+              const IconComponent =
+                item.type === 'application'
+                  ? FileText
+                  : item.type === 'work'
+                  ? Briefcase
+                  : Bell;
 
-            return (
-              <TouchableOpacity
-                key={item.id}
-                onPress={() => handleTapItem(item)}
-                activeOpacity={0.85}
-                style={[styles.card, !item.read && styles.unreadCard]}
-              >
-                <View style={styles.iconBox}>
-                  <IconComponent size={20} color={colors.primary.DEFAULT} />
-                </View>
-
-                <View style={styles.bodyCol}>
-                  <View style={styles.titleRow}>
-                    <Text style={styles.title}>{title}</Text>
-                    {!item.read ? <View style={styles.unreadDot} /> : null}
+              return (
+                <TouchableOpacity
+                  key={item.id}
+                  onPress={() => handleTapItem(item)}
+                  activeOpacity={0.85}
+                  style={[styles.card, !item.read && styles.unreadCard]}
+                >
+                  <View style={styles.iconBox}>
+                    <IconComponent size={20} color={colors.primary.DEFAULT} />
                   </View>
-                  <Text style={styles.bodyText}>{body}</Text>
-                  <Text style={styles.timeText}>{time}</Text>
-                </View>
+
+                  <View style={styles.bodyCol}>
+                    <View style={styles.titleRow}>
+                      <Text style={styles.title}>{title}</Text>
+                      {!item.read ? <View style={styles.unreadDot} /> : null}
+                    </View>
+                    <Text style={styles.bodyText}>{body}</Text>
+                    <Text style={styles.timeText}>{time}</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+            {hasMore ? (
+              <TouchableOpacity
+                onPress={() => loadNotifications(notifications.length, true)}
+                disabled={loadingMore || notificationsLoading}
+                style={styles.loadMoreBtn}
+                activeOpacity={0.85}
+              >
+                {loadingMore ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={colors.primary.DEFAULT}
+                  />
+                ) : (
+                  <Text style={styles.loadMoreBtnText}>Load More</Text>
+                )}
               </TouchableOpacity>
-            );
-          })
+            ) : null}
+          </>
         ) : (
           <View style={styles.emptyBox}>
             <Bell size={34} color={colors.text.muted} />
@@ -309,6 +348,21 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
     marginTop: 12,
+  },
+  loadMoreBtn: {
+    marginTop: spacing.md,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 11,
+    borderRadius: borderRadius.xl,
+    borderWidth: 1,
+    borderColor: colors.primary.DEFAULT,
+    backgroundColor: colors.surface,
+  },
+  loadMoreBtnText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
   },
   emptySub: {
     fontSize: typography.fontSize.sm,

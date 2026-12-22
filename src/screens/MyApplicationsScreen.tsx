@@ -62,6 +62,7 @@ const FILTER_OPTIONS: ReadonlyArray<'All' | BlueApplicationStatus> = [
   'Offer',
   'Hired',
   'Rejected',
+  'Withdrawn',
 ];
 
 function formatDateTimeLabel(raw?: string | null): string {
@@ -203,17 +204,38 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
     subtitle?: string;
     viewParams: WorkerDocumentViewParams;
   } | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const PAGE_SIZE = 50;
 
   const loadList = useCallback(
-    async (statusFilter: 'All' | BlueApplicationStatus) => {
-      const list = await refreshApplications(statusFilter);
-      setFilteredItems(list);
+    async (
+      statusFilter: 'All' | BlueApplicationStatus,
+      offset = 0,
+      append = false,
+    ) => {
+      if (append) setLoadingMore(true);
+      try {
+        const list = await refreshApplications(statusFilter, {
+          limit: PAGE_SIZE,
+          offset,
+          append,
+        });
+        setHasMore(list.length >= PAGE_SIZE);
+        setFilteredItems(prev => {
+          if (!append) return list;
+          const seen = new Set(prev.map(a => a.id));
+          return [...prev, ...list.filter(a => !seen.has(a.id))];
+        });
+      } finally {
+        if (append) setLoadingMore(false);
+      }
     },
     [refreshApplications],
   );
 
   useEffect(() => {
-    loadList(filter).catch(() => {});
+    loadList(filter, 0, false).catch(() => {});
   }, [filter, loadList]);
 
   useEffect(() => {
@@ -258,7 +280,15 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
               await withdrawJobApplication(app.id);
               setPreviewDoc(null);
               setSelectedApp(null);
-              setFilteredItems(prev => prev.filter(item => item.id !== app.id));
+              setFilteredItems(prev =>
+                filter === 'All' || filter === 'Withdrawn'
+                  ? prev.map(item =>
+                      item.id === app.id
+                        ? { ...item, status: 'Withdrawn' as const }
+                        : item,
+                    )
+                  : prev.filter(item => item.id !== app.id),
+              );
             } catch (err) {
               AppAlert.alert(
                 t.myApplications.title,
@@ -379,8 +409,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={applicationsLoading}
-            onRefresh={() => loadList(filter)}
+            refreshing={applicationsLoading && !loadingMore}
+            onRefresh={() => loadList(filter, 0, false)}
             colors={[colors.primary.DEFAULT]}
           />
         }
@@ -390,7 +420,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
             <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
           </View>
         ) : filteredItems.length > 0 ? (
-          filteredItems.map(app => {
+          <>
+            {filteredItems.map(app => {
             const linkedJob = jobs.find(j => j.id === app.jobId);
             const badge = getStatusStyle(app.status);
             return (
@@ -485,7 +516,25 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                 </View>
               </Pressable>
             );
-          })
+          })}
+          {hasMore ? (
+            <TouchableOpacity
+              onPress={() => loadList(filter, filteredItems.length, true)}
+              disabled={loadingMore || applicationsLoading}
+              style={styles.loadMoreBtn}
+              activeOpacity={0.85}
+            >
+              {loadingMore ? (
+                <ActivityIndicator
+                  size="small"
+                  color={colors.primary.DEFAULT}
+                />
+              ) : (
+                <Text style={styles.loadMoreBtnText}>Load More</Text>
+              )}
+            </TouchableOpacity>
+          ) : null}
+          </>
         ) : (
           <View style={styles.emptyBox}>
             <View style={styles.emptyIcon}>
@@ -1510,5 +1559,20 @@ const styles = StyleSheet.create({
     color: colors.status.successText,
     fontSize: typography.fontSize.sm + 1,
     fontWeight: typography.fontWeight.bold,
+  },
+  loadMoreBtn: {
+    marginTop: spacing.md,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 11,
+    borderRadius: borderRadius.xl,
+    borderWidth: 1,
+    borderColor: colors.primary.DEFAULT,
+    backgroundColor: colors.surface,
+  },
+  loadMoreBtnText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
   },
 });
