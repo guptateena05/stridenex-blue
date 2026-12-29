@@ -1,0 +1,53 @@
+{
+  "title": "ମୋ କାମ",
+  "subtitle": "ସିଧାସଳଖ ଅଫର୍, ଚାଲିଥିବା କାମ ଏବଂ ଇତିହାସ",
+  "tabs": {
+    "offers": "ସିଧାସଳଖ ଅଫର୍",
+    "current": "ବର୍ତ୍ତମାନର କାମ",
+    "history": "କାମ ଇତିହାସ",
+    "upcoming": "ଆଗାମୀ"
+  },
+  "offers": {
+    "emptyTitle": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସିଧାସଳଖ ଅଫର୍ ନାହିଁ",
+    "emptySubtitle": "ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍ ପସନ୍ଦ କରୁଥିବା ନିଯୁକ୍ତିଦାତା ଏଠାରେ ସିଧାସଳଖ ଅଫର୍ ପଠାଇପାରିବେ।",
+    "workSite": "କାମ ସ୍ଥାନ",
+    "reportingInfo": "ରିପୋର୍ଟିଂ ବିବରଣୀ",
+    "supervisorNote": "ନିଯୁକ୍ତିଦାତାଙ୍କ ବାର୍ତ୍ତା",
+    "offeredPay": "ପ୍ରସ୍ତାବିତ ଦରମା",
+    "receivedOn": "ପ୍ରାପ୍ତ: {{date}}",
+    "startDate": "ଆରମ୍ଭ ତାରିଖ",
+    "expiresOn": "ଶେଷ ତାରିଖ: {{date}}",
+    "acceptBtn": "ଅଫର୍ ଗ୍ରହଣ କରନ୍ତୁ",
+    "declineBtn": "ପ୍ରତ୍ୟାଖ୍ୟାନ କରନ୍ତୁ",
+    "messagesBtn": "ନିଯୁକ୍ତିଦାତାଙ୍କ ସହ ଚାଟ୍",
+    "callBtn": "କଲ୍ କରନ୍ତୁ",
+    "acceptConfirmTitle": "ଅଫର୍ ଗ୍ରହଣ କରିବେ କି?",
+    "acceptConfirmMsg": "{{company}} ରେ {{title}} ଗ୍ରହଣ କରିବାକୁ ନିଶ୍ଚିତ କରନ୍ତୁ।",
+    "declineConfirmTitle": "ଅଫର୍ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିବେ କି?",
+    "declineConfirmMsg": "ଆପଣ {{company}} ର ଏହି ଅଫର୍ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
+    "acceptedMsg": "ଚାକିରି ଅଫର୍ ଗ୍ରହଣ ହେଲା!",
+    "declinedMsg": "ଚାକିରି ଅଫର୍ ପ୍ରତ୍ୟାଖ୍ୟାନ ହେଲା।",
+    "actionFailed": "ସ୍ଥିତି ଅପଡେଟ୍ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+    "loadMoreBtn": "ଆହୁରି ଅଫର୍ ଦେଖନ୍ତୁ"
+  },
+  "current": {
+    "emptyTitle": "କୌଣସି ସକ୍ରିୟ କାମ ନାହିଁ",
+    "emptySubtitle": "ଗ୍ରହଣ କରିଥିବା ଅଫର୍ ଏବଂ ମିଳିଥିବା ଚାକିରି ଏଠାରେ ଦେଖାଯିବ।",
+    "emptyStage": "ଏହି ସୋପାନରେ କୌଣସି ଚାକିରି ନାହିଁ।",
+    "payRate": "ଦରମା ହାର",
+    "shiftTime": "ଶିଫ୍ଟ ସମୟ",
+    "supervisor": "ସୁପରଭାଇଜର୍",
+    "completedBadge": "ସମ୍ପୂର୍ଣ୍ଣ",
+    "startedLabel": "ଆରମ୍ଭ: {{date}}",
+    "startsLabel": "ଆରମ୍ଭ ହେବ: {{date}}",
+    "regularShift": "ନିୟମିତ ଶିଫ୍ଟ",
+    "employerContact": "ସାଇଟ୍ ଯୋଗାଯୋଗ",
+    "viewDetails": "ବିବରଣୀ",
+    "messagesBtn": "ବାର୍ତ୍ତା",
+    "callBtn": "କଲ୍"
+  },
+  "history": {
+    "emptyTitle": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସମ୍ପୂର୍ଣ୍ଣ କାମ ଇତିହାସ ନାହିଁ",
+    "emptySubtitle": "ସମ୍ପୂର୍ଣ୍ଣ ହୋଇଥିବା କାମ ଏଠାରେ ଲିପିବଦ୍ଧ ରହିବ।"
+  }
+}

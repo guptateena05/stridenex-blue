@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "ଇଲେକ୍ଟ୍ରିସିଆନ୍",
+    "plumber": "ପ୍ଲମ୍ବର୍",
+    "driver": "ଡ୍ରାଇଭର୍",
+    "construction": "ନିର୍ମାଣ ଶ୍ରମିକ",
+    "delivery": "ଡେଲିଭରି ଓ ଲଜିଷ୍ଟିକ୍ସ",
+    "security": "ସୁରକ୍ଷା କର୍ମୀ",
+    "factory": "ଫ୍ୟାକ୍ଟରି ଓ CNC",
+    "housekeeping": "ହାଉସକିପିଂ",
+    "painter": "ପେଣ୍ଟର୍",
+    "helper": "ହେଲ୍ପର୍",
+    "welder": "ୱେଲ୍ଡର୍",
+    "carpenter": "ବଢ଼େଇ",
+    "fitter": "ଫିଟର୍ ଓ ଆସେମ୍ବଲି",
+    "hvac": "HVAC ଟେକ୍ନିସିଆନ୍",
+    "maintenance": "ରକ୍ଷଣାବେକ୍ଷଣ କର୍ମୀ",
+    "warehouse": "ଗୋଦାମ ଓ ପ୍ୟାକିଂ",
+    "quality": "ଗୁଣବତ୍ତା ନିରୀକ୍ଷକ",
+    "crane": "କ୍ରେନ୍ ଓ ହେଭି ଅପରେଟର୍"
+  },
+  "tradeCodes": {
+    "CIVL": "ସିଭିଲ୍ ଓ ବଢ଼େଇ",
+    "DRVR": "କମର୍ସିଆଲ୍ ଡ୍ରାଇଭର୍",
+    "CRNE": "କ୍ରେନ୍ ଅପରେଟର୍",
+    "ELEC": "ଇଲେକ୍ଟ୍ରିସିଆନ୍",
+    "FITR": "ଫିଟର୍ ଓ ଆସେମ୍ବଲି",
+    "HELP": "ସାଇଟ୍ ହେଲ୍ପର୍",
+    "HVAC": "HVAC ଟେକ୍ନିସିଆନ୍",
+    "LOGI": "ଡେଲିଭରି ଓ ଲଜିଷ୍ଟିକ୍ସ",
+    "MNTN": "ମେଣ୍ଟେନାନ୍ସ ଟେକ୍ନିସିଆନ୍",
+    "CNC": "CNC ଓ ଫ୍ୟାକ୍ଟରି ଅପରେଟର୍",
+    "PLMB": "ପ୍ଲମ୍ବର୍",
+    "QUAL": "କ୍ୱାଲିଟି ଇନ୍ସପେକ୍ଟର୍",
+    "SAFE": "ସୁରକ୍ଷା ଓ ସେଫ୍ଟି",
+    "WHSE": "ୱେୟାରହାଉସ୍ ଓ ପ୍ୟାକିଂ",
+    "WELD": "ୱେଲ୍ଡର୍"
+  },
+  "statuses": {
+    "Applied": "ଆବେଦିତ",
+    "Submitted": "ଦାଖଲ ହୋଇଛି",
+    "Under Review": "ସମୀକ୍ଷାଧୀନ",
+    "Shortlisted": "ସର୍ଟଲିଷ୍ଟେଡ୍",
+    "Interview": "ସାକ୍ଷାତକାର",
+    "Interview Scheduled": "ସାକ୍ଷାତକାର ଧାର୍ଯ୍ୟ",
+    "Selected": "ମନୋନୀତ",
+    "Hired": "ନିଯୁକ୍ତ",
+    "Offered": "ଅଫର୍ ମିଳିଛି",
+    "Rejected": "ପ୍ରତ୍ୟାଖ୍ୟାତ",
+    "Withdrawn": "ପ୍ରତ୍ୟାହୃତ",
+    "Pending": "ବାକି ଅଛି",
+    "Accepted": "ଗୃହୀତ",
+    "Declined": "ଅସ୍ୱୀକୃତ",
+    "Site Trial / Call": "ସାଇଟ୍ ଟ୍ରାଏଲ୍ / କଲ୍",
+    "Offer": "ଅଫର୍"
+  },
+  "directRequestStatuses": {
+    "Sent": "ନୂଆ ଅଫର୍",
+    "Pending": "ବାକି ଅଛି",
+    "Accepted": "ଗୃହୀତ",
+    "Declined": "ପ୍ରତ୍ୟାଖ୍ୟାତ",
+    "Expired": "ସମାପ୍ତ",
+    "Cancelled": "ବାତିଲ୍",
+    "Completed": "ସମ୍ପୂର୍ଣ୍ଣ"
+  },
+  "workStages": {
+    "Applied": "ଆବେଦିତ",
+    "Shortlisted": "ସର୍ଟଲିଷ୍ଟେଡ୍",
+    "Selected": "ମନୋନୀତ",
+    "Offered": "ଅଫର୍",
+    "Accepted": "ଗୃହୀତ",
+    "Working": "କାର୍ଯ୍ୟରତ",
+    "Completed": "ସମ୍ପୂର୍ଣ୍ଣ"
+  },
+  "shifts": {
+    "Day Shift": "ଦିନ ଶିଫ୍ଟ",
+    "Night Shift": "ରାତି ଶିଫ୍ଟ",
+    "Rotational Shift": "ରୋଟେସନାଲ୍ ଶିଫ୍ଟ",
+    "day": "ଦିନ ଶିଫ୍ଟ",
+    "night": "ରାତି ଶିଫ୍ଟ",
+    "rotational": "ରୋଟେସନାଲ୍ ଶିଫ୍ଟ",
+    "flexible": "ନମନୀୟ ଶିଫ୍ଟ"
+  },
+  "availability": {
+    "Immediately Available": "ତୁରନ୍ତ ଉପଲବ୍ଧ",
+    "Within 7 Days": "୭ ଦିନରେ",
+    "Within 15 Days": "୧୫ ଦିନରେ",
+    "Within 30 Days": "୩୦ ଦିନରେ",
+    "Not Available": "ଉପଲବ୍ଧ ନାହିଁ"
+  },
+  "payUnits": {
+    "Per Month": "ପ୍ରତି ମାସ",
+    "Per Day": "ପ୍ରତି ଦିନ",
+    "Per Hour": "ପ୍ରତି ଘଣ୍ଟା",
+    "Per Week": "ପ୍ରତି ସପ୍ତାହ"
+  },
+  "docVerification": {
+    "Unverified": "ଅଯାଞ୍ଚିତ",
+    "Pending": "ବାକି ଅଛି",
+    "Pending Review": "ସମୀକ୍ଷାଧୀନ",
+    "Verified": "ଯାଞ୍ଚ ହୋଇଛି",
+    "Rejected": "ପ୍ରତ୍ୟାଖ୍ୟାତ"
+  },
+  "docTypes": {
+    "ID Proof": "ପରିଚୟପତ୍ର (ID)",
+    "ITI Certificate": "ITI ପ୍ରମାଣପତ୍ର",
+    "Police Verification": "ପୋଲିସ୍ ଯାଞ୍ଚ",
+    "Driving / Forklift License": "ଡ୍ରାଇଭିଂ / ଫୋର୍କଲିଫ୍ଟ ଲାଇସେନ୍ସ",
+    "Other": "ଅନ୍ୟାନ୍ୟ"
+  },
+  "proficiency": {
+    "Beginner": "ଆରମ୍ଭିକ",
+    "Intermediate": "ମଧ୍ୟମ",
+    "Expert": "ବିଶେଷଜ୍ଞ"
+  },
+  "employmentStatus": {
+    "Currently Working": "ବର୍ତ୍ତମାନ କାର୍ଯ୍ୟରତ",
+    "Past Job": "ପୂର୍ବ କାମ"
+  },
+  "ticketPriority": {
+    "Low": "କମ୍",
+    "Medium": "ମଧ୍ୟମ",
+    "High": "ଉଚ୍ଚ",
+    "Urgent": "ଜରୁରୀ"
+  },
+  "ticketStatus": {
+    "Open": "ଖୋଲା",
+    "In Progress": "ଚାଲିଛି",
+    "Resolved": "ସମାଧାନ ହୋଇଛି",
+    "Closed": "ବନ୍ଦ"
+  }
+}

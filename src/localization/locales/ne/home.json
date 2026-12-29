@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "नमस्ते",
+  "greeting": "नमस्ते, {{name}}",
+  "greetingGuest": "नमस्ते!",
+  "readyToWork": "आज काम खोज्न तयार",
+  "subtitle": "नजिकै प्रमाणित ब्लू-कलर काम खोज्नुहोस्",
+  "searchBarPh": "इलेक्ट्रिसियन, ड्राइभर, वेल्डर काम खोज्नुहोस्...",
+  "locationBannerGps": "GPS सक्रिय • {{km}} कि.मी. भित्र",
+  "locationBannerCity": "{{city}} • {{km}} कि.मी. भित्र",
+  "locationUpdate": "बदल्नुहोस्",
+  "quickStats": {
+    "matchingJobs": "मिल्दा कामहरू",
+    "applied": "आवेदन",
+    "saved": "बचत गरिएका",
+    "pendingOffers": "बाँकी अफर",
+    "unreadAlerts": "नपढिएका सूचना"
+  },
+  "quickActions": {
+    "title": "छिटो विकल्पहरू",
+    "findJobs": "काम खोज्नुहोस्",
+    "savedJobs": "बचत कामहरू",
+    "myApps": "मेरा आवेदन",
+    "myWork": "मेरो काम",
+    "profile": "मेरो प्रोफाइल",
+    "help": "सहायता"
+  },
+  "sections": {
+    "categories": "कामका वर्गहरू",
+    "seeAll": "सबै हेर्नुहोस्",
+    "nearbyJobs": "नजिकका कामहरू",
+    "nearbySubtitle": "तपाईंको स्थानबाट {{km}} कि.मी. भित्रका कामहरू",
+    "recommended": "तपाईंका लागि सिफारिस",
+    "recommendedSubtitle": "तपाईंको काम र सीप अनुसार",
+    "recentJobs": "नयाँ रोजगारीहरू",
+    "recentNotifications": "भर्खरका सूचनाहरू"
+  },
+  "empty": {
+    "noNearby": "{{km}} कि.मी. भित्र कुनै काम भेटिएन। प्रोफाइलमा दूरी बढाउनुहोस् वा सबै काम हेर्नुहोस्।",
+    "noRecommended": "उपयुक्त सुझाव पाउन प्रोफाइलमा आफ्नो काम र सीप थप्नुहोस्।",
+    "browseAllBtn": "सबै काम हेर्नुहोस्"
+  },
+  "badges": {
+    "withinKm": "{{km}} कि.मी. टाढा",
+    "verifiedEmployer": "प्रमाणित"
+  }
+}

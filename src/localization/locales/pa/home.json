@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ",
+  "greeting": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, {{name}}",
+  "greetingGuest": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ!",
+  "readyToWork": "ਅੱਜ ਕੰਮ ਲੱਭਣ ਲਈ ਤਿਆਰ",
+  "subtitle": "ਆਪਣੇ ਨੇੜੇ ਪ੍ਰਮਾਣਿਤ ਬਲੂ-ਕਾਲਰ ਨੌਕਰੀਆਂ ਲੱਭੋ",
+  "searchBarPh": "ਇਲੈਕਟ੍ਰੀਸ਼ੀਅਨ, ਡਰਾਈਵਰ, ਵੈਲਡਰ ਨੌਕਰੀਆਂ ਖੋਜੋ...",
+  "locationBannerGps": "GPS ਚਾਲੂ • {{km}} ਕਿਮੀ ਦੇ ਅੰਦਰ",
+  "locationBannerCity": "{{city}} • {{km}} ਕਿਮੀ ਦੇ ਅੰਦਰ",
+  "locationUpdate": "ਬਦਲੋ",
+  "quickStats": {
+    "matchingJobs": "ਮੇਲ ਖਾਂਦੀਆਂ ਨੌਕਰੀਆਂ",
+    "applied": "ਅਰਜ਼ੀਆਂ",
+    "saved": "ਸੰਭਾਲੀਆਂ",
+    "pendingOffers": "ਬਕਾਇਆ ਪੇਸ਼ਕਸ਼ਾਂ",
+    "unreadAlerts": "ਨਾ ਪੜ੍ਹੇ ਸੁਨੇਹੇ"
+  },
+  "quickActions": {
+    "title": "ਤੁਰੰਤ ਚੋਣਾਂ",
+    "findJobs": "ਨੌਕਰੀਆਂ ਖੋਜੋ",
+    "savedJobs": "ਸੰਭਾਲੀਆਂ ਨੌਕਰੀਆਂ",
+    "myApps": "ਮੇਰੀਆਂ ਅਰਜ਼ੀਆਂ",
+    "myWork": "ਮੇਰਾ ਕੰਮ",
+    "profile": "ਮੇਰੀ ਪ੍ਰੋਫ਼ਾਈਲ",
+    "help": "ਮਦਦ ਤੇ ਸਹਾਇਤਾ"
+  },
+  "sections": {
+    "categories": "ਕੰਮ ਦੀਆਂ ਸ਼੍ਰੇਣੀਆਂ",
+    "seeAll": "ਸਭ ਵੇਖੋ",
+    "nearbyJobs": "ਨੇੜਲੀਆਂ ਨੌਕਰੀਆਂ",
+    "nearbySubtitle": "ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਤੋਂ {{km}} ਕਿਮੀ ਦੇ ਅੰਦਰ ਨੌਕਰੀਆਂ",
+    "recommended": "ਤੁਹਾਡੇ ਲਈ ਸਿਫ਼ਾਰਿਸ਼ਾਂ",
+    "recommendedSubtitle": "ਤੁਹਾਡੇ ਕੰਮ ਅਤੇ ਹੁਨਰ ਮੁਤਾਬਕ",
+    "recentJobs": "ਤਾਜ਼ਾ ਅਸਾਮੀਆਂ",
+    "recentNotifications": "ਤਾਜ਼ਾ ਸੂਚਨਾਵਾਂ"
+  },
+  "empty": {
+    "noNearby": "{{km}} ਕਿਮੀ ਦੇ ਅੰਦਰ ਕੋਈ ਨੌਕਰੀ ਨਹੀਂ ਮਿਲੀ। ਪ੍ਰੋਫ਼ਾਈਲ ਵਿੱਚ ਦੂਰੀ ਵਧਾਓ ਜਾਂ ਸਾਰੀਆਂ ਨੌਕਰੀਆਂ ਵੇਖੋ।",
+    "noRecommended": "ਸਹੀ ਸੁਝਾਵਾਂ ਲਈ ਪ੍ਰੋਫ਼ਾਈਲ ਵਿੱਚ ਆਪਣਾ ਕੰਮ ਅਤੇ ਹੁਨਰ ਭਰੋ।",
+    "browseAllBtn": "ਸਾਰੀਆਂ ਨੌਕਰੀਆਂ ਵੇਖੋ"
+  },
+  "badges": {
+    "withinKm": "{{km}} ਕਿਮੀ ਦੂਰ",
+    "verifiedEmployer": "ਪ੍ਰਮਾਣਿਤ"
+  }
+}

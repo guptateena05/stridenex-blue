@@ -1,0 +1,53 @@
+{
+  "title": "ঐগী থবক",
+  "subtitle": "হকথেংননা ওফর, চত্থরিবা থবক অমসুং মমাং থবক",
+  "tabs": {
+    "offers": "হকথেংনবা ওফর",
+    "current": "হৌজিক্কী থবক",
+    "history": "থবক ইতিহাস",
+    "upcoming": "লাক্কদবা"
+  },
+  "offers": {
+    "emptyTitle": "হৌজিক্কী হকথেংনবা ওফর লৈত্রি",
+    "emptySubtitle": "অদোমগী প্রোফাইল পাম্বা থবক পীবা মীশিংনা মফমসিদা হকথেংননা ওফর থাবা য়াই।",
+    "workSite": "থবক মফম",
+    "reportingInfo": "রিপোর্তিং পাউ",
+    "supervisorNote": "থবক পীবা মীগী পাউ",
+    "offeredPay": "পীরিবা তোলোপ",
+    "receivedOn": "ফংবা: {{date}}",
+    "startDate": "হৌবা তারিখ",
+    "expiresOn": "লোইবা: {{date}}",
+    "acceptBtn": "ওফর য়াবা",
+    "declineBtn": "য়াদবা",
+    "messagesBtn": "থবক পীবা মীগা চাত",
+    "callBtn": "ফোন তৌ",
+    "acceptConfirmTitle": "ওফর য়াগদ্রা?",
+    "acceptConfirmMsg": "{{company}} দা {{title}} য়াবা চুম্মি হায়বা লেপ্পু।",
+    "declineConfirmTitle": "ওফর য়াদ্রা?",
+    "declineConfirmMsg": "{{company}} দগী ফংবা ওফর অসি য়াদবা পাম্বিব্রা?",
+    "acceptedMsg": "থবক ওফর য়ারে!",
+    "declinedMsg": "থবক ওফর য়াদ্রে।",
+    "actionFailed": "ফীভম অপদেৎ তৌবা ঙমদ্রে। অমুক হোৎনবীয়ু।",
+    "loadMoreBtn": "হেন্না ওফর য়েংউ"
+  },
+  "current": {
+    "emptyTitle": "চত্থরিবা থবক লৈত্রি",
+    "emptySubtitle": "য়াখ্রবা ওফর অমসুং ফংবা থবক মফমসিদা উবা ফংগনি।",
+    "emptyStage": "তাঙ্কক অসিদা থবক লৈতে।",
+    "payRate": "তোলোপ চাং",
+    "shiftTime": "শিফ্ত মতম",
+    "supervisor": "সুপরভাইজর",
+    "completedBadge": "লোইরে",
+    "startedLabel": "হৌরে: {{date}}",
+    "startsLabel": "হৌগনি: {{date}}",
+    "regularShift": "নোংমগী শিফ্ত",
+    "employerContact": "মফম পাউ ফাওনফম",
+    "viewDetails": "মরিক চুম্বা",
+    "messagesBtn": "পাউজেল",
+    "callBtn": "ফোন"
+  },
+  "history": {
+    "emptyTitle": "হৌজিক্কী লোইরবা থবক ইতিহাস লৈত্রি",
+    "emptySubtitle": "লোইশিনখ্রবা থবক মফমসিদা থমগনি।"
+  }
+}

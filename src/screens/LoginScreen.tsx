@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from 'lucide-react-native';
 import Logo from '@/assets/images/Logo.png';
 import { AuthStackParamList } from '@/navigation/types';
@@ -23,7 +24,8 @@ import { borderRadius, colors, spacing, typography } from '@/theme';
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, loginWithPassword } = useApp();
+  const { loginWithPassword } = useApp();
+  const { t } = useTranslation(['auth', 'common']);
 
   const [usr, setUsr] = useState('');
   const [password, setPassword] = useState('');
@@ -33,8 +35,12 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleLogin = async () => {
     setErrorMsg(null);
-    if (!usr.trim() || !password) {
-      setErrorMsg(t.auth.errLoginMissing);
+    if (!usr.trim()) {
+      setErrorMsg(t('auth:login.errIdentifier'));
+      return;
+    }
+    if (!password) {
+      setErrorMsg(t('auth:login.errPassword'));
       return;
     }
 
@@ -42,7 +48,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
     try {
       await loginWithPassword(usr.trim(), password);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Login failed');
+      setErrorMsg(err instanceof Error ? err.message : t('auth:login.errLoginFailed'));
     } finally {
       setLoading(false);
     }
@@ -75,8 +81,8 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.heroCard}>
-            <Text style={styles.heroTitle}>{t.auth.loginTitle}</Text>
-            <Text style={styles.heroSub}>{t.auth.loginSubtitle}</Text>
+            <Text style={styles.heroTitle}>{t('auth:login.welcomeTitle')}</Text>
+            <Text style={styles.heroSub}>{t('auth:login.welcomeSubtitle')}</Text>
           </View>
 
           <View style={styles.formCard}>
@@ -86,14 +92,14 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             ) : null}
 
-            <Text style={styles.label}>{t.auth.usrLabel}</Text>
+            <Text style={styles.label}>{t('auth:login.identifierLabel')}</Text>
             <TextInput
               value={usr}
               onChangeText={v => {
                 setUsr(v);
                 setErrorMsg(null);
               }}
-              placeholder={t.auth.usrPh}
+              placeholder={t('auth:login.identifierPh')}
               placeholderTextColor={colors.text.muted}
               autoCapitalize="none"
               multiline={false}
@@ -101,7 +107,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
             />
 
-            <Text style={styles.label}>{t.auth.password}</Text>
+            <Text style={styles.label}>{t('auth:login.passwordLabel')}</Text>
             <View style={styles.passwordWrap}>
               <TextInput
                 value={password}
@@ -109,7 +115,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                   setPassword(v);
                   setErrorMsg(null);
                 }}
-                placeholder={t.auth.passwordPh}
+                placeholder={t('auth:login.passwordPh')}
                 placeholderTextColor={colors.text.muted}
                 secureTextEntry={!showPassword}
                 multiline={false}
@@ -138,7 +144,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.forgotLinkWrap}
             >
               <Text style={styles.forgotLinkText}>
-                {t.auth.forgotPasswordLink}
+                {t('auth:login.forgotLink')}
               </Text>
             </TouchableOpacity>
 
@@ -151,16 +157,16 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               {loading ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.primaryBtnText}>{t.auth.loginBtn}</Text>
+                <Text style={styles.primaryBtnText}>{t('auth:login.loginBtn')}</Text>
               )}
             </TouchableOpacity>
 
             <View style={styles.switchRow}>
-              <Text style={styles.switchText}>{t.auth.noAccount}</Text>
+              <Text style={styles.switchText}>{t('auth:login.noAccount')}</Text>
               <TouchableOpacity
                 onPress={() => navigation.navigate('Register')}
               >
-                <Text style={styles.switchLink}>{t.auth.goToRegister}</Text>
+                <Text style={styles.switchLink}>{t('auth:login.goToRegister')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -320,6 +326,7 @@ const styles = StyleSheet.create({
   switchRow: {
     marginTop: spacing.md,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 6,

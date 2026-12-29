@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "प्रणाम",
+  "greeting": "प्रणाम, {{name}}",
+  "greetingGuest": "प्रणाम!",
+  "readyToWork": "आइ काज तकबाक लेल तैयार",
+  "subtitle": "अपन लग सत्यापित ब्लू-कॉलर नौकरी ताकू",
+  "searchBarPh": "इलेक्ट्रीशियन, ड्राइवर, वेल्डर नौकरी ताकू...",
+  "locationBannerGps": "GPS सक्रिय • {{km}} कि.मी. भितर",
+  "locationBannerCity": "{{city}} • {{km}} कि.मी. भितर",
+  "locationUpdate": "बदलू",
+  "quickStats": {
+    "matchingJobs": "मिलैत नौकरी",
+    "applied": "आबेदन",
+    "saved": "सहेजल",
+    "pendingOffers": "बाँकी ऑफर",
+    "unreadAlerts": "अनपढ़ल सूचना"
+  },
+  "quickActions": {
+    "title": "तुरंत विकल्प",
+    "findJobs": "नौकरी ताकू",
+    "savedJobs": "सहेजल नौकरी",
+    "myApps": "हमर आबेदन",
+    "myWork": "हमर काज",
+    "profile": "हमर प्रोफाइल",
+    "help": "मदद"
+  },
+  "sections": {
+    "categories": "काज वर्ग",
+    "seeAll": "सब देखू",
+    "nearbyJobs": "लगक नौकरी",
+    "nearbySubtitle": "अहाँक स्थान सँ {{km}} कि.मी. भितर नौकरी",
+    "recommended": "अहाँ लेल अनुशंसित",
+    "recommendedSubtitle": "अहाँक काज आ कौशलक अनुसार",
+    "recentJobs": "नवका भर्ती",
+    "recentNotifications": "हालक सूचना"
+  },
+  "empty": {
+    "noNearby": "{{km}} कि.मी. भितर कोनो नौकरी नहि भेटल। प्रोफाइल मे दूरी बढ़ाउ वा सब नौकरी देखू।",
+    "noRecommended": "नीक सुझाव पाबै लेल प्रोफाइल मे अपन काज आ कौशल जोड़ू।",
+    "browseAllBtn": "सब नौकरी देखू"
+  },
+  "badges": {
+    "withinKm": "{{km}} कि.मी. दूर",
+    "verifiedEmployer": "सत्यापित"
+  }
+}

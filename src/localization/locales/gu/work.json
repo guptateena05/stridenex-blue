@@ -1,0 +1,53 @@
+{
+  "title": "મારું કામ",
+  "subtitle": "સીધી નોકરી ઓફર્સ, ચાલુ કામ અને કામનો ઇતિહાસ",
+  "tabs": {
+    "offers": "સીધી ઓફર્સ",
+    "current": "ચાલુ કામ",
+    "history": "કામનો ઇતિહાસ",
+    "upcoming": "આગામી"
+  },
+  "offers": {
+    "emptyTitle": "હજી કોઈ સીધી નોકરી ઓફર નથી",
+    "emptySubtitle": "જે નોકરીદાતા તમારી પ્રોફાઇલ પસંદ કરે છે તે અહીં સીધી ઓફર મોકલી શકે છે.",
+    "workSite": "કામનું સ્થળ",
+    "reportingInfo": "રિપોર્ટિંગ વિગત",
+    "supervisorNote": "નોકરીદાતાનો સંદેશ",
+    "offeredPay": "ઓફર કરેલ પગાર",
+    "receivedOn": "મળ્યા તારીખ: {{date}}",
+    "startDate": "શરૂઆતની તારીખ",
+    "expiresOn": "સમાપ્તિ: {{date}}",
+    "acceptBtn": "ઓફર સ્વીકારો",
+    "declineBtn": "નકારો",
+    "messagesBtn": "નોકરીદાતા સાથે ચેટ",
+    "callBtn": "કૉલ કરો",
+    "acceptConfirmTitle": "નોકરી ઓફર સ્વીકારવી છે?",
+    "acceptConfirmMsg": "{{company}} ખાતે {{title}} સ્વીકારવાની ખાતરી કરો.",
+    "declineConfirmTitle": "ઓફર નકારવી છે?",
+    "declineConfirmMsg": "શું તમે ખરેખર {{company}} ની આ ઓફર નકારવા માંગો છો?",
+    "acceptedMsg": "નોકરી ઓફર સ્વીકારાઈ!",
+    "declinedMsg": "નોકરી ઓફર નકારવામાં આવી.",
+    "actionFailed": "ઓફર સ્થિતિ અપડેટ થઈ શકી નહીં. ફરી પ્રયાસ કરો.",
+    "loadMoreBtn": "વધુ ઓફર્સ જુઓ"
+  },
+  "current": {
+    "emptyTitle": "કોઈ સક્રિય ચાલુ કામ નથી",
+    "emptySubtitle": "સ્વીકારેલ ઓફર્સ અને મળેલી નોકરીઓ અહીં દેખાશે.",
+    "emptyStage": "આ તબક્કામાં હાલ કોઈ નોકરી નથી.",
+    "payRate": "પગાર દર",
+    "shiftTime": "શિફ્ટ સમય",
+    "supervisor": "સુપરવાઇઝર",
+    "completedBadge": "પૂર્ણ",
+    "startedLabel": "શરૂ: {{date}}",
+    "startsLabel": "શરૂ થશે: {{date}}",
+    "regularShift": "નિયમિત શિફ્ટ",
+    "employerContact": "કામ સ્થળ સંપર્ક",
+    "viewDetails": "વિગતો જુઓ",
+    "messagesBtn": "સંદેશાઓ",
+    "callBtn": "કૉલ કરો"
+  },
+  "history": {
+    "emptyTitle": "હજી કોઈ પૂર્ણ કામનો ઇતિહાસ નથી",
+    "emptySubtitle": "પૂર્ણ કરેલ કાર્યો અહીં નોંધાશે."
+  }
+}

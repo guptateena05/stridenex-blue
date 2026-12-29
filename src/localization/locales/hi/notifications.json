@@ -1,0 +1,21 @@
+{
+  "title": "सूचनाएं",
+  "markAllRead": "सभी पठित चिह्नित करें",
+  "markingAll": "अपडेट हो रहा है...",
+  "allCaughtUp": "सभी पढ़ ली गईं",
+  "unreadLabel": "अपठित",
+  "filters": {
+    "all": "सभी",
+    "unread": "अपठित",
+    "jobs": "नौकरियां",
+    "requests": "ऑफ़र व चैट"
+  },
+  "emptyTitle": "अभी कोई सूचना नहीं है",
+  "emptySubtitle": "नौकरी अलर्ट, आवेदन अपडेट और सीधे ऑफ़र यहाँ दिखाई देंगे।",
+  "emptyUnread": "कोई अपठित सूचना नहीं है!",
+  "loadMoreBtn": "और सूचनाएं देखें",
+  "justNow": "अभी-अभी",
+  "minutesAgo": "{{count}} मि पहले",
+  "hoursAgo": "{{count}} घं पहले",
+  "daysAgo": "{{count}} दि पहले"
+}

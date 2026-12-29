@@ -1,0 +1,41 @@
+{
+  "title": "سیٹنگز",
+  "languageSection": {
+    "title": "ایپ زبان",
+    "subtitle": "سٲری مینو تہٕ بٹن گژھن فوراً تبدیل",
+    "currentLabel": "ژورمٕژ زبان",
+    "changeBtn": "زبان بدلٲوِو"
+  },
+  "languagePicker": {
+    "badge": "۲۲ ہندوستٲنؠ زبانہٕ + انگریزی",
+    "firstLaunchTitle": "پنٕنؠ زبان ژٲرِو",
+    "firstLaunchSubtitle": "سۄ زبان ژٲرِو یۄس پرنس منٛز آسان آسہِ۔ پروفائلس منٛز ہٮ۪کِو کُنہِ تہِ وقتہٕ بدلٲوِتھ۔",
+    "modalTitle": "زبان ژٲرِو",
+    "searchPh": "زبان ژھانٛڈِو (کٲشُر، हिन्दी، English...)",
+    "allLanguagesCount": "{{count}} منظور زبانہٕ",
+    "selectedBadge": "ژورمُت",
+    "continueBtn": "{{language}} منٛز برونٛہہ پٔکِو",
+    "noteText": "سٲری ۲۲ تسلیم شدٕ ہندوستٲنؠ زبانہٕ تہٕ انگریزی شامل۔"
+  },
+  "preferences": {
+    "title": "ترجیح تہٕ الرٹ",
+    "pushTitle": "نوکری تہٕ پیشکش اطلاع",
+    "pushSubtitle": "درخواستن تہٕ براہ راست پیشکشن پؠٹھ فوراً اپ ڈیٹ حٲصل کٔرِو",
+    "locationTitle": "جاے تہٕ سفر دائرٕ",
+    "locationSubtitle": "{{mode}} • زیادٕ {{km}} کِلوٗمیٖٹر",
+    "manageLocationBtn": "پروفائلس منٛز بدلٲوِو",
+    "jobAlerts": "فوری شفٹ تہٕ روزانہ نوکری الرٹ",
+    "preferredCity": "پسندیدہ کامہِ ہُند شہر"
+  },
+  "security": {
+    "title": "اکاؤنٹ تہٕ حفاظت",
+    "updateEmailBtn": "ای میل اپ ڈیٹ کٔرِو",
+    "emailLabel": "ای میل پتہٕ",
+    "changePasswordBtn": "پاس ورڈ بدلٲوِو"
+  },
+  "about": {
+    "title": "ایپ جانکاری",
+    "versionLabel": "ورژن",
+    "supportBtn": "مدد سۭتؠ رابطہٕ"
+  }
+}

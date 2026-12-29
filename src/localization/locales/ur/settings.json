@@ -1,0 +1,41 @@
+{
+  "title": "سیٹنگز",
+  "languageSection": {
+    "title": "ایپ کی زبان",
+    "subtitle": "تمام مینو اور بٹن فوراً تبدیل ہو جاتے ہیں",
+    "currentLabel": "منتخب زبان",
+    "changeBtn": "زبان بدلیں"
+  },
+  "languagePicker": {
+    "badge": "22 ہندوستانی زبانیں + انگریزی",
+    "firstLaunchTitle": "اپنی زبان منتخب کریں",
+    "firstLaunchSubtitle": "وہ زبان منتخب کریں جو پڑھنے میں آسان ہو۔ آپ اسے پروفائل سے کسی بھی وقت بدل سکتے ہیں۔",
+    "modalTitle": "زبان منتخب کریں",
+    "searchPh": "زبان تلاش کریں (اردو، हिन्दी، English...)",
+    "allLanguagesCount": "{{count}} تعاون یافتہ زبانیں",
+    "selectedBadge": "منتخب شدہ",
+    "continueBtn": "{{language}} میں جاری رکھیں",
+    "noteText": "تمام 22 تسلیم شدہ ہندوستانی زبانیں اور انگریزی شامل ہیں۔"
+  },
+  "preferences": {
+    "title": "ترجیحات اور الرٹس",
+    "pushTitle": "نوکری اور پیشکش کی اطلاعات",
+    "pushSubtitle": "درخواستوں اور براہ راست پیشکشوں پر فوری اپ ڈیٹس پائیں",
+    "locationTitle": "مقام اور سفر کا دائرہ",
+    "locationSubtitle": "{{mode}} • زیادہ سے زیادہ {{km}} کلومیٹر",
+    "manageLocationBtn": "پروفائل میں بدلیں",
+    "jobAlerts": "فوری شفٹ اور روزانہ ملازمت کی اطلاعات",
+    "preferredCity": "پسندیدہ کام کا شہر"
+  },
+  "security": {
+    "title": "اکاؤنٹ اور سیکیورٹی",
+    "updateEmailBtn": "ای میل اپ ڈیٹ کریں",
+    "emailLabel": "ای میل پتہ",
+    "changePasswordBtn": "پاس ورڈ بدلیں"
+  },
+  "about": {
+    "title": "ایپ کی معلومات",
+    "versionLabel": "ورژن",
+    "supportBtn": "سپورٹ سے رابطہ کریں"
+  }
+}

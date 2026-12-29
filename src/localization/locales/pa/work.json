@@ -1,0 +1,53 @@
+{
+  "title": "ਮੇਰਾ ਕੰਮ",
+  "subtitle": "ਸਿੱਧੀਆਂ ਪੇਸ਼ਕਸ਼ਾਂ, ਚੱਲ ਰਿਹਾ ਕੰਮ ਅਤੇ ਇਤਿਹਾਸ",
+  "tabs": {
+    "offers": "ਸਿੱਧੀਆਂ ਪੇਸ਼ਕਸ਼ਾਂ",
+    "current": "ਮੌਜੂਦਾ ਕੰਮ",
+    "history": "ਕੰਮ ਦਾ ਇਤਿਹਾਸ",
+    "upcoming": "ਆਉਣ ਵਾਲੇ"
+  },
+  "offers": {
+    "emptyTitle": "ਹਜੇ ਕੋਈ ਸਿੱਧੀ ਪੇਸ਼ਕਸ਼ ਨਹੀਂ",
+    "emptySubtitle": "ਤੁਹਾਡੀ ਪ੍ਰੋਫ਼ਾਈਲ ਪਸੰਦ ਕਰਨ ਵਾਲੀਆਂ ਕੰਪਨੀਆਂ ਇੱਥੇ ਸਿੱਧੀਆਂ ਪੇਸ਼ਕਸ਼ਾਂ ਭੇਜ ਸਕਦੀਆਂ ਹਨ।",
+    "workSite": "ਕੰਮ ਵਾਲੀ ਥਾਂ",
+    "reportingInfo": "ਰਿਪੋਰਟਿੰਗ ਵੇਰਵਾ",
+    "supervisorNote": "ਕੰਪਨੀ ਦਾ ਸੁਨੇਹਾ",
+    "offeredPay": "ਪੇਸ਼ ਕੀਤੀ ਤਨਖਾਹ",
+    "receivedOn": "ਮਿਲੀ: {{date}}",
+    "startDate": "ਸ਼ੁਰੂ ਹੋਣ ਦੀ ਮਿਤੀ",
+    "expiresOn": "ਮਿਆਦ: {{date}}",
+    "acceptBtn": "ਪੇਸ਼ਕਸ਼ ਮਨਜ਼ੂਰ ਕਰੋ",
+    "declineBtn": "ਇਨਕਾਰ ਕਰੋ",
+    "messagesBtn": "ਕੰਪਨੀ ਨਾਲ ਗੱਲਬਾਤ",
+    "callBtn": "ਕਾਲ ਕਰੋ",
+    "acceptConfirmTitle": "ਪੇਸ਼ਕਸ਼ ਮਨਜ਼ੂਰ ਕਰਨੀ ਹੈ?",
+    "acceptConfirmMsg": "{{company}} ਵਿੱਚ {{title}} ਨੂੰ ਮਨਜ਼ੂਰ ਕਰਨ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ?",
+    "declineConfirmTitle": "ਪੇਸ਼ਕਸ਼ ਰੱਦ ਕਰਨੀ ਹੈ?",
+    "declineConfirmMsg": "ਕੀ ਤੁਸੀਂ {{company}} ਦੀ ਇਹ ਪੇਸ਼ਕਸ਼ ਰੱਦ ਕਰਨੀ ਚਾਹੁੰਦੇ ਹੋ?",
+    "acceptedMsg": "ਪੇਸ਼ਕਸ਼ ਮਨਜ਼ੂਰ ਹੋ ਗਈ!",
+    "declinedMsg": "ਪੇਸ਼ਕਸ਼ ਰੱਦ ਕਰ ਦਿੱਤੀ ਗਈ।",
+    "actionFailed": "ਸਥਿਤੀ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕੀ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "loadMoreBtn": "ਹੋਰ ਪੇਸ਼ਕਸ਼ਾਂ ਵੇਖੋ"
+  },
+  "current": {
+    "emptyTitle": "ਕੋਈ ਚੱਲ ਰਿਹਾ ਕੰਮ ਨਹੀਂ",
+    "emptySubtitle": "ਮਨਜ਼ੂਰ ਪੇਸ਼ਕਸ਼ਾਂ ਅਤੇ ਮਿਲੀਆਂ ਨੌਕਰੀਆਂ ਇੱਥੇ ਦਿਸਣਗੀਆਂ।",
+    "emptyStage": "ਇਸ ਪੜਾਅ ਵਿੱਚ ਕੋਈ ਨੌਕਰੀ ਨਹੀਂ ਹੈ।",
+    "payRate": "ਤਨਖਾਹ ਦਰ",
+    "shiftTime": "ਸ਼ਿਫ਼ਟ ਸਮਾਂ",
+    "supervisor": "ਸੁਪਰਵਾਈਜ਼ਰ",
+    "completedBadge": "ਮੁਕੰਮਲ",
+    "startedLabel": "ਸ਼ੁਰੂ: {{date}}",
+    "startsLabel": "ਸ਼ੁਰੂ ਹੋਵੇਗਾ: {{date}}",
+    "regularShift": "ਨਿਯਮਿਤ ਸ਼ਿਫ਼ਟ",
+    "employerContact": "ਸਾਈਟ ਸੰਪਰਕ",
+    "viewDetails": "ਵੇਰਵੇ",
+    "messagesBtn": "ਸੁਨੇਹੇ",
+    "callBtn": "ਕਾਲ"
+  },
+  "history": {
+    "emptyTitle": "ਹਜੇ ਕੋਈ ਪੂਰਾ ਹੋਇਆ ਕੰਮ ਨਹੀਂ",
+    "emptySubtitle": "ਮੁਕੰਮਲ ਹੋਏ ਕੰਮ ਇੱਥੇ ਦਰਜ ਹੋਣਗੇ।"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "ಸೆಟ್ಟಿಂಗ್ಸ್",
+  "languageSection": {
+    "title": "ಆಪ್ ಭಾಷೆ",
+    "subtitle": "ಎಲ್ಲಾ ಮೆನುಗಳು ಮತ್ತು ಬಟನ್‌ಗಳು ತಕ್ಷಣ ಬದಲಾಗುತ್ತವೆ",
+    "currentLabel": "ಆಯ್ಕೆಮಾಡಿದ ಭಾಷೆ",
+    "changeBtn": "ಭಾಷೆ ಬದಲಿಸಿ"
+  },
+  "languagePicker": {
+    "badge": "22 ಭಾರತೀಯ ಭಾಷೆಗಳು + ಇಂಗ್ಲಿಷ್",
+    "firstLaunchTitle": "ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ",
+    "firstLaunchSubtitle": "ಓದಲು ಸುಲಭವಾದ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ. ಪ್ರೊಫೈಲ್‌ನಿಂದ ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಿಸಬಹುದು.",
+    "modalTitle": "ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ",
+    "searchPh": "ಭಾಷೆ ಹುಡುಕಿ (ಕನ್ನಡ, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} ಬೆಂಬಲಿತ ಭಾಷೆಗಳು",
+    "selectedBadge": "ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
+    "continueBtn": "{{language}} ನಲ್ಲಿ ಮುಂದುವರಿಸಿ",
+    "noteText": "ಎಲ್ಲಾ 22 ಅಧಿಕೃತ ಭಾರತೀಯ ಭಾಷೆಗಳು ಮತ್ತು ಇಂಗ್ಲಿಷ್ ಬೆಂಬಲಿತ."
+  },
+  "preferences": {
+    "title": "ಆದ್ಯತೆಗಳು & ಎಚ್ಚರಿಕೆಗಳು",
+    "pushTitle": "ಉದ್ಯೋಗ & ಆಫರ್ ಸೂಚನೆಗಳು",
+    "pushSubtitle": "ಅರ್ಜಿಗಳು ಮತ್ತು ನೇರ ಆಫರ್‌ಗಳ ಮೇಲೆ ತಕ್ಷಣ ಅಪ್‌ಡೇಟ್ ಪಡೆಯಿರಿ",
+    "locationTitle": "ಸ್ಥಳ & ಪ್ರಯಾಣ ಮಿತಿ",
+    "locationSubtitle": "{{mode}} • ಗರಿಷ್ಠ {{km}} ಕಿ.ಮೀ",
+    "manageLocationBtn": "ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಬದಲಿಸಿ",
+    "jobAlerts": "ತುರ್ತು ಶಿಫ್ಟ್ ಮತ್ತು ದೈನಂದಿನ ಉದ್ಯೋಗ ಎಚ್ಚರಿಕೆಗಳು",
+    "preferredCity": "ಆದ್ಯತೆಯ ಕೆಲಸದ ನಗರ"
+  },
+  "security": {
+    "title": "ಖಾತೆ & ಭದ್ರತೆ",
+    "updateEmailBtn": "ಇಮೇಲ್ ವಿಳಾಸ ನವೀಕರಿಸಿ",
+    "emailLabel": "ಇಮೇಲ್ ವಿಳಾಸ",
+    "changePasswordBtn": "ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ"
+  },
+  "about": {
+    "title": "ಆಪ್ ಮಾಹಿತಿ",
+    "versionLabel": "ಆವೃತ್ತಿ",
+    "supportBtn": "ಬೆಂಬಲ ತಂಡ ಸಂಪರ್ಕಿಸಿ"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "सेतिं",
+  "languageSection": {
+    "title": "एपनि राव",
+    "subtitle": "गासै मेनु आरो बतनफोरा खामखामैनो सोलायो",
+    "currentLabel": "सायखनाय राव",
+    "changeBtn": "राव सोलाय"
+  },
+  "languagePicker": {
+    "badge": "२२ भारतारि राव + इंराजि",
+    "firstLaunchTitle": "नोंथांनि राव सायख",
+    "firstLaunchSubtitle": "फरायनो गोरोबनाय रावखौ सायख। प्रफाइलनिफ्राय जेब्लाबो सोलायनो हागोन।",
+    "modalTitle": "राव सायख",
+    "searchPh": "राव नागिर (बड़ो, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} मदद होनाय राव",
+    "selectedBadge": "सायखबाय",
+    "continueBtn": "{{language}} आव दावगा लां",
+    "noteText": "गासै २२ गनायथि भारतारि राव आरो इंराजि मदद दं।"
+  },
+  "preferences": {
+    "title": "पसन आरो अलर्ट",
+    "pushTitle": "साख्रि आरो अफर मिथिहोनाय",
+    "pushSubtitle": "आरज आरो थोंजों अफरफोराव थाबैनो आपदेत मोन",
+    "locationTitle": "जायगा आरो दावबाय सिमा",
+    "locationSubtitle": "{{mode}} • बांसिन {{km}} कि.मि.",
+    "manageLocationBtn": "प्रफाइलाव सोलाय",
+    "jobAlerts": "गोख्रै सिफ्त आरो सानफ्रोमबो साख्रि अलार्ट",
+    "preferredCity": "सायखनाय हाबा नोगोर"
+  },
+  "security": {
+    "title": "एकाउन्ट आरो रैखाथि",
+    "updateEmailBtn": "इमेइल आपदेत खालाम",
+    "emailLabel": "इमेइल थं",
+    "changePasswordBtn": "पासवर्ड सोलाय"
+  },
+  "about": {
+    "title": "एप खौरां",
+    "versionLabel": "भार्सन",
+    "supportBtn": "मददजों सोमोन्दो खालाम"
+  }
+}

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import {
   Bookmark,
   CircleCheck,
@@ -13,14 +14,15 @@ import {
   MapPin,
   ShieldCheck,
 } from 'lucide-react-native';
-import { CityName, JobListing } from '@/types';
+import { JobListing } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 import { useApp } from '@/context/AppContext';
 import {
-  CATEGORY_LABELS,
-  CITY_LABELS,
-  SHIFT_LABELS,
-} from '@/i18n/translations';
+  formatLocalizedNumber,
+  i18n,
+  translateCategory,
+  translateShift,
+} from '@/localization';
 import { CategoryIcon } from './CategoryIcon';
 
 interface JobCardProps {
@@ -35,7 +37,7 @@ export const formatSalaryRange = (
   perDayText: string,
 ): string => {
   if (job.salaryMin <= 0 && job.salaryMax <= 0) {
-    return 'As per company norms';
+    return i18n.t('common:labels.asPerCompanyNorms');
   }
   const suffix = job.salaryPeriod === 'day' ? perDayText : perMonthText;
   if (job.salaryMin === job.salaryMax || job.salaryMin <= 0) {
@@ -52,19 +54,19 @@ export const JobCard: React.FC<JobCardProps> = ({
   onPress,
   compact = false,
 }) => {
-  const { language, t, isJobSaved, toggleSaveJob, hasAppliedToJob } = useApp();
+  const { t } = useTranslation('common');
+  const { language, isJobSaved, toggleSaveJob, hasAppliedToJob } = useApp();
   const saved = isJobSaved(job.id) || Boolean(job.isSaved);
   const applied = hasAppliedToJob(job.id) || Boolean(job.isApplied);
 
-  const title = language === 'hi' ? job.titleHi : job.titleEn;
-  const company = language === 'hi' ? job.companyHi : job.companyEn;
-  const area = language === 'hi' ? job.areaHi : job.areaEn;
-  const cityLabel =
-    CITY_LABELS[language][job.city as CityName] || job.city || '';
+  const title = job.titleEn || job.titleHi;
+  const company = job.companyEn || job.companyHi;
+  const area = job.areaEn || job.areaHi;
+  const cityLabel = job.city || '';
   const categoryLabel =
-    job.tradeCategory || CATEGORY_LABELS[language][job.category];
-  const shiftLabel = SHIFT_LABELS[language][job.shift];
-  const experience = language === 'hi' ? job.experienceHi : job.experienceEn;
+    translateCategory(job.tradeCategory) || translateCategory(job.category);
+  const shiftLabel = translateShift(job.shift);
+  const experience = job.experienceEn || job.experienceHi;
   const locationText =
     area && cityLabel && area.toLowerCase() !== cityLabel.toLowerCase()
       ? area.toLowerCase().includes(cityLabel.toLowerCase())
@@ -74,10 +76,10 @@ export const JobCard: React.FC<JobCardProps> = ({
 
   const postedLabel =
     job.postedDaysAgo === 0
-      ? t.common.today
+      ? t('labels.today')
       : job.postedDaysAgo === 1
-      ? t.common.yesterday
-      : `${job.postedDaysAgo} ${t.common.daysAgo}`;
+      ? t('labels.yesterday')
+      : `${formatLocalizedNumber(job.postedDaysAgo, language)} ${t('labels.daysAgo')}`;
 
   return (
     <Pressable
@@ -99,7 +101,7 @@ export const JobCard: React.FC<JobCardProps> = ({
             {job.verified && (
               <View style={styles.verifiedBadge}>
                 <ShieldCheck size={12} color={colors.status.successText} />
-                <Text style={styles.verifiedText}>{t.common.verified}</Text>
+                <Text style={styles.verifiedText}>{t('labels.verified')}</Text>
               </View>
             )}
           </View>
@@ -112,7 +114,7 @@ export const JobCard: React.FC<JobCardProps> = ({
           onPress={() => toggleSaveJob(job.id)}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           style={[styles.bookmarkBtn, saved && styles.bookmarkBtnActive]}
-          accessibilityLabel={saved ? t.common.saved : t.common.saveJob}
+          accessibilityLabel={saved ? t('actions.saved') : t('actions.saveJob')}
         >
           <Bookmark
             size={18}
@@ -126,7 +128,7 @@ export const JobCard: React.FC<JobCardProps> = ({
         <Text
           style={[styles.salaryText, compact && styles.salaryTextCompact]}
         >
-          {formatSalaryRange(job, t.common.perMonth, t.common.perDay)}
+          {formatSalaryRange(job, t('labels.perMonth'), t('labels.perDay'))}
         </Text>
         <Text style={styles.postedText}>{postedLabel}</Text>
       </View>
@@ -136,7 +138,9 @@ export const JobCard: React.FC<JobCardProps> = ({
           <MapPin size={14} color={colors.primary.DEFAULT} />
           <Text style={styles.detailChipText} numberOfLines={1}>
             {locationText || '—'}
-            {job.distanceKm != null ? ` (${job.distanceKm.toFixed(1)} km)` : ''}
+            {job.distanceKm != null
+              ? ` (${job.distanceKm.toFixed(1)} ${t('labels.km')})`
+              : ''}
           </Text>
         </View>
         <View style={styles.detailChip}>
@@ -162,7 +166,7 @@ export const JobCard: React.FC<JobCardProps> = ({
         {applied ? (
           <View style={styles.appliedPill}>
             <CircleCheck size={14} color={colors.status.successText} />
-            <Text style={styles.appliedPillText}>{t.common.applied}</Text>
+            <Text style={styles.appliedPillText}>{t('actions.applied')}</Text>
           </View>
         ) : (
           <TouchableOpacity
@@ -170,7 +174,7 @@ export const JobCard: React.FC<JobCardProps> = ({
             activeOpacity={0.85}
             style={styles.applyPill}
           >
-            <Text style={styles.applyPillText}>{t.common.applyNow}</Text>
+            <Text style={styles.applyPillText}>{t('actions.applyNow')}</Text>
           </TouchableOpacity>
         )}
       </View>

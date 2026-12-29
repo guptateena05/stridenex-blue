@@ -1,0 +1,53 @@
+{
+  "title": "মোৰ কাম",
+  "subtitle": "পোনপটীয়া অফাৰ, চলি থকা কাম আৰু ইতিহাস",
+  "tabs": {
+    "offers": "পোনপটীয়া অফাৰ",
+    "current": "বৰ্তমানৰ কাম",
+    "history": "কামৰ ইতিহাস",
+    "upcoming": "আগন্তুক"
+  },
+  "offers": {
+    "emptyTitle": "এতিয়াও কোনো পোনপটীয়া অফাৰ নাই",
+    "emptySubtitle": "আপোনাৰ প্ৰফাইল পচন্দ কৰা নিয়োগকৰ্তাই ইয়াত পোনপটীয়া অফাৰ পঠিয়াব পাৰে।",
+    "workSite": "কামৰ ঠাই",
+    "reportingInfo": "ৰিপৰ্টিং তথ্য",
+    "supervisorNote": "নিয়োগকৰ্তাৰ বাৰ্তা",
+    "offeredPay": "প্ৰস্তাৱিত দৰমহা",
+    "receivedOn": "প্ৰাপ্ত: {{date}}",
+    "startDate": "আৰম্ভণি তাৰিখ",
+    "expiresOn": "ম্যাদ উকলা: {{date}}",
+    "acceptBtn": "অফাৰ গ্ৰহণ কৰক",
+    "declineBtn": "নাকচ কৰক",
+    "messagesBtn": "নিয়োগকৰ্তাৰ সৈতে চাট",
+    "callBtn": "কল কৰক",
+    "acceptConfirmTitle": "অফাৰ গ্ৰহণ কৰিব নেকি?",
+    "acceptConfirmMsg": "{{company}} ত {{title}} গ্ৰহণ নিশ্চিত কৰক।",
+    "declineConfirmTitle": "অফাৰ নাকচ কৰিব নেকি?",
+    "declineConfirmMsg": "আপুনি {{company}} ৰ এই অফাৰ নাকচ কৰিব বিচাৰে নেকি?",
+    "acceptedMsg": "চাকৰি অফাৰ গ্ৰহণ কৰা হ’ল!",
+    "declinedMsg": "চাকৰি অফাৰ নাকচ কৰা হ’ল।",
+    "actionFailed": "স্থিতি আপডেট কৰিব পৰা নগ’ল। পুনৰ চেষ্টা কৰক।",
+    "loadMoreBtn": "আৰু অফাৰ চাওক"
+  },
+  "current": {
+    "emptyTitle": "বৰ্তমান কোনো সক্ৰিয় কাম নাই",
+    "emptySubtitle": "গ্ৰহণ কৰা অফাৰ আৰু পোৱা চাকৰি ইয়াত দেখা যাব।",
+    "emptyStage": "এই স্তৰত কোনো চাকৰি নাই।",
+    "payRate": "দৰমহাৰ হাৰ",
+    "shiftTime": "শ্বিফ্টৰ সময়",
+    "supervisor": "ছুপাৰভাইজাৰ",
+    "completedBadge": "সম্পূৰ্ণ",
+    "startedLabel": "আৰম্ভ: {{date}}",
+    "startsLabel": "আৰম্ভ হ’ব: {{date}}",
+    "regularShift": "নিয়মীয়া শ্বিফ্ট",
+    "employerContact": "ছাইট যোগাযোগ",
+    "viewDetails": "বিৱৰণ",
+    "messagesBtn": "বাৰ্তা",
+    "callBtn": "কল"
+  },
+  "history": {
+    "emptyTitle": "এতিয়াও কোনো সম্পূৰ্ণ কামৰ ইতিহাস নাই",
+    "emptySubtitle": "সম্পূৰ্ণ হোৱা কামবোৰ ইয়াত সংৰক্ষিত হ’ব।"
+  }
+}

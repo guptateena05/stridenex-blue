@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "اليڪٽريشن",
+    "plumber": "پلمبر",
+    "driver": "ڊرائيور",
+    "construction": "تعميراتي ورڪر",
+    "delivery": "ڊليوري ۽ لاجسٽڪس",
+    "security": "سيڪيورٽي گارڊ",
+    "factory": "فيڪٽري ۽ CNC",
+    "housekeeping": "هائوس ڪيپنگ",
+    "painter": "پينٽر",
+    "helper": "هيلپر",
+    "welder": "ويلڊر",
+    "carpenter": "واڍو",
+    "fitter": "فٽر ۽ اسيمبلي",
+    "hvac": "HVAC ٽيڪنيشن",
+    "maintenance": "مرمت ورڪر",
+    "warehouse": "گودام ۽ پيڪنگ",
+    "quality": "ڪوالٽي انسپيڪٽر",
+    "crane": "ڪرين ۽ هيوي آپريٽر"
+  },
+  "tradeCodes": {
+    "CIVL": "سول ۽ واڍو",
+    "DRVR": "ڪمرشل ڊرائيور",
+    "CRNE": "ڪرين آپريٽر",
+    "ELEC": "اليڪٽريشن",
+    "FITR": "فٽر ۽ اسيمبلي",
+    "HELP": "سائيٽ هيلپر",
+    "HVAC": "HVAC ٽيڪنيشن",
+    "LOGI": "ڊليوري ۽ لاجسٽڪس",
+    "MNTN": "مينٽيننس ٽيڪنيشن",
+    "CNC": "CNC ۽ فيڪٽري آپريٽر",
+    "PLMB": "پلمبر",
+    "QUAL": "ڪوالٽي انسپيڪٽر",
+    "SAFE": "سيڪيورٽي ۽ سيفٽي",
+    "WHSE": "ويئرهائوس ۽ پيڪنگ",
+    "WELD": "ويلڊر"
+  },
+  "statuses": {
+    "Applied": "درخواست ڏنل",
+    "Submitted": "جمع ٿيل",
+    "Under Review": "جائزي هيٺ",
+    "Shortlisted": "شارٽ لسٽ",
+    "Interview": "انٽرويو",
+    "Interview Scheduled": "انٽرويو مقرر",
+    "Selected": "چونڊيل",
+    "Hired": "ملازمت ملي",
+    "Offered": "آڇ ملي",
+    "Rejected": "رد ٿيل",
+    "Withdrawn": "واپس ورتل",
+    "Pending": "التوا ۾",
+    "Accepted": "قبول ٿيل",
+    "Declined": "انڪار",
+    "Site Trial / Call": "سائيٽ ٽرائل / ڪال",
+    "Offer": "آڇ"
+  },
+  "directRequestStatuses": {
+    "Sent": "نئين آڇ",
+    "Pending": "التوا ۾",
+    "Accepted": "قبول",
+    "Declined": "انڪار",
+    "Expired": "ختم",
+    "Cancelled": "رد",
+    "Completed": "مڪمل"
+  },
+  "workStages": {
+    "Applied": "درخواست ڏنل",
+    "Shortlisted": "شارٽ لسٽ",
+    "Selected": "چونڊيل",
+    "Offered": "آڇ",
+    "Accepted": "قبول",
+    "Working": "ڪم جاري",
+    "Completed": "مڪمل"
+  },
+  "shifts": {
+    "Day Shift": "ڏينهن جي شفٽ",
+    "Night Shift": "رات جي شفٽ",
+    "Rotational Shift": "بدلجندڙ شفٽ",
+    "day": "ڏينهن جي شفٽ",
+    "night": "رات جي شفٽ",
+    "rotational": "بدلجندڙ شفٽ",
+    "flexible": "لچڪدار شفٽ"
+  },
+  "availability": {
+    "Immediately Available": "فوري دستياب",
+    "Within 7 Days": "7 ڏينهن ۾",
+    "Within 15 Days": "15 ڏينهن ۾",
+    "Within 30 Days": "30 ڏينهن ۾",
+    "Not Available": "دستياب ناهي"
+  },
+  "payUnits": {
+    "Per Month": "مهينيوار",
+    "Per Day": "روزانو",
+    "Per Hour": "في ڪلاڪ",
+    "Per Week": "هفتيوار"
+  },
+  "docVerification": {
+    "Unverified": "غير تصديق ٿيل",
+    "Pending": "التوا ۾",
+    "Pending Review": "جائزي هيٺ",
+    "Verified": "تصديق ٿيل",
+    "Rejected": "رد ٿيل"
+  },
+  "docTypes": {
+    "ID Proof": "سڃاڻپ ڪارڊ (ID)",
+    "ITI Certificate": "ITI سرٽيفڪيٽ",
+    "Police Verification": "پوليس تصديق",
+    "Driving / Forklift License": "ڊرائيونگ / فورڪ لفٽ لائسنس",
+    "Other": "ٻيو"
+  },
+  "proficiency": {
+    "Beginner": "شروعاتي",
+    "Intermediate": "وچولي",
+    "Expert": "ماهر"
+  },
+  "employmentStatus": {
+    "Currently Working": "في الحال ڪم ڪندڙ",
+    "Past Job": "اڳوڻي نوڪري"
+  },
+  "ticketPriority": {
+    "Low": "گهٽ",
+    "Medium": "وچولي",
+    "High": "وڌيڪ",
+    "Urgent": "فوري"
+  },
+  "ticketStatus": {
+    "Open": "کليل",
+    "In Progress": "جاري",
+    "Resolved": "حل ٿيل",
+    "Closed": "بند"
+  }
+}

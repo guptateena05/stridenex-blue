@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "નમસ્તે",
+  "greeting": "નમસ્તે, {{name}}",
+  "greetingGuest": "નમસ્તે!",
+  "readyToWork": "આજે કામ શોધવા તૈયાર",
+  "subtitle": "તમારી નજીક ચકાસાયેલ બ્લુ-કોલર નોકરીઓ શોધો",
+  "searchBarPh": "ઇલેક્ટ્રિશિયન, ડ્રાઇવર, વેલ્ડર નોકરી શોધો...",
+  "locationBannerGps": "GPS સક્રિય • {{km}} કિમીની અંદર",
+  "locationBannerCity": "{{city}} • {{km}} કિમીની અંદર",
+  "locationUpdate": "બદલો",
+  "quickStats": {
+    "matchingJobs": "મેળ ખાતી નોકરીઓ",
+    "applied": "અરજીઓ",
+    "saved": "સાચવેલ",
+    "pendingOffers": "બાકી ઓફર્સ",
+    "unreadAlerts": "ન વાંચેલા એલર્ટ"
+  },
+  "quickActions": {
+    "title": "ઝડપી વિકલ્પો",
+    "findJobs": "નોકરીઓ શોધો",
+    "savedJobs": "સાચવેલ નોકરીઓ",
+    "myApps": "મારી અરજીઓ",
+    "myWork": "મારું કામ",
+    "profile": "મારી પ્રોફાઇલ",
+    "help": "મદત અને સહાય"
+  },
+  "sections": {
+    "categories": "કામના વિભાગો",
+    "seeAll": "બધું જુઓ",
+    "nearbyJobs": "નજીકની નોકરીઓ",
+    "nearbySubtitle": "તમારા સ્થાનથી {{km}} કિમીની અંદરની નોકરીઓ",
+    "recommended": "તમારા માટે ભલામણ કરેલ",
+    "recommendedSubtitle": "તમારા કામ અને કુશળતા મુજબ",
+    "recentJobs": "તાજેતરની નોકરીઓ",
+    "recentNotifications": "તાજેતરની સૂચનાઓ"
+  },
+  "empty": {
+    "noNearby": "{{km}} કિમીની અંદર કોઈ નોકરી મળી નથી. પ્રોફાઇલમાં અંતર વધારો અથવા બધી નોકરીઓ જુઓ.",
+    "noRecommended": "વ્યક્તિગત ભલામણો માટે પ્રોફાઇલમાં તમારું કામ અને કુશળતા ઉમેરો.",
+    "browseAllBtn": "બધી નોકરીઓ જુઓ"
+  },
+  "badges": {
+    "withinKm": "{{km}} કિમી દૂર",
+    "verifiedEmployer": "ચકાસાયેલ"
+  }
+}

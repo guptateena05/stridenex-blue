@@ -1,0 +1,21 @@
+{
+  "title": "ਸੂਚਨਾਵਾਂ",
+  "markAllRead": "ਸਭ ਪੜ੍ਹੇ ਹੋਏ ਕਰੋ",
+  "markingAll": "ਅੱਪਡੇਟ ਹੋ ਰਿਹਾ ਹੈ...",
+  "allCaughtUp": "ਸਭ ਪੜ੍ਹ ਲਿਆ ਗਿਆ",
+  "unreadLabel": "ਨਾ ਪੜ੍ਹੇ",
+  "filters": {
+    "all": "ਸਭ",
+    "unread": "ਨਾ ਪੜ੍ਹੇ",
+    "jobs": "ਨੌਕਰੀਆਂ",
+    "requests": "ਪੇਸ਼ਕਸ਼ਾਂ ਤੇ ਚੈਟ"
+  },
+  "emptyTitle": "ਹਜੇ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ",
+  "emptySubtitle": "ਨੌਕਰੀ ਦੀਆਂ ਸੂਚਨਾਵਾਂ, ਅਰਜ਼ੀ ਅੱਪਡੇਟ ਅਤੇ ਸਿੱਧੀਆਂ ਪੇਸ਼ਕਸ਼ਾਂ ਇੱਥੇ ਦਿਸਣਗੀਆਂ।",
+  "emptyUnread": "ਕੋਈ ਨਾ ਪੜ੍ਹੀ ਸੂਚਨਾ ਨਹੀਂ!",
+  "loadMoreBtn": "ਹੋਰ ਸੂਚਨਾਵਾਂ ਵੇਖੋ",
+  "justNow": "ਹੁਣੇ",
+  "minutesAgo": "{{count}} ਮਿ. ਪਹਿਲਾਂ",
+  "hoursAgo": "{{count}} ਘੰ. ਪਹਿਲਾਂ",
+  "daysAgo": "{{count}} ਦਿ. ਪਹਿਲਾਂ"
+}

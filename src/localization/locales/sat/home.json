@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "ᱡᱚᱦᱟᱨ",
+  "greeting": "ᱡᱚᱦᱟᱨ, {{name}}",
+  "greetingGuest": "ᱡᱚᱦᱟᱨ!",
+  "readyToWork": "ᱛᱮᱦᱮᱧ ᱠᱟᱹᱢᱤ ᱥᱮᱸᱫᱽᱨᱟ ᱞᱟᱹᱜᱤᱫ ᱥᱟᱯᱲᱟᱣ",
+  "subtitle": "ᱟᱢ ᱥᱩᱨ ᱨᱮ ᱯᱚᱨᱛᱚᱱ ᱟᱠᱟᱱ ᱠᱟᱹᱢᱤ ᱥᱮᱸᱫᱽᱨᱟᱭ ᱢᱮ",
+  "searchBarPh": "ᱤᱞᱮᱠᱴᱨᱤᱥᱤᱭᱟᱱ, ᱰᱨᱟᱭᱵᱷᱟᱨ, ᱣᱮᱞᱰᱟᱨ ᱠᱟᱹᱢᱤ ᱥᱮᱸᱫᱽᱨᱟᱭ ᱢᱮ...",
+  "locationBannerGps": "GPS ᱪᱟᱹᱞᱩ ᱢᱮᱱᱟᱜᱼᱟ • {{km}} ᱠᱤ.ᱢᱤ. ᱵᱷᱤᱛᱤᱨ ᱨᱮ",
+  "locationBannerCity": "{{city}} • {{km}} ᱠᱤ.ᱢᱤ. ᱵᱷᱤᱛᱤᱨ ᱨᱮ",
+  "locationUpdate": "ᱵᱚᱫᱚᱞ ᱢᱮ",
+  "quickStats": {
+    "matchingJobs": "ᱡᱩᱲᱤ ᱠᱟᱹᱢᱤ",
+    "applied": "ᱟᱨᱡᱤ ᱠᱚ",
+    "saved": "ᱥᱟᱧᱪᱟᱣ ᱟᱠᱟᱱ",
+    "pendingOffers": "ᱛᱟᱺᱜᱤ ᱚᱯᱷᱟᱨ",
+    "unreadAlerts": "ᱵᱟᱝ ᱯᱟᱲᱦᱟᱣ ᱠᱷᱚᱵᱚᱨ"
+  },
+  "quickActions": {
+    "title": "ᱞᱚᱜᱚᱱ ᱦᱚᱨᱟ",
+    "findJobs": "ᱠᱟᱹᱢᱤ ᱥᱮᱸᱫᱽᱨᱟ",
+    "savedJobs": "ᱥᱟᱧᱪᱟᱣ ᱠᱟᱹᱢᱤ",
+    "myApps": "ᱤᱧᱟᱜ ᱟᱨᱡᱤ",
+    "myWork": "ᱤᱧᱟᱜ ᱠᱟᱹᱢᱤ",
+    "profile": "ᱤᱧᱟᱜ ᱯᱨᱳᱯᱷᱟᱭᱤᱞ",
+    "help": "ᱜᱚᱲᱚ"
+  },
+  "sections": {
+    "categories": "ᱠᱟᱹᱢᱤ ᱦᱟᱹᱴᱤᱧ ᱠᱚ",
+    "seeAll": "ᱡᱚᱛᱚ ᱧᱮᱞ ᱢᱮ",
+    "nearbyJobs": "ᱥᱩᱨ ᱨᱮᱱᱟᱜ ᱠᱟᱹᱢᱤ",
+    "nearbySubtitle": "ᱟᱢᱟᱜ ᱴᱷᱟᱶ ᱠᱷᱚᱱ {{km}} ᱠᱤ.ᱢᱤ. ᱵᱷᱤᱛᱤᱨ ᱨᱮᱱᱟᱜ ᱠᱟᱹᱢᱤ",
+    "recommended": "ᱟᱢ ᱞᱟᱹᱜᱤᱫ ᱥᱩᱯᱟᱨᱤᱥ",
+    "recommendedSubtitle": "ᱟᱢᱟᱜ ᱠᱟᱹᱢᱤ ᱟᱨ ᱦᱩᱱᱟᱹᱨ ᱞᱮᱠᱟᱛᱮ",
+    "recentJobs": "ᱱᱟᱣᱟ ᱠᱟᱹᱢᱤ ᱠᱚ",
+    "recentNotifications": "ᱱᱤᱛᱚᱜᱟᱜ ᱠᱷᱚᱵᱚᱨ"
+  },
+  "empty": {
+    "noNearby": "{{km}} ᱠᱤ.ᱢᱤ. ᱵᱷᱤᱛᱤᱨ ᱨᱮ ᱠᱟᱹᱢᱤ ᱵᱟᱝ ᱧᱟᱢ ᱞᱮᱱᱟ᱾ ᱯᱨᱳᱯᱷᱟᱭᱤᱞ ᱨᱮ ᱥᱟᱺᱜᱤᱧ ᱵᱟᱲᱦᱟᱣ ᱢᱮ ᱟᱨᱵᱟᱝ ᱡᱚᱛᱚ ᱠᱟᱹᱢᱤ ᱧᱮᱞ ᱢᱮ᱾",
+    "noRecommended": "ᱱᱟᱯᱟᱭ ᱥᱩᱯᱟᱨᱤᱥ ᱧᱟᱢ ᱞᱟᱹᱜᱤᱫ ᱯᱨᱳᱯᱷᱟᱭᱤᱞ ᱨᱮ ᱟᱢᱟᱜ ᱠᱟᱹᱢᱤ ᱟᱨ ᱦᱩᱱᱟᱹᱨ ᱥᱮᱞᱮᱫ ᱢᱮ᱾",
+    "browseAllBtn": "ᱡᱚᱛᱚ ᱠᱟᱹᱢᱤ ᱧᱮᱞ ᱢᱮ"
+  },
+  "badges": {
+    "withinKm": "{{km}} ᱠᱤ.ᱢᱤ. ᱥᱟᱺᱜᱤᱧ",
+    "verifiedEmployer": "ᱯᱚᱨᱛᱚᱱ ᱟᱠᱟᱱ"
+  }
+}

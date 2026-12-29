@@ -1,0 +1,41 @@
+{
+  "title": "సెట్టింగ్స్",
+  "languageSection": {
+    "title": "యాప్ భాష",
+    "subtitle": "అన్ని మెనూలు మరియు బటన్లు వెంటనే మారుతాయి",
+    "currentLabel": "ఎంచుకున్న భాష",
+    "changeBtn": "భాష మార్చు"
+  },
+  "languagePicker": {
+    "badge": "22 భారతీయ భాషలు + ఇంగ్లీష్",
+    "firstLaunchTitle": "మీ భాషను ఎంచుకోండి",
+    "firstLaunchSubtitle": "చదవడానికి సులభంగా ఉండే భాషను ఎంచుకోండి. ప్రొఫైల్ నుండి ఎప్పుడైనా మార్చుకోవచ్చు.",
+    "modalTitle": "భాషను ఎంచుకోండి",
+    "searchPh": "భాష వెతకండి (తెలుగు, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} మద్దతు ఉన్న భాషలు",
+    "selectedBadge": "ఎంచుకున్నది",
+    "continueBtn": "{{language}} లో కొనసాగండి",
+    "noteText": "అన్ని 22 అధికారిక భారతీయ భాషలు మరియు ఇంగ్లీష్ మద్దతు ఉంది."
+  },
+  "preferences": {
+    "title": "ప్రాధాన్యతలు & హెచ్చరికలు",
+    "pushTitle": "ఉద్యోగం & ఆఫర్ నోటిఫికేషన్లు",
+    "pushSubtitle": "దరఖాస్తులు మరియు నేరుగా ఆఫర్లపై తక్షణ అప్‌డేట్లు పొందండి",
+    "locationTitle": "లొకేషన్ & ప్రయాణ పరిధి",
+    "locationSubtitle": "{{mode}} • గరిష్టంగా {{km}} కి.మీ",
+    "manageLocationBtn": "ప్రొఫైల్‌లో మార్చు",
+    "jobAlerts": "అత్యవసర షిఫ్ట్ & రోజువారీ ఉద్యోగ అలర్ట్‌లు",
+    "preferredCity": "ఇష్టమైన పని నగరం"
+  },
+  "security": {
+    "title": "ఖాతా & భద్రత",
+    "updateEmailBtn": "ఇమెయిల్ అప్‌డేట్ చేయి",
+    "emailLabel": "ఇమెయిల్ చిరునామా",
+    "changePasswordBtn": "పాస్‌వర్డ్ మార్చు"
+  },
+  "about": {
+    "title": "యాప్ సమాచారం",
+    "versionLabel": "వెర్షన్",
+    "supportBtn": "సహాయాన్ని సంప్రదించండి"
+  }
+}

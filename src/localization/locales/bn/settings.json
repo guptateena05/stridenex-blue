@@ -1,0 +1,41 @@
+{
+  "title": "সেটিংস",
+  "languageSection": {
+    "title": "অ্যাপের ভাষা",
+    "subtitle": "সব মেনু ও বোতাম সাথে সাথে পরিবর্তিত হয়",
+    "currentLabel": "নির্বাচিত ভাষা",
+    "changeBtn": "ভাষা বদলান"
+  },
+  "languagePicker": {
+    "badge": "২২টি ভারতীয় ভাষা + ইংরেজি",
+    "firstLaunchTitle": "আপনার ভাষা বেছে নিন",
+    "firstLaunchSubtitle": "পড়তে সহজ এমন ভাষা নির্বাচন করুন। প্রোফাইল থেকে যেকোনো সময় এটি পরিবর্তন করতে পারবেন।",
+    "modalTitle": "ভাষা নির্বাচন করুন",
+    "searchPh": "ভাষা খুঁজুন (বাংলা, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} টি সমর্থিত ভাষা",
+    "selectedBadge": "নির্বাচিত",
+    "continueBtn": "{{language}}-তে এগিয়ে যান",
+    "noteText": "সকল ২২টি স্বীকৃত ভারতীয় ভাষা ও ইংরেজি সমর্থিত।"
+  },
+  "preferences": {
+    "title": "পছন্দ ও বিজ্ঞপ্তি",
+    "pushTitle": "চাকরি ও অফার বিজ্ঞপ্তি",
+    "pushSubtitle": "আবেদন ও সরাসরি অফারের তাৎক্ষণিক আপডেট পান",
+    "locationTitle": "অবস্থান ও যাতায়াত সীমা",
+    "locationSubtitle": "{{mode}} • সর্বোচ্চ {{km}} কিমি",
+    "manageLocationBtn": "প্রোফাইলে আপডেট করুন",
+    "jobAlerts": "জরুরি শিফট ও দৈনিক চাকরির সতর্কতা",
+    "preferredCity": "পছন্দের কাজের শহর"
+  },
+  "security": {
+    "title": "অ্যাকাউন্ট ও নিরাপত্তা",
+    "updateEmailBtn": "ইমেইল আপডেট করুন",
+    "emailLabel": "ইমেইল ঠিকানা",
+    "changePasswordBtn": "পাসওয়ার্ড পরিবর্তন"
+  },
+  "about": {
+    "title": "অ্যাপের তথ্য",
+    "versionLabel": "সংস্করণ",
+    "supportBtn": "সহায়তা কেন্দ্রে যোগাযোগ"
+  }
+}

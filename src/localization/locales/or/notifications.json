@@ -1,0 +1,21 @@
+{
+  "title": "ସୂଚନା",
+  "markAllRead": "ସବୁ ପଠିତ ଚିହ୍ନଟ କରନ୍ତୁ",
+  "markingAll": "ଅପଡେଟ୍ ହେଉଛି...",
+  "allCaughtUp": "ସବୁ ପଢ଼ା ହୋଇଛି",
+  "unreadLabel": "ଅପଠିତ",
+  "filters": {
+    "all": "ସବୁ",
+    "unread": "ଅପଠିତ",
+    "jobs": "ଚାକିରି",
+    "requests": "ଅଫର୍ ଓ ଚାଟ୍"
+  },
+  "emptyTitle": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସୂଚନା ନାହିଁ",
+  "emptySubtitle": "ଚାକିରି ସତର୍କତା, ଆବେଦନ ଅପଡେଟ୍ ଏବଂ ସିଧାସଳଖ ଅଫର୍ ଏଠାରେ ଦେଖାଯିବ।",
+  "emptyUnread": "କୌଣସି ଅପଠିତ ସୂଚନା ନାହିଁ!",
+  "loadMoreBtn": "ଆହୁରି ସୂଚନା ଦେଖନ୍ତୁ",
+  "justNow": "ଏବେ",
+  "minutesAgo": "{{count}} ମି. ତଳେ",
+  "hoursAgo": "{{count}} ଘ. ତଳେ",
+  "daysAgo": "{{count}} ଦି. ତଳେ"
+}

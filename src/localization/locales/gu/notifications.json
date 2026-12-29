@@ -1,0 +1,21 @@
+{
+  "title": "સૂચનાઓ",
+  "markAllRead": "બધું વાંચેલું કરો",
+  "markingAll": "અપડેટ થઈ રહ્યું છે...",
+  "allCaughtUp": "બધું વાંચી લીધું",
+  "unreadLabel": "ન વાંચેલા",
+  "filters": {
+    "all": "બધા",
+    "unread": "ન વાંચેલા",
+    "jobs": "નોકરીઓ",
+    "requests": "ઓફર્સ અને ચેટ"
+  },
+  "emptyTitle": "હજી કોઈ સૂચના નથી",
+  "emptySubtitle": "નોકરીની સૂચનાઓ, અરજી અપડેટ્સ અને સીધી ઓફર્સ અહીં દેખાશે.",
+  "emptyUnread": "કોઈ ન વાંચેલી સૂચના નથી!",
+  "loadMoreBtn": "વધુ સૂચનાઓ જુઓ",
+  "justNow": "હમણાં જ",
+  "minutesAgo": "{{count}} મિ. પહેલાં",
+  "hoursAgo": "{{count}} ક. પહેલાં",
+  "daysAgo": "{{count}} દિ. પહેલાં"
+}

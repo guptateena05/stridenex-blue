@@ -1,0 +1,41 @@
+{
+  "title": "Settings",
+  "languageSection": {
+    "title": "App Language",
+    "subtitle": "All menus and buttons update immediately",
+    "currentLabel": "Selected Language",
+    "changeBtn": "Change Language"
+  },
+  "languagePicker": {
+    "badge": "22 Indian Languages + English",
+    "firstLaunchTitle": "Choose Your Language",
+    "firstLaunchSubtitle": "Select a language you are comfortable reading. You can change this anytime from Profile.",
+    "modalTitle": "Select Language",
+    "searchPh": "Search language (English, हिन्दी, मराठी...)",
+    "allLanguagesCount": "{{count}} supported languages",
+    "selectedBadge": "Selected",
+    "continueBtn": "Continue in {{language}}",
+    "noteText": "Supports all 22 scheduled Indian languages and English."
+  },
+  "preferences": {
+    "title": "Preferences & Alerts",
+    "pushTitle": "Job & Offer Notifications",
+    "pushSubtitle": "Receive instant updates on applications and direct offers",
+    "locationTitle": "Location & Travel Radius",
+    "locationSubtitle": "{{mode}} • Max {{km}} km",
+    "manageLocationBtn": "Update in Profile",
+    "jobAlerts": "Urgent Shift & Daily Job Alerts",
+    "preferredCity": "Preferred Work City"
+  },
+  "security": {
+    "title": "Account & Security",
+    "updateEmailBtn": "Update Email Address",
+    "emailLabel": "Email Address",
+    "changePasswordBtn": "Change Password"
+  },
+  "about": {
+    "title": "App Information",
+    "versionLabel": "Version",
+    "supportBtn": "Contact Support"
+  }
+}

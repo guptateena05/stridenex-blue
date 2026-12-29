@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar,
   CheckSquare,
@@ -37,9 +38,13 @@ import {
 } from '@/types';
 import { useApp } from '@/context/AppContext';
 import {
-  DOC_VERIFICATION_LABELS,
-  STATUS_LABELS,
-} from '@/i18n/translations';
+  formatLocalizedNumber,
+  getActiveLanguage,
+  getIntlLocale,
+  translateDocType,
+  translateDocVerification,
+  translateStatus,
+} from '@/localization';
 import { pickUploadAsset } from '@/utils/filePicker';
 import { AppAlert } from '@/utils/appAlert';
 import { AuthorizedImage } from '@/components/AuthorizedImage';
@@ -68,11 +73,12 @@ const FILTER_OPTIONS: ReadonlyArray<'All' | BlueApplicationStatus> = [
 function formatDateTimeLabel(raw?: string | null): string {
   const clean = (raw || '').trim();
   if (!clean) return '—';
+  const locale = getIntlLocale(getActiveLanguage());
 
   if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
     const dt = new Date(`${clean}T00:00:00`);
     if (!Number.isNaN(dt.getTime())) {
-      return dt.toLocaleDateString('en-IN', {
+      return dt.toLocaleDateString(locale, {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -84,12 +90,12 @@ function formatDateTimeLabel(raw?: string | null): string {
   const normalized = clean.slice(0, 19).replace(' ', 'T');
   const dt = new Date(normalized);
   if (!Number.isNaN(dt.getTime())) {
-    const datePart = dt.toLocaleDateString('en-IN', {
+    const datePart = dt.toLocaleDateString(locale, {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
-    const timePart = dt.toLocaleTimeString('en-IN', {
+    const timePart = dt.toLocaleTimeString(locale, {
       hour: '2-digit',
       minute: '2-digit',
     });
@@ -167,9 +173,8 @@ const getDocBadgeStyle = (status: string) => {
 };
 
 export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
+  const { t } = useTranslation(['applications', 'jobs', 'profile', 'common']);
   const {
-    language,
-    t,
     authTokenHeader,
     jobs,
     userProfile,
@@ -255,10 +260,10 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
       setSelectedApp(full);
     } catch (err) {
       AppAlert.alert(
-        t.myApplications.title,
+        t('applications:title'),
         err instanceof Error
           ? err.message
-          : 'Could not load application details',
+          : t('common:errors.generic'),
       );
     } finally {
       setDetailLoading(false);
@@ -267,12 +272,15 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleWithdraw = (app: JobApplication) => {
     AppAlert.alert(
-      t.myApplications.withdrawConfirmTitle,
-      t.myApplications.withdrawConfirmBody,
+      t('applications:withdrawConfirmTitle'),
+      t('applications:withdrawConfirmMsg', {
+        title: app.jobTitle,
+        company: app.companyName,
+      }),
       [
-        { text: t.common.cancel, style: 'cancel' },
+        { text: t('common:actions.cancel'), style: 'cancel' },
         {
-          text: t.myApplications.withdrawBtn,
+          text: t('applications:withdrawBtn'),
           style: 'destructive',
           onPress: async () => {
             setWithdrawing(true);
@@ -291,10 +299,10 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
               );
             } catch (err) {
               AppAlert.alert(
-                t.myApplications.title,
+                t('applications:title'),
                 err instanceof Error
                   ? err.message
-                  : 'Failed withdrawing application',
+                  : t('applications:withdrawFailed'),
               );
             } finally {
               setWithdrawing(false);
@@ -311,8 +319,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
       if (asset) setExtraDocAsset(asset);
     } catch (err) {
       AppAlert.alert(
-        t.myApplications.shareDocsBtn,
-        err instanceof Error ? err.message : 'Could not pick file',
+        t('applications:shareDocsBtn'),
+        err instanceof Error ? err.message : t('profile:edit.errDocPick'),
       );
     }
   };
@@ -321,8 +329,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
     if (!selectedApp) return;
     if (shareLockerIds.length === 0 && !extraDocAsset) {
       AppAlert.alert(
-        t.myApplications.shareDocsBtn,
-        'Select at least one locker document or attach a file.',
+        t('applications:shareDocsBtn'),
+        t('applications:selectDocPrompt'),
       );
       return;
     }
@@ -349,8 +357,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
       setExtraDocAsset(null);
     } catch (err) {
       AppAlert.alert(
-        t.myApplications.shareDocsBtn,
-        err instanceof Error ? err.message : 'Failed sharing documents',
+        t('applications:shareDocsBtn'),
+        err instanceof Error ? err.message : t('common:errors.generic'),
       );
     } finally {
       setSharingDocs(false);
@@ -366,7 +374,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={`${t.myApplications.title} (${applications.length})`}
+        title={`${t('applications:title')} (${applications.length})`}
         onBack={() => navigation.goBack()}
       />
 
@@ -381,8 +389,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
             const active = filter === key;
             const label =
               key === 'All'
-                ? t.common.all
-                : STATUS_LABELS[language][key] || key;
+                ? t('common:labels.all')
+                : translateStatus(key);
             return (
               <TouchableOpacity
                 key={key}
@@ -455,7 +463,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                         <Text
                           style={[styles.statusText, { color: badge.text }]}
                         >
-                          {STATUS_LABELS[language][app.status] || app.status}
+                          {translateStatus(app.status)}
                         </Text>
                       </View>
                     </View>
@@ -474,14 +482,17 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                   <View style={styles.metaItem}>
                     <Calendar size={14} color={colors.text.muted} />
                     <Text style={styles.metaText}>
-                      {t.myApplications.appliedOn}:{' '}
-                      {formatDateTimeLabel(app.appliedAt)}
+                      {t('applications:appliedOn', {
+                        date: formatDateTimeLabel(app.appliedAt),
+                      })}
                     </Text>
                   </View>
                   <View style={styles.metaItem}>
                     <Paperclip size={14} color={colors.text.muted} />
                     <Text style={styles.metaText}>
-                      {app.sharedDocumentsCount} {t.myApplications.docsShared}
+                      {t('applications:sharedDocsCount', {
+                        count: app.sharedDocumentsCount,
+                      })}
                     </Text>
                   </View>
                 </View>
@@ -489,7 +500,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                 <View style={styles.footerRow}>
                   <Text style={styles.salaryText}>
                     {app.expectedPay
-                      ? `₹${Math.round(app.expectedPay).toLocaleString('en-IN')}`
+                      ? `₹${formatLocalizedNumber(Math.round(app.expectedPay))}`
                       : '—'}
                   </Text>
                   <View style={styles.footerActions}>
@@ -503,12 +514,12 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                         color={colors.primary.DEFAULT}
                       />
                       <Text style={styles.chatChipText}>
-                        {t.myApplications.messagesBtn}
+                        {t('applications:messagesBtn')}
                       </Text>
                     </TouchableOpacity>
                     <View style={styles.viewBtn}>
                       <Text style={styles.viewBtnText}>
-                        {t.common.viewDetails}
+                        {t('common:actions.viewDetails')}
                       </Text>
                       <ChevronRight size={15} color={colors.primary.DEFAULT} />
                     </View>
@@ -530,7 +541,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                   color={colors.primary.DEFAULT}
                 />
               ) : (
-                <Text style={styles.loadMoreBtnText}>Load More</Text>
+                <Text style={styles.loadMoreBtnText}>{t('applications:loadMoreBtn')}</Text>
               )}
             </TouchableOpacity>
           ) : null}
@@ -540,8 +551,8 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.emptyIcon}>
               <FileText size={34} color={colors.primary.DEFAULT} />
             </View>
-            <Text style={styles.emptyTitle}>{t.myApplications.emptyTitle}</Text>
-            <Text style={styles.emptySub}>{t.myApplications.emptySub}</Text>
+            <Text style={styles.emptyTitle}>{t('applications:emptyTitle')}</Text>
+            <Text style={styles.emptySub}>{t('applications:emptySubtitle')}</Text>
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('MainTabs', {
@@ -551,7 +562,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.browseBtn}
             >
               <Text style={styles.browseBtnText}>
-                {t.myApplications.browseBtn}
+                {t('applications:browseJobsBtn')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -609,7 +620,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                 <View style={styles.detailCard}>
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>
-                      {t.applySuccess.statusLabel}
+                      {t('jobs:success.statusLabel')}
                     </Text>
                     <View
                       style={[
@@ -628,8 +639,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                           { color: getStatusStyle(selectedApp.status).text },
                         ]}
                       >
-                        {STATUS_LABELS[language][selectedApp.status] ||
-                          selectedApp.status}
+                        {translateStatus(selectedApp.status)}
                       </Text>
                     </View>
                   </View>
@@ -639,7 +649,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                       <View style={styles.metaItem}>
                         <MapPin size={14} color={colors.primary.DEFAULT} />
                         <Text style={styles.detailLabel}>
-                          {t.jobDetails.locationTitle}
+                          {t('jobs:details.locationLabel')}
                         </Text>
                       </View>
                       <Text style={styles.detailVal}>
@@ -656,13 +666,13 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                           color={colors.primary.DEFAULT}
                         />
                         <Text style={styles.detailLabel}>
-                          {t.myApplications.expectedPay}
+                          {t('applications:expectedPay')}
                         </Text>
                       </View>
                       <Text style={styles.detailVal}>
                         ₹
-                        {Math.round(selectedApp.expectedPay).toLocaleString(
-                          'en-IN',
+                        {formatLocalizedNumber(
+                          Math.round(selectedApp.expectedPay),
                         )}
                       </Text>
                     </View>
@@ -671,7 +681,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                   {selectedApp.availableFrom ? (
                     <View style={styles.detailRow}>
                       <Text style={styles.detailLabel}>
-                        {t.myApplications.availableFrom}
+                        {t('applications:availableFrom')}
                       </Text>
                       <Text style={styles.detailVal}>
                         {formatDateTimeLabel(selectedApp.availableFrom)}
@@ -681,7 +691,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
 
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>
-                      {t.myApplications.appliedOn}
+                      {t('applications:appliedOnLabel')}
                     </Text>
                     <Text style={styles.detailVal}>
                       {formatDateTimeLabel(selectedApp.appliedAt)}
@@ -690,7 +700,9 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
 
                   {selectedApp.statusUpdatedOn ? (
                     <View style={styles.detailRow}>
-                      <Text style={styles.detailLabel}>Status Updated</Text>
+                      <Text style={styles.detailLabel}>
+                        {t('applications:statusUpdated')}
+                      </Text>
                       <Text style={styles.detailVal}>
                         {formatDateTimeLabel(selectedApp.statusUpdatedOn)}
                       </Text>
@@ -699,11 +711,13 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
 
                   {selectedApp.resume ? (
                     <View style={styles.detailRow}>
-                      <Text style={styles.detailLabel}>Resume</Text>
+                      <Text style={styles.detailLabel}>
+                        {t('profile:sections.resume')}
+                      </Text>
                       <TouchableOpacity
                         onPress={() =>
                           setPreviewDoc({
-                            title: 'Resume',
+                            title: t('profile:sections.resume'),
                             subtitle: getFileName(selectedApp.resume),
                             viewParams: { file_url: selectedApp.resume || '' },
                           })
@@ -713,7 +727,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                       >
                         <Eye size={13} color={colors.primary.DEFAULT} />
                         <Text style={styles.inlineViewText}>
-                          {getFileName(selectedApp.resume) || 'View Resume'}
+                          {getFileName(selectedApp.resume) || t('common:actions.view')}
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -722,7 +736,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                   {selectedApp.industryRemarks ? (
                     <View style={styles.remarksBox}>
                       <Text style={styles.remarksLabel}>
-                        {t.myApplications.industryRemarks}
+                        {t('applications:employerRemarks')}
                       </Text>
                       <Text style={styles.remarksBody}>
                         {selectedApp.industryRemarks}
@@ -734,7 +748,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                 {/* Shared Documents & Per-Document Verification Status + File Preview */}
                 <View style={styles.detailCard}>
                   <Text style={styles.sectionTitle}>
-                    {t.myApplications.sharedDocuments} (
+                    {t('applications:sharedDocuments')} (
                     {selectedApp.applicationDocuments?.length ??
                       selectedApp.sharedDocumentsCount}
                     )
@@ -743,10 +757,9 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                   selectedApp.applicationDocuments.length > 0 ? (
                     selectedApp.applicationDocuments.map(doc => {
                       const dBadge = getDocBadgeStyle(doc.verification_status);
-                      const vLabel =
-                        DOC_VERIFICATION_LABELS[language][
-                          doc.verification_status as keyof (typeof DOC_VERIFICATION_LABELS)['en']
-                        ] || doc.verification_status;
+                      const vLabel = translateDocVerification(
+                        doc.verification_status,
+                      );
                       const fileUrl = doc.document_file || '';
                       const fileName = getFileName(fileUrl);
                       const isImg = isImagePath(fileUrl);
@@ -759,7 +772,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                           onPress={() =>
                             fileUrl &&
                             setPreviewDoc({
-                              title: doc.document_type,
+                              title: translateDocType(doc.document_type),
                               subtitle: fileName,
                               viewParams: { file_url: fileUrl },
                             })
@@ -795,7 +808,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                                   style={styles.sharedDocType}
                                   numberOfLines={1}
                                 >
-                                  {doc.document_type}
+                                  {translateDocType(doc.document_type)}
                                 </Text>
                                 <View
                                   style={[
@@ -837,7 +850,9 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
 
                               {doc.verified_by_user ? (
                                 <Text style={styles.sharedDocMeta}>
-                                  Reviewed by {doc.verified_by_user}
+                                  {t('applications:reviewedBy', {
+                                    user: doc.verified_by_user,
+                                  })}
                                   {doc.verified_on
                                     ? ` • ${formatDateTimeLabel(doc.verified_on)}`
                                     : ''}
@@ -851,7 +866,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                                     color={colors.primary.DEFAULT}
                                   />
                                   <Text style={styles.viewDocPillText}>
-                                    View Document
+                                    {t('common:actions.view')}
                                   </Text>
                                 </View>
                               ) : null}
@@ -862,7 +877,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                     })
                   ) : (
                     <Text style={styles.emptySmall}>
-                      {t.myApplications.noDocsShared}
+                      {t('applications:noDocsShared')}
                     </Text>
                   )}
                 </View>
@@ -872,7 +887,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                 selectedApp.status !== 'Rejected' ? (
                   <View style={styles.detailCard}>
                     <Text style={styles.sectionTitle}>
-                      {t.myApplications.shareDocsBtn}
+                      {t('applications:shareDocsBtn')}
                     </Text>
                     {userProfile.documents.map((doc, idx) => {
                       const docId = doc.name;
@@ -898,7 +913,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                             <Square size={18} color={colors.text.muted} />
                           )}
                           <Text style={styles.lockerText}>
-                            {doc.document_type}
+                            {translateDocType(doc.document_type)}
                             {doc.masked_number ? ` (${doc.masked_number})` : ''}
                           </Text>
                         </TouchableOpacity>
@@ -929,7 +944,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                               extraDocType === dt && styles.typeChipTextActive,
                             ]}
                           >
-                            {dt}
+                            {translateDocType(dt)}
                           </Text>
                         </TouchableOpacity>
                       ))}
@@ -937,7 +952,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
 
                     <FilePickerField
                       fileName={extraDocAsset?.name}
-                      placeholder={t.applyJob.addExtraDocBtn}
+                      placeholder={t('jobs:apply.addExtraDocBtn')}
                       onPick={handlePickExtraDoc}
                       onClear={() => setExtraDocAsset(null)}
                     />
@@ -959,7 +974,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                         <Share2 size={16} color={colors.text.inverse} />
                       )}
                       <Text style={styles.shareBtnText}>
-                        {t.myApplications.shareDocsBtn}
+                        {t('applications:shareDocsBtn')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -977,7 +992,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                   >
                     <MessageSquare size={17} color={colors.text.inverse} />
                     <Text style={styles.msgActionText}>
-                      {t.myApplications.messagesBtn}
+                      {t('applications:messagesBtn')}
                     </Text>
                   </TouchableOpacity>
 
@@ -991,7 +1006,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                       style={styles.reapplyBtn}
                     >
                       <Text style={styles.reapplyText}>
-                        {t.myApplications.reapplyBtn}
+                        {t('applications:reapplyBtn')}
                       </Text>
                     </TouchableOpacity>
                   ) : selectedApp.status !== 'Hired' ? (
@@ -1006,7 +1021,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
                         <Trash2 size={16} color="#DC2626" />
                       )}
                       <Text style={styles.withdrawText}>
-                        {t.myApplications.withdrawBtn}
+                        {t('applications:withdrawBtn')}
                       </Text>
                     </TouchableOpacity>
                   ) : null}
@@ -1019,7 +1034,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
               inline
               visible={Boolean(previewDoc)}
               onClose={() => setPreviewDoc(null)}
-              title={previewDoc?.title || 'Document'}
+              title={previewDoc?.title || t('profile:viewer.defaultTitle')}
               subtitle={previewDoc?.subtitle}
               viewParams={previewDoc?.viewParams || null}
             />
@@ -1034,7 +1049,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
         onClose={() => setChatTarget(null)}
         referenceDoctype="Worker Job Application"
         referenceName={chatTarget?.id || ''}
-        title={chatTarget?.jobTitle || t.messages.title}
+        title={chatTarget?.jobTitle || t('applications:chat.title')}
         subtitle={chatTarget?.companyName}
       />
     </SafeAreaView>

@@ -1,0 +1,53 @@
+{
+  "title": "मेरा काम",
+  "subtitle": "सीधे जॉब ऑफ़र, चालू काम और कार्य इतिहास",
+  "tabs": {
+    "offers": "सीधे ऑफ़र",
+    "current": "चालू काम",
+    "history": "कार्य इतिहास",
+    "upcoming": "आगामी"
+  },
+  "offers": {
+    "emptyTitle": "अभी कोई सीधा ऑफ़र नहीं है",
+    "emptySubtitle": "जो नियोक्ता आपकी प्रोफ़ाइल पसंद करते हैं, वे यहाँ सीधा ऑफ़र भेज सकते हैं।",
+    "workSite": "कार्य स्थल",
+    "reportingInfo": "रिपोर्टिंग विवरण",
+    "supervisorNote": "नियोक्ता का संदेश",
+    "offeredPay": "प्रस्तावित वेतन",
+    "receivedOn": "प्राप्त: {{date}}",
+    "startDate": "शुरू होने की तिथि",
+    "expiresOn": "समाप्ति: {{date}}",
+    "acceptBtn": "ऑफ़र स्वीकार करें",
+    "declineBtn": "अस्वीकार करें",
+    "messagesBtn": "नियोक्ता से चैट करें",
+    "callBtn": "कॉल करें",
+    "acceptConfirmTitle": "जॉब ऑफ़र स्वीकार करें?",
+    "acceptConfirmMsg": "क्या आप {{company}} में {{title}} का ऑफ़र स्वीकार करना चाहते हैं?",
+    "declineConfirmTitle": "जॉब ऑफ़र अस्वीकार करें?",
+    "declineConfirmMsg": "क्या आप वाकई {{company}} का यह ऑफ़र अस्वीकार करना चाहते हैं?",
+    "acceptedMsg": "जॉब ऑफ़र स्वीकार हो गया!",
+    "declinedMsg": "जॉब ऑफ़र अस्वीकार किया गया।",
+    "actionFailed": "ऑफ़र स्थिति अपडेट नहीं हो सकी। पुनः प्रयास करें।",
+    "loadMoreBtn": "और ऑफ़र देखें"
+  },
+  "current": {
+    "emptyTitle": "कोई सक्रिय काम नहीं है",
+    "emptySubtitle": "स्वीकृत ऑफ़र और प्राप्त नौकरियां यहाँ दिखेंगी।",
+    "emptyStage": "इस चरण में अभी कोई काम नहीं है।",
+    "payRate": "वेतन दर",
+    "shiftTime": "शिफ्ट समय",
+    "supervisor": "सुपरवाइज़र",
+    "completedBadge": "पूर्ण",
+    "startedLabel": "शुरू: {{date}}",
+    "startsLabel": "शुरू होगा: {{date}}",
+    "regularShift": "नियमित शिफ्ट",
+    "employerContact": "कार्यस्थल संपर्क",
+    "viewDetails": "विवरण देखें",
+    "messagesBtn": "संदेश",
+    "callBtn": "कॉल करें"
+  },
+  "history": {
+    "emptyTitle": "अभी कोई पूर्ण कार्य इतिहास नहीं है",
+    "emptySubtitle": "पूरे किए गए काम यहाँ दर्ज रहेंगे।"
+  }
+}

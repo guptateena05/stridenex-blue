@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
   AlertTriangle,
@@ -79,6 +80,7 @@ function getToneVisual(tone: AppAlertTone) {
 export const CustomAlertHost: React.FC<CustomAlertHostProps> = ({
   inline = false,
 }) => {
+  const { t } = useTranslation('common');
   const hostId = useId();
   const [alert, setAlert] = useState<AppAlertPayload | null>(null);
   const [activeInlineId, setActiveInlineId] = useState<string | null>(
@@ -144,7 +146,7 @@ export const CustomAlertHost: React.FC<CustomAlertHostProps> = ({
       return (
         <View style={styles.btnRow}>
           {ordered.map((btn, idx) => {
-            const label = btn.text || 'OK';
+            const label = btn.text || t('actions.ok');
             const isCancel = btn.style === 'cancel';
             const isDestructive = btn.style === 'destructive';
             const isCompactText = label.length > 12;
@@ -222,7 +224,7 @@ export const CustomAlertHost: React.FC<CustomAlertHostProps> = ({
                     : styles.btnTextPrimary,
                 ]}
               >
-                {btn.text || 'OK'}
+                {btn.text || t('actions.ok')}
               </Text>
             </TouchableOpacity>
           );

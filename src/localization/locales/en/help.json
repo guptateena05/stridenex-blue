@@ -1,0 +1,47 @@
+{
+  "title": "Help & Support",
+  "tabs": {
+    "newTicket": "Raise Ticket",
+    "myTickets": "My Tickets",
+    "faqs": "Quick Help"
+  },
+  "form": {
+    "sectionTitle": "Create a Support Request",
+    "priorityLabel": "Priority",
+    "subjectLabel": "Subject",
+    "subjectPh": "Brief summary of your issue",
+    "descLabel": "Describe Your Issue",
+    "descPh": "Share details so our support team can help quickly...",
+    "attachmentsLabel": "Attachments (Optional)",
+    "attachFileBtn": "Attach Screenshot / File",
+    "submitBtn": "Submit Ticket",
+    "submitting": "Submitting ticket...",
+    "errSubject": "Please enter a ticket subject.",
+    "errDesc": "Please describe your issue.",
+    "successTitle": "Ticket Created",
+    "successMsg": "Support ticket {{id}} has been submitted. Our team will respond shortly."
+  },
+  "tickets": {
+    "emptyTitle": "No support tickets yet",
+    "emptySubtitle": "Need help with your profile, documents, or jobs? Raise a ticket anytime.",
+    "detailsTitle": "Ticket Details",
+    "conversation": "Conversation ({{count}})",
+    "noReplies": "No replies yet. Add a comment below if you want to share more details.",
+    "replyPh": "Write a reply...",
+    "sendReplyFailed": "Could not send reply. Please try again.",
+    "loadFailed": "Could not load support tickets.",
+    "attachFailed": "Unable to attach file.",
+    "emptyReplyErr": "Please write a reply or attach a file.",
+    "attachmentFallback": "Attachment uploaded",
+    "openAttachFailed": "Unable to open this attachment on your device."
+  },
+  "faqs": {
+    "title": "Frequently Asked Questions",
+    "q1": "How do I apply for a job?",
+    "a1": "Open Find Jobs, tap a job to inspect pay, location, and shift, then tap Apply for This Job.",
+    "q2": "Are my uploaded documents safe?",
+    "a2": "Yes. Your Document Locker files stay private and are shared only when you explicitly select them while applying.",
+    "q3": "How do I change my app language?",
+    "a3": "Go to Profile → Language & App Settings or tap the language pill at the top of the screen."
+  }
+}

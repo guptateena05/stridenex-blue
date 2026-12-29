@@ -1,0 +1,21 @@
+{
+  "title": "اطلاعات",
+  "markAllRead": "سب پڑھا ہوا نشان زد کریں",
+  "markingAll": "اپ ڈیٹ ہو رہا ہے...",
+  "allCaughtUp": "سب پڑھ لیا گیا",
+  "unreadLabel": "غیر پڑھے",
+  "filters": {
+    "all": "سب",
+    "unread": "غیر پڑھے",
+    "jobs": "نوکریاں",
+    "requests": "پیشکشیں اور چیٹ"
+  },
+  "emptyTitle": "ابھی کوئی اطلاع نہیں",
+  "emptySubtitle": "نوکری کے الرٹس، درخواست کی خبریں اور براہ راست پیشکشیں یہاں نظر آئیں گی۔",
+  "emptyUnread": "کوئی غیر پڑھی اطلاع نہیں!",
+  "loadMoreBtn": "مزید اطلاعات دیکھیں",
+  "justNow": "ابھی",
+  "minutesAgo": "{{count}} منٹ پہلے",
+  "hoursAgo": "{{count}} گھنٹے پہلے",
+  "daysAgo": "{{count}} دن پہلے"
+}

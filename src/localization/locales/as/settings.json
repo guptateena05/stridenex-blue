@@ -1,0 +1,41 @@
+{
+  "title": "ছেটিংছ",
+  "languageSection": {
+    "title": "এপৰ ভাষা",
+    "subtitle": "সকলো মেনু আৰু বুটাম তৎক্ষণাত সলনি হয়",
+    "currentLabel": "বাছনি কৰা ভাষা",
+    "changeBtn": "ভাষা সলাওক"
+  },
+  "languagePicker": {
+    "badge": "২২ টা ভাৰতীয় ভাষা + ইংৰাজী",
+    "firstLaunchTitle": "আপোনাৰ ভাষা বাছনি কৰক",
+    "firstLaunchSubtitle": "পঢ়িবলৈ সহজ লগা ভাষা বাছনি কৰক। আপুনি প্ৰফাইলৰ পৰা যিকোনো সময়তে সলাব পাৰে।",
+    "modalTitle": "ভাষা বাছনি কৰক",
+    "searchPh": "ভাষা বিচাৰক (অসমীয়া, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} টা সমৰ্থিত ভাষা",
+    "selectedBadge": "বাছনি কৰা",
+    "continueBtn": "{{language}} ত আগবাঢ়ক",
+    "noteText": "সকলো ২২ টা স্বীকৃত ভাৰতীয় ভাষা আৰু ইংৰাজী সমৰ্থিত।"
+  },
+  "preferences": {
+    "title": "পছন্দ আৰু জাননী",
+    "pushTitle": "চাকৰি ও অফাৰ জাননী",
+    "pushSubtitle": "আবেদন আৰু পোনপটীয়া অফাৰৰ তাৎক্ষণিক আপডেট পাওক",
+    "locationTitle": "অৱস্থান ও যাত্ৰা সীমা",
+    "locationSubtitle": "{{mode}} • সৰ্বোচ্চ {{km}} কি.মি.",
+    "manageLocationBtn": "প্ৰফাইলত সলাওক",
+    "jobAlerts": "জৰুৰী শ্বিফ্ট আৰু দৈনিক চাকৰিৰ জাননী",
+    "preferredCity": "পছন্দৰ কামৰ চহৰ"
+  },
+  "security": {
+    "title": "একাউণ্ট ও সুৰক্ষা",
+    "updateEmailBtn": "ইমেইল আপডেট কৰক",
+    "emailLabel": "ইমেইল ঠিকনা",
+    "changePasswordBtn": "পাছৱৰ্ড সলাওক"
+  },
+  "about": {
+    "title": "এপৰ তথ্য",
+    "versionLabel": "সংস্কৰণ",
+    "supportBtn": "সহায়ৰ সৈতে যোগাযোগ"
+  }
+}

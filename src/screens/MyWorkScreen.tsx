@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RouteProp, useRoute } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import {
   Briefcase,
   Building2,
@@ -26,17 +27,16 @@ import {
 } from 'lucide-react-native';
 import { MainTabParamList } from '@/navigation/types';
 import {
-  CityName,
   DirectRequestItem,
   DirectRequestStatus,
   WorkStage,
 } from '@/types';
 import { useApp } from '@/context/AppContext';
 import {
-  CITY_LABELS,
-  DIRECT_REQUEST_STATUS_LABELS,
-  WORK_STAGE_LABELS,
-} from '@/i18n/translations';
+  formatLocalizedNumber,
+  translateDirectRequestStatus,
+  translatePayUnit,
+} from '@/localization';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { RequestMessagesModal } from '@/components/RequestMessagesModal';
@@ -79,9 +79,8 @@ const getRequestBadgeStyle = (status: string) => {
 
 export const MyWorkScreen: React.FC = () => {
   const route = useRoute<RouteProp<MainTabParamList, 'WorkTab'>>();
+  const { t } = useTranslation(['work', 'applications', 'jobs', 'common']);
   const {
-    language,
-    t,
     workItems,
     directRequests,
     directRequestsLoading,
@@ -172,10 +171,10 @@ export const MyWorkScreen: React.FC = () => {
   ) => {
     const label =
       action === 'Accepted'
-        ? t.directRequests.acceptBtn
-        : t.directRequests.declineBtn;
+        ? t('work:offers.acceptBtn')
+        : t('work:offers.declineBtn');
     AppAlert.alert(label, `${req.role_title} — ${req.company_name || ''}`, [
-      { text: t.common.cancel, style: 'cancel' },
+      { text: t('common:actions.cancel'), style: 'cancel' },
       {
         text: label,
         style: action === 'Declined' ? 'destructive' : 'default',
@@ -192,10 +191,10 @@ export const MyWorkScreen: React.FC = () => {
             );
           } catch (err) {
             AppAlert.alert(
-              t.directRequests.title,
+              t('work:tabs.offers'),
               err instanceof Error
                 ? err.message
-                : 'Could not update request status',
+                : t('work:offers.actionFailed'),
             );
           } finally {
             setRespondingId(null);
@@ -211,8 +210,8 @@ export const MyWorkScreen: React.FC = () => {
       <View style={styles.header}>
         <View style={styles.headerTopRow}>
           <View style={styles.headerTitleCol}>
-            <Text style={styles.headerTitle}>{t.myWork.title}</Text>
-            <Text style={styles.headerSub}>{t.myWork.subtitle}</Text>
+            <Text style={styles.headerTitle}>{t('work:title')}</Text>
+            <Text style={styles.headerSub}>{t('work:subtitle')}</Text>
           </View>
           <LanguageToggle compactPill />
         </View>
@@ -228,19 +227,19 @@ export const MyWorkScreen: React.FC = () => {
               [
                 {
                   id: 'offers' as const,
-                  label: `${t.directRequests.pendingTab} (${stageCounts.offers})`,
+                  label: `${t('work:tabs.offers')} (${stageCounts.offers})`,
                 },
                 {
                   id: 'current' as const,
-                  label: `${WORK_STAGE_LABELS[language].current} (${stageCounts.current})`,
+                  label: `${t('work:tabs.current')} (${stageCounts.current})`,
                 },
                 {
                   id: 'upcoming' as const,
-                  label: `${WORK_STAGE_LABELS[language].upcoming} (${stageCounts.upcoming})`,
+                  label: `${t('work:tabs.upcoming')} (${stageCounts.upcoming})`,
                 },
                 {
                   id: 'completed' as const,
-                  label: `${WORK_STAGE_LABELS[language].completed} (${stageCounts.completed})`,
+                  label: `${t('work:tabs.history')} (${stageCounts.completed})`,
                 },
               ] as const
             ).map(item => {
@@ -277,8 +276,8 @@ export const MyWorkScreen: React.FC = () => {
               const active = reqFilter === f;
               const label =
                 f === 'All'
-                  ? t.common.all
-                  : DIRECT_REQUEST_STATUS_LABELS[language][f];
+                  ? t('common:labels.all')
+                  : translateDirectRequestStatus(f);
               return (
                 <TouchableOpacity
                   key={f}
@@ -321,10 +320,7 @@ export const MyWorkScreen: React.FC = () => {
           ) : filteredRequests.length > 0 ? (
             filteredRequests.map(req => {
               const badge = getRequestBadgeStyle(req.status);
-              const statusLabel =
-                DIRECT_REQUEST_STATUS_LABELS[language][
-                  req.status as DirectRequestStatus
-                ] || req.status;
+              const statusLabel = translateDirectRequestStatus(req.status);
               const isPending = req.status === 'Pending';
               const busy = respondingId === req.name;
 
@@ -356,7 +352,9 @@ export const MyWorkScreen: React.FC = () => {
                   <View style={styles.companyRow}>
                     <Building2 size={14} color={colors.text.secondary} />
                     <Text style={styles.companyInline}>
-                      {req.company_name || req.industry || 'Verified Employer'}
+                      {req.company_name ||
+                        req.industry ||
+                        t('jobs:success.companyFallback')}
                       {req.industry_city ? ` • ${req.industry_city}` : ''}
                     </Text>
                   </View>
@@ -370,9 +368,9 @@ export const MyWorkScreen: React.FC = () => {
                         />
                         <Text style={styles.payText}>
                           {req.offered_pay_display ||
-                            `₹${Math.round(
-                              Number(req.offered_pay_amount),
-                            ).toLocaleString('en-IN')} ${req.pay_unit || ''}`}
+                            `₹${formatLocalizedNumber(
+                              Math.round(Number(req.offered_pay_amount)),
+                            )} ${req.pay_unit ? translatePayUnit(req.pay_unit) : ''}`}
                         </Text>
                       </View>
                     ) : null}
@@ -381,7 +379,7 @@ export const MyWorkScreen: React.FC = () => {
                       <View style={styles.infoRow}>
                         <MapPin size={15} color={colors.primary.DEFAULT} />
                         <Text style={styles.infoText}>
-                          {t.directRequests.workSite}: {req.work_site}
+                          {t('work:offers.workSite')}: {req.work_site}
                         </Text>
                       </View>
                     ) : null}
@@ -390,7 +388,7 @@ export const MyWorkScreen: React.FC = () => {
                       <View style={styles.infoRow}>
                         <Calendar size={15} color={colors.text.secondary} />
                         <Text style={styles.infoText}>
-                          {t.directRequests.startDate}: {req.start_date}
+                          {t('work:offers.startDate')}: {req.start_date}
                           {req.duration_text ? ` (${req.duration_text})` : ''}
                         </Text>
                       </View>
@@ -400,7 +398,7 @@ export const MyWorkScreen: React.FC = () => {
                       <View style={styles.infoRow}>
                         <Clock size={15} color={colors.text.muted} />
                         <Text style={styles.infoText}>
-                          {t.directRequests.expiresOn}: {req.expires_on}
+                          {t('work:offers.expiresOn', { date: req.expires_on })}
                         </Text>
                       </View>
                     ) : null}
@@ -409,7 +407,7 @@ export const MyWorkScreen: React.FC = () => {
                   {req.supervisor_note ? (
                     <View style={styles.noteBox}>
                       <Text style={styles.noteTitle}>
-                        {t.directRequests.supervisorNote}
+                        {t('work:offers.supervisorNote')}
                       </Text>
                       <Text style={styles.noteBody}>{req.supervisor_note}</Text>
                     </View>
@@ -418,7 +416,7 @@ export const MyWorkScreen: React.FC = () => {
                   {req.reporting_instructions ? (
                     <View style={styles.noteBox}>
                       <Text style={styles.noteTitle}>
-                        {t.directRequests.reportingInfo}
+                        {t('work:offers.reportingInfo')}
                       </Text>
                       <Text style={styles.noteBody}>
                         {req.reporting_instructions}
@@ -444,7 +442,7 @@ export const MyWorkScreen: React.FC = () => {
                             <Check size={16} color={colors.text.inverse} />
                           )}
                           <Text style={styles.acceptBtnText}>
-                            {t.directRequests.acceptBtn}
+                            {t('work:offers.acceptBtn')}
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
@@ -455,7 +453,7 @@ export const MyWorkScreen: React.FC = () => {
                         >
                           <X size={16} color="#DC2626" />
                           <Text style={styles.declineBtnText}>
-                            {t.directRequests.declineBtn}
+                            {t('work:offers.declineBtn')}
                           </Text>
                         </TouchableOpacity>
                       </>
@@ -471,7 +469,7 @@ export const MyWorkScreen: React.FC = () => {
                         color={colors.primary.DEFAULT}
                       />
                       <Text style={styles.chatBtnText}>
-                        {t.directRequests.chatBtn}
+                        {t('work:offers.messagesBtn')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -482,9 +480,9 @@ export const MyWorkScreen: React.FC = () => {
             <View style={styles.emptyBox}>
               <Sparkles size={36} color={colors.primary.DEFAULT} />
               <Text style={styles.emptyTitle}>
-                {t.directRequests.emptyTitle}
+                {t('work:offers.emptyTitle')}
               </Text>
-              <Text style={styles.emptyText}>{t.directRequests.emptySub}</Text>
+              <Text style={styles.emptyText}>{t('work:offers.emptySubtitle')}</Text>
             </View>
           )
         ) : null}
@@ -500,24 +498,19 @@ export const MyWorkScreen: React.FC = () => {
             {loadingMoreReqs ? (
               <ActivityIndicator size="small" color={colors.primary.DEFAULT} />
             ) : (
-              <Text style={styles.loadMoreBtnText}>Load More</Text>
+              <Text style={styles.loadMoreBtnText}>{t('work:offers.loadMoreBtn')}</Text>
             )}
           </TouchableOpacity>
         ) : null}
         {stage !== 'offers' && filteredItems.length > 0 ? (
           filteredItems.map(item => {
-            const title = language === 'hi' ? item.titleHi : item.titleEn;
-            const company = language === 'hi' ? item.companyHi : item.companyEn;
-            const area = language === 'hi' ? item.areaHi : item.areaEn;
-            const shiftTime =
-              language === 'hi' ? item.shiftTimeHi : item.shiftTimeEn;
-            const dateLabel =
-              language === 'hi' ? item.dateLabelHi : item.dateLabelEn;
-            const payLabel = language === 'hi' ? item.payLabelHi : item.payLabelEn;
-            const cityLabel =
-              (item.city
-                ? CITY_LABELS[language][item.city as CityName] || item.city
-                : '') || '';
+            const title = item.titleEn || item.titleHi;
+            const company = item.companyEn || item.companyHi;
+            const area = item.areaEn || item.areaHi;
+            const shiftTime = item.shiftTimeEn || item.shiftTimeHi;
+            const dateLabel = item.dateLabelEn || item.dateLabelHi;
+            const payLabel = item.payLabelEn || item.payLabelHi;
+            const cityLabel = item.city || '';
             const locationDisplay = [area, cityLabel].filter(Boolean).join(', ');
 
             return (
@@ -547,13 +540,13 @@ export const MyWorkScreen: React.FC = () => {
                   <View style={styles.infoRow}>
                     <Clock size={15} color={colors.text.secondary} />
                     <Text style={styles.infoText}>
-                      {t.myWork.shiftTime}: {shiftTime}
+                      {t('work:current.shiftTime')}: {shiftTime}
                     </Text>
                   </View>
                   <View style={styles.infoRow}>
                     <IndianRupee size={15} color={colors.status.successText} />
                     <Text style={styles.payText}>
-                      {t.myWork.payRate}: {payLabel}
+                      {t('work:current.payRate')}: {payLabel}
                     </Text>
                   </View>
                 </View>
@@ -561,23 +554,23 @@ export const MyWorkScreen: React.FC = () => {
                 {/* Supervisor Row */}
                 <View style={styles.supervisorBar}>
                   <View>
-                    <Text style={styles.supLabel}>{t.myWork.supervisor}</Text>
+                    <Text style={styles.supLabel}>{t('work:current.supervisor')}</Text>
                     <Text style={styles.supName}>{item.supervisorName}</Text>
                   </View>
                   {item.supervisorPhone ? (
                     <TouchableOpacity
                       onPress={() =>
                         AppAlert.alert(
-                          t.myWork.callAlertTitle,
+                          t('work:offers.callBtn'),
                           `${item.supervisorName}\n${item.supervisorPhone}`,
-                          [{ text: t.common.ok }],
+                          [{ text: t('common:actions.ok') }],
                           { tone: 'phone' },
                         )
                       }
                       style={styles.callBtn}
                     >
                       <Phone size={15} color={colors.primary.DEFAULT} />
-                      <Text style={styles.callBtnText}>{t.common.call}</Text>
+                      <Text style={styles.callBtnText}>{t('common:actions.call')}</Text>
                     </TouchableOpacity>
                   ) : null}
                 </View>
@@ -586,7 +579,7 @@ export const MyWorkScreen: React.FC = () => {
                   <View style={styles.settledBadge}>
                     <CircleCheck size={16} color={colors.status.successText} />
                     <Text style={styles.settledText}>
-                      {t.myWork.completedBadge}
+                      {t('work:current.completedBadge')}
                     </Text>
                   </View>
                 ) : null}
@@ -596,7 +589,7 @@ export const MyWorkScreen: React.FC = () => {
         ) : stage !== 'offers' ? (
           <View style={styles.emptyBox}>
             <Briefcase size={36} color={colors.text.muted} />
-            <Text style={styles.emptyText}>{t.myWork.emptyStage}</Text>
+            <Text style={styles.emptyText}>{t('work:current.emptyStage')}</Text>
           </View>
         ) : null}
       </ScrollView>
@@ -607,7 +600,7 @@ export const MyWorkScreen: React.FC = () => {
         onClose={() => setChatTarget(null)}
         referenceDoctype="Industry Direct Request"
         referenceName={chatTarget?.name || ''}
-        title={chatTarget?.role_title || t.messages.title}
+        title={chatTarget?.role_title || t('applications:chat.title')}
         subtitle={chatTarget?.company_name || chatTarget?.industry || undefined}
       />
     </SafeAreaView>

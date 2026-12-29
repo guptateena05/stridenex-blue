@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "নমস্কার",
+  "greeting": "নমস্কার, {{name}}",
+  "greetingGuest": "নমস্কার!",
+  "readyToWork": "আজ কাজ খুঁজতে প্রস্তুত",
+  "subtitle": "আপনার কাছাকাছি যাচাইকৃত ব্লু-কলার চাকরি খুঁজুন",
+  "searchBarPh": "ইলেকট্রিশিয়ান, ড্রাইভার, ওয়েল্ডার চাকরি খুঁজুন...",
+  "locationBannerGps": "GPS সক্রিয় • {{km}} কিমির মধ্যে",
+  "locationBannerCity": "{{city}} • {{km}} কিমির মধ্যে",
+  "locationUpdate": "পরিবর্তন",
+  "quickStats": {
+    "matchingJobs": "মানানসই চাকরি",
+    "applied": "আবেদন",
+    "saved": "সংরক্ষিত",
+    "pendingOffers": "অপেক্ষমাণ অফার",
+    "unreadAlerts": "অপঠিত সতর্কতা"
+  },
+  "quickActions": {
+    "title": "দ্রুত কাজ",
+    "findJobs": "চাকরি খুঁজুন",
+    "savedJobs": "সংরক্ষিত চাকরি",
+    "myApps": "আমার আবেদন",
+    "myWork": "আমার কাজ",
+    "profile": "আমার প্রোফাইল",
+    "help": "সহায়তা"
+  },
+  "sections": {
+    "categories": "কাজের বিভাগসমূহ",
+    "seeAll": "সব দেখুন",
+    "nearbyJobs": "কাছাকাছি চাকরি",
+    "nearbySubtitle": "আপনার অবস্থান থেকে {{km}} কিমির মধ্যে চাকরি",
+    "recommended": "আপনার জন্য প্রস্তাবিত",
+    "recommendedSubtitle": "আপনার কাজ ও দক্ষতা অনুযায়ী",
+    "recentJobs": "সাম্প্রতিক চাকরি",
+    "recentNotifications": "সাম্প্রতিক বিজ্ঞপ্তি"
+  },
+  "empty": {
+    "noNearby": "{{km}} কিমির মধ্যে কোনো চাকরি পাওয়া যায়নি। প্রোফাইলে দূরত্ব বাড়ান বা সব চাকরি দেখুন।",
+    "noRecommended": "সঠিক চাকরির সুপারিশ পেতে প্রোফাইলে আপনার কাজ ও দক্ষতা যোগ করুন।",
+    "browseAllBtn": "সব চাকরি দেখুন"
+  },
+  "badges": {
+    "withinKm": "{{km}} কিমি দূরে",
+    "verifiedEmployer": "যাচাইকৃত"
+  }
+}

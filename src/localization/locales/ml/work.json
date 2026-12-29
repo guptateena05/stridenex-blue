@@ -1,0 +1,53 @@
+{
+  "title": "എന്റെ ജോലി",
+  "subtitle": "നേരിട്ടുള്ള ഓഫറുകൾ, നിലവിലെ ജോലി, ചരിത്രം",
+  "tabs": {
+    "offers": "നേരിട്ടുള്ള ഓഫറുകൾ",
+    "current": "നിലവിലെ ജോലി",
+    "history": "ജോലി ചരിത്രം",
+    "upcoming": "വരാനിരിക്കുന്നവ"
+  },
+  "offers": {
+    "emptyTitle": "നേരിട്ടുള്ള ഓഫറുകളൊന്നുമില്ല",
+    "emptySubtitle": "നിങ്ങളുടെ പ്രൊഫൈൽ ഇഷ്ടപ്പെട്ട തൊഴിൽദാതാക്കൾക്ക് ഇവിടെ നേരിട്ട് ഓഫറുകൾ അയയ്ക്കാം.",
+    "workSite": "ജോലി സ്ഥലം",
+    "reportingInfo": "റിപ്പോർട്ടിംഗ് വിവരം",
+    "supervisorNote": "തൊഴിൽദാതാവിന്റെ സന്ദേശം",
+    "offeredPay": "വാഗ്ദാനം ചെയ്ത ശമ്പളം",
+    "receivedOn": "ലഭിച്ചത്: {{date}}",
+    "startDate": "തുടങ്ങുന്ന തീയതി",
+    "expiresOn": "അവസാന തീയതി: {{date}}",
+    "acceptBtn": "ഓഫർ സ്വീകരിക്കുക",
+    "declineBtn": "നിരസിക്കുക",
+    "messagesBtn": "തൊഴിൽദാതാവുമായി ചാറ്റ്",
+    "callBtn": "വിളിക്കുക",
+    "acceptConfirmTitle": "ഓഫർ സ്വീകരിക്കണോ?",
+    "acceptConfirmMsg": "{{company}}-യിലെ {{title}} ഓഫർ സ്ഥിരീകരിക്കണോ?",
+    "declineConfirmTitle": "ഓഫർ നിരസിക്കണോ?",
+    "declineConfirmMsg": "{{company}}-യിൽ നിന്നുള്ള ഈ ഓഫർ നിരസിക്കണോ?",
+    "acceptedMsg": "ജോലി ഓഫർ സ്വീകരിച്ചു!",
+    "declinedMsg": "ജോലി ഓഫർ നിരസിച്ചു.",
+    "actionFailed": "സ്ഥിതി അപ്‌ഡേറ്റ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+    "loadMoreBtn": "കൂടുതൽ ഓഫറുകൾ കാണുക"
+  },
+  "current": {
+    "emptyTitle": "നിലവിൽ സജീവ ജോലികളില്ല",
+    "emptySubtitle": "സ്വീകരിച്ച ഓഫറുകളും ലഭിച്ച ജോലികളും ഇവിടെ കാണാം.",
+    "emptyStage": "ഈ ഘട്ടത്തിൽ ജോലികളൊന്നുമില്ല.",
+    "payRate": "ശമ്പള നിരക്ക്",
+    "shiftTime": "ഷിഫ്റ്റ് സമയം",
+    "supervisor": "സൂപ്പർവൈസർ",
+    "completedBadge": "പൂർത്തിയായി",
+    "startedLabel": "ആരംഭിച്ചു: {{date}}",
+    "startsLabel": "ആരംഭിക്കും: {{date}}",
+    "regularShift": "സാധാരണ ഷിഫ്റ്റ്",
+    "employerContact": "സൈറ്റ് ബന്ധപ്പെടൽ",
+    "viewDetails": "വിശദാംശങ്ങൾ",
+    "messagesBtn": "സന്ദേശങ്ങൾ",
+    "callBtn": "വിളിക്കുക"
+  },
+  "history": {
+    "emptyTitle": "ഇതുവരെ പൂർത്തിയാക്കിയ ജോലി ചരിത്രമില്ല",
+    "emptySubtitle": "പൂർത്തിയാക്കിയ ജോലികൾ ഇവിടെ രേഖപ്പെടുത്തും."
+  }
+}

@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Briefcase, House, Search, User } from 'lucide-react-native';
 import {
@@ -102,7 +103,7 @@ const renderProfileIcon = ({
 );
 
 const MainTabNavigator: React.FC = () => {
-  const { t } = useApp();
+  const { t } = useTranslation('common');
   const insets = useSafeAreaInsets();
 
   return (
@@ -129,7 +130,7 @@ const MainTabNavigator: React.FC = () => {
         name="HomeTab"
         component={HomeScreen}
         options={{
-          title: t.tabs.home,
+          title: t('tabs.home'),
           tabBarIcon: renderHomeIcon,
         }}
       />
@@ -137,7 +138,7 @@ const MainTabNavigator: React.FC = () => {
         name="FindJobsTab"
         component={FindJobsScreen}
         options={{
-          title: t.tabs.jobs,
+          title: t('tabs.jobs'),
           tabBarIcon: renderSearchIcon,
         }}
       />
@@ -145,7 +146,7 @@ const MainTabNavigator: React.FC = () => {
         name="WorkTab"
         component={MyWorkScreen}
         options={{
-          title: t.tabs.work,
+          title: t('tabs.work'),
           tabBarIcon: renderWorkIcon,
         }}
       />
@@ -153,7 +154,7 @@ const MainTabNavigator: React.FC = () => {
         name="ProfileTab"
         component={ProfileScreen}
         options={{
-          title: t.tabs.profile,
+          title: t('tabs.profile'),
           tabBarIcon: renderProfileIcon,
         }}
       />

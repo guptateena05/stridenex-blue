@@ -1,0 +1,21 @@
+{
+  "title": "ᱠᱷᱚᱵᱚᱨ ᱠᱚ",
+  "markAllRead": "ᱡᱚᱛᱚ ᱯᱟᱲᱦᱟᱣ ᱪᱤᱱᱦᱟᱹᱭ ᱢᱮ",
+  "markingAll": "ᱟᱯᱰᱮᱴᱚᱜ ᱠᱟᱱᱟ...",
+  "allCaughtUp": "ᱡᱚᱛᱚ ᱯᱟᱲᱦᱟᱣ ᱮᱱᱟ",
+  "unreadLabel": "ᱵᱟᱝ ᱯᱟᱲᱦᱟᱣ",
+  "filters": {
+    "all": "ᱡᱚᱛᱚ",
+    "unread": "ᱵᱟᱝ ᱯᱟᱲᱦᱟᱣ",
+    "jobs": "ᱠᱟᱹᱢᱤ ᱠᱚ",
+    "requests": "ᱚᱯᱷᱟᱨ ᱟᱨ ᱪᱟᱴ"
+  },
+  "emptyTitle": "ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱠᱷᱚᱵᱚᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+  "emptySubtitle": "ᱠᱟᱹᱢᱤ ᱮᱞᱟᱨᱴ, ᱟᱨᱡᱤ ᱟᱯᱰᱮᱴ ᱟᱨ ᱥᱚᱡᱷᱮ ᱚᱯᱷᱟᱨ ᱱᱚᱸᱰᱮ ᱧᱮᱞᱚᱜᱼᱟ᱾",
+  "emptyUnread": "ᱪᱮᱫ ᱵᱟᱝ ᱯᱟᱲᱦᱟᱣ ᱠᱷᱚᱵᱚᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ!",
+  "loadMoreBtn": "ᱟᱨᱦᱚᱸ ᱠᱷᱚᱵᱚᱨ ᱧᱮᱞ ᱢᱮ",
+  "justNow": "ᱱᱤᱛᱚᱜ ᱜᱮ",
+  "minutesAgo": "{{count}} ᱴᱤ. ᱞᱟᱦᱟ",
+  "hoursAgo": "{{count}} ᱴᱟ. ᱞᱟᱦᱟ",
+  "daysAgo": "{{count}} ᱢᱟ. ᱞᱟᱦᱟ"
+}

@@ -1,0 +1,41 @@
+{
+  "title": "सेटिंग्स",
+  "languageSection": {
+    "title": "ॲपची भाषा",
+    "subtitle": "सर्व मेनू आणि बटणे लगेच बदलतात",
+    "currentLabel": "निवडलेली भाषा",
+    "changeBtn": "भाषा बदला"
+  },
+  "languagePicker": {
+    "badge": "२२ भारतीय भाषा + इंग्रजी",
+    "firstLaunchTitle": "तुमची भाषा निवडा",
+    "firstLaunchSubtitle": "तुम्हाला वाचण्यास सोपी वाटणारी भाषा निवडा. तुम्ही प्रोफाइलमधून ही कधीही बदलू शकता.",
+    "modalTitle": "भाषा निवडा",
+    "searchPh": "भाषा शोधा (मराठी, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} समर्थित भाषा",
+    "selectedBadge": "निवडलेली",
+    "continueBtn": "{{language}} मध्ये पुढे जा",
+    "noteText": "सर्व २२ अधिकृत भारतीय भाषा आणि इंग्रजी समर्थित."
+  },
+  "preferences": {
+    "title": "पसंती आणि सूचना",
+    "pushTitle": "नोकरी आणि ऑफर सूचना",
+    "pushSubtitle": "अर्ज आणि थेट ऑफर्सवर झटपट अपडेट मिळवा",
+    "locationTitle": "ठिकाण आणि प्रवास मर्यादा",
+    "locationSubtitle": "{{mode}} • कमाल {{km}} किमी",
+    "manageLocationBtn": "प्रोफाइलमध्ये बदला",
+    "jobAlerts": "तातडीची शिफ्ट व दैनिक नोकरी सूचना",
+    "preferredCity": "पसंतीचे कामाचे शहर"
+  },
+  "security": {
+    "title": "खाते आणि सुरक्षा",
+    "updateEmailBtn": "ईमेल पत्ता बदला",
+    "emailLabel": "ईमेल पत्ता",
+    "changePasswordBtn": "पासवर्ड बदला"
+  },
+  "about": {
+    "title": "ॲप माहिती",
+    "versionLabel": "आवृत्ती",
+    "supportBtn": "मदत केंद्राशी संपर्क साधा"
+  }
+}

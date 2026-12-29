@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "Namaste",
+  "greeting": "Namaste, {{name}}",
+  "greetingGuest": "Namaste!",
+  "readyToWork": "Ready to find work today",
+  "subtitle": "Find verified blue-collar jobs near you",
+  "searchBarPh": "Search electrician, driver, welder jobs...",
+  "locationBannerGps": "GPS Active • Within {{km}} km",
+  "locationBannerCity": "{{city}} • Within {{km}} km",
+  "locationUpdate": "Change",
+  "quickStats": {
+    "matchingJobs": "Matching Jobs",
+    "applied": "Applications",
+    "saved": "Saved Jobs",
+    "pendingOffers": "Pending Offers",
+    "unreadAlerts": "Unread Alerts"
+  },
+  "quickActions": {
+    "title": "Quick Actions",
+    "findJobs": "Find Jobs",
+    "savedJobs": "Saved Jobs",
+    "myApps": "My Applications",
+    "myWork": "My Work",
+    "profile": "My Profile",
+    "help": "Help & Support"
+  },
+  "sections": {
+    "categories": "Job Categories",
+    "seeAll": "See All",
+    "nearbyJobs": "Nearby Jobs",
+    "nearbySubtitle": "Jobs within {{km}} km of your location",
+    "recommended": "Recommended For You",
+    "recommendedSubtitle": "Matched with your trade and skills",
+    "recentJobs": "Latest Openings",
+    "recentNotifications": "Recent Alerts"
+  },
+  "empty": {
+    "noNearby": "No nearby jobs found within {{km}} km. Try increasing travel radius in Profile or browse all jobs.",
+    "noRecommended": "Complete your trade and skills in Profile to get personalized job matches.",
+    "browseAllBtn": "Browse All Jobs"
+  },
+  "badges": {
+    "withinKm": "{{km}} km away",
+    "verifiedEmployer": "Verified"
+  }
+}

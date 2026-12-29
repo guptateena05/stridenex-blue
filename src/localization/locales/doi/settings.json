@@ -1,0 +1,41 @@
+{
+  "title": "सेटिंग्स",
+  "languageSection": {
+    "title": "ऐप भाशा",
+    "subtitle": "सब मेनू ते बटन तुरंत बदली जंदे न",
+    "currentLabel": "चुनी भाशा",
+    "changeBtn": "भाशा बदलो"
+  },
+  "languagePicker": {
+    "badge": "२२ भारतीय भाशां + अंग्रेजी",
+    "firstLaunchTitle": "अपनी भाशा चुनो",
+    "firstLaunchSubtitle": "ओह्‌ भाशा चुनो जे पढ़ने च सौखी लग्गै। प्रोफाइल शा कदें बी बदली सकदे ओ।",
+    "modalTitle": "भाशा चुनो",
+    "searchPh": "भाशा तुप्पो (डोगरी, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} समर्थित भाशां",
+    "selectedBadge": "चुनी गेई",
+    "continueBtn": "{{language}} च अग्गें बदो",
+    "noteText": "सब २२ मानताप्राप्त भारतीय भाशां ते अंग्रेजी समर्थित।"
+  },
+  "preferences": {
+    "title": "पसंद ते अलर्ट",
+    "pushTitle": "नौकरी ते ऑफर सूचनां",
+    "pushSubtitle": "अरजियां ते सिद्दे ऑफरें पर तुरंत अपडेट पाओ",
+    "locationTitle": "थ्हार ते सफर दायरा",
+    "locationSubtitle": "{{mode}} • बद्द {{km}} कि.मी.",
+    "manageLocationBtn": "प्रोफाइल च बदलो",
+    "jobAlerts": "तुरंत शिफ्ट ते रोज़ाना नौकरी अलर्ट",
+    "preferredCity": "पसंदीदा कम्म दा शैहर"
+  },
+  "security": {
+    "title": "खाता ते सुरक्षा",
+    "updateEmailBtn": "ईमेल अपडेट करो",
+    "emailLabel": "ईमेल पता",
+    "changePasswordBtn": "पासवर्ड बदलो"
+  },
+  "about": {
+    "title": "ऐप जानकारी",
+    "versionLabel": "संस्करण",
+    "supportBtn": "सहायता कन्नै संपर्क करो"
+  }
+}

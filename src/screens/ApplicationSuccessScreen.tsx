@@ -8,10 +8,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { CircleCheck, FileText, House, Search } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
-import { STATUS_LABELS } from '@/i18n/translations';
+import { translateStatus } from '@/localization';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
@@ -21,29 +22,28 @@ export const ApplicationSuccessScreen: React.FC<Props> = ({
   navigation,
   route,
 }) => {
-  const { language, t, jobs, recommendedJobs, savedJobs, applications } =
-    useApp();
+  const { t } = useTranslation(['jobs', 'common']);
+  const { jobs, recommendedJobs, savedJobs, applications } = useApp();
   const matchedApp = applications.find(
     a => a.id === route.params.applicationId,
   );
   const targetJobId = route.params.jobId || matchedApp?.jobId;
-  const job =
-    (targetJobId
-      ? jobs.find(j => j.id === targetJobId) ||
-        recommendedJobs.find(j => j.id === targetJobId) ||
-        savedJobs.find(j => j.id === targetJobId)
-      : undefined);
+  const job = targetJobId
+    ? jobs.find(j => j.id === targetJobId) ||
+      recommendedJobs.find(j => j.id === targetJobId) ||
+      savedJobs.find(j => j.id === targetJobId)
+    : undefined;
 
   const title =
-    (job ? (language === 'hi' ? job.titleHi : job.titleEn) : '') ||
+    (job ? job.titleEn || job.titleHi : '') ||
     matchedApp?.jobTitle ||
     route.params.jobTitle ||
-    t.applySuccess.title;
+    t('jobs:success.jobFallback');
   const company =
-    (job ? (language === 'hi' ? job.companyHi : job.companyEn) : '') ||
+    (job ? job.companyEn || job.companyHi : '') ||
     matchedApp?.companyName ||
     route.params.companyName ||
-    '';
+    t('jobs:success.companyFallback');
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -59,29 +59,29 @@ export const ApplicationSuccessScreen: React.FC<Props> = ({
             <CircleCheck size={52} color={colors.status.successText} />
           </View>
 
-          <Text style={styles.title}>{t.applySuccess.title}</Text>
-          <Text style={styles.subtitle}>{t.applySuccess.subtitle}</Text>
+          <Text style={styles.title}>{t('jobs:success.title')}</Text>
+          <Text style={styles.subtitle}>{t('jobs:success.subtitle')}</Text>
 
           <View style={styles.summaryBox}>
             <Text style={styles.jobTitle}>{title}</Text>
             <Text style={styles.companyName}>{company}</Text>
 
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>{t.applySuccess.refLabel}</Text>
+              <Text style={styles.metaLabel}>{t('jobs:success.refLabel')}</Text>
               <Text style={styles.metaVal}>{route.params.applicationId}</Text>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>{t.applySuccess.statusLabel}</Text>
+              <Text style={styles.metaLabel}>{t('jobs:success.statusLabel')}</Text>
               <View style={styles.statusPill}>
                 <Text style={styles.statusPillText}>
-                  {STATUS_LABELS[language].Applied}
+                  {translateStatus('Applied')}
                 </Text>
               </View>
             </View>
           </View>
 
           <View style={styles.tipBox}>
-            <Text style={styles.tipText}>{t.applySuccess.nextSteps}</Text>
+            <Text style={styles.tipText}>{t('jobs:success.nextStep1')}</Text>
           </View>
 
           <TouchableOpacity
@@ -91,7 +91,7 @@ export const ApplicationSuccessScreen: React.FC<Props> = ({
           >
             <FileText size={19} color={colors.text.inverse} />
             <Text style={styles.primaryBtnText}>
-              {t.applySuccess.viewAppsBtn}
+              {t('jobs:success.viewApplicationsBtn')}
             </Text>
           </TouchableOpacity>
 
@@ -106,7 +106,7 @@ export const ApplicationSuccessScreen: React.FC<Props> = ({
           >
             <Search size={18} color={colors.primary.DEFAULT} />
             <Text style={styles.secondaryBtnText}>
-              {t.applySuccess.findMoreBtn}
+              {t('jobs:success.findMoreJobsBtn')}
             </Text>
           </TouchableOpacity>
 
@@ -119,7 +119,7 @@ export const ApplicationSuccessScreen: React.FC<Props> = ({
             style={styles.homeLinkBtn}
           >
             <House size={17} color={colors.text.secondary} />
-            <Text style={styles.homeLinkText}>{t.applySuccess.homeBtn}</Text>
+            <Text style={styles.homeLinkText}>{t('jobs:success.homeBtn')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

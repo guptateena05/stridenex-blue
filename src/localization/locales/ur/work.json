@@ -1,0 +1,53 @@
+{
+  "title": "میرا کام",
+  "subtitle": "براہ راست پیشکشیں، جاری کام اور سابقہ ریکارڈ",
+  "tabs": {
+    "offers": "براہ راست پیشکشیں",
+    "current": "جاری کام",
+    "history": "کام کی تاریخ",
+    "upcoming": "آنے والے"
+  },
+  "offers": {
+    "emptyTitle": "ابھی کوئی براہ راست پیشکش نہیں",
+    "emptySubtitle": "جو آجر آپ کی پروفائل پسند کرتے ہیں وہ یہاں براہ راست پیشکش بھیج سکتے ہیں۔",
+    "workSite": "کام کی جگہ",
+    "reportingInfo": "رپورٹنگ کی تفصیل",
+    "supervisorNote": "آجر کا پیغام",
+    "offeredPay": "پیش کردہ تنخواہ",
+    "receivedOn": "موصول: {{date}}",
+    "startDate": "آغاز کی تاریخ",
+    "expiresOn": "میعاد ختم: {{date}}",
+    "acceptBtn": "پیشکش قبول کریں",
+    "declineBtn": "مسترد کریں",
+    "messagesBtn": "آجر سے چیٹ کریں",
+    "callBtn": "کال کریں",
+    "acceptConfirmTitle": "پیشکش قبول کریں؟",
+    "acceptConfirmMsg": "کیا آپ {{company}} میں {{title}} قبول کرنے کی تصدیق کرتے ہیں؟",
+    "declineConfirmTitle": "پیشکش مسترد کریں؟",
+    "declineConfirmMsg": "کیا آپ واقعی {{company}} کی یہ پیشکش مسترد کرنا چاہتے ہیں؟",
+    "acceptedMsg": "نوکری کی پیشکش قبول کر لی گئی!",
+    "declinedMsg": "نوکری کی پیشکش مسترد کر دی گئی۔",
+    "actionFailed": "حیثیت اپ ڈیٹ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+    "loadMoreBtn": "مزید پیشکشیں دیکھیں"
+  },
+  "current": {
+    "emptyTitle": "کوئی فعال کام نہیں ہے",
+    "emptySubtitle": "قبول شدہ پیشکشیں اور حاصل کردہ نوکریاں یہاں نظر آئیں گی۔",
+    "emptyStage": "اس مرحلے میں کوئی کام نہیں ہے۔",
+    "payRate": "تنخواہ کی شرح",
+    "shiftTime": "شفٹ کا وقت",
+    "supervisor": "سپروائزر",
+    "completedBadge": "مکمل",
+    "startedLabel": "شروع: {{date}}",
+    "startsLabel": "شروع ہوگا: {{date}}",
+    "regularShift": "معمول کی شفٹ",
+    "employerContact": "سائٹ رابطہ",
+    "viewDetails": "تفصیلات",
+    "messagesBtn": "پیغامات",
+    "callBtn": "کال"
+  },
+  "history": {
+    "emptyTitle": "ابھی کوئی مکمل کام کا ریکارڈ نہیں",
+    "emptySubtitle": "مکمل کیے گئے کام یہاں محفوظ رہیں گے۔"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "எலக்ட்ரீஷியன்",
+    "plumber": "பிளம்பர்",
+    "driver": "டிரைவர்",
+    "construction": "கட்டுமானத் தொழிலாளி",
+    "delivery": "டெலிவரி & லாஜிஸ்டிக்ஸ்",
+    "security": "பாதுகாப்பு ஊழியர்",
+    "factory": "தொழிற்சாலை & CNC",
+    "housekeeping": "ஹவுஸ்கீப்பிங்",
+    "painter": "பெயிண்டர்",
+    "helper": "உதவியாளர்",
+    "welder": "வெல்டர்",
+    "carpenter": "தச்சர்",
+    "fitter": "ஃபிட்டர் & அசெம்பிளி",
+    "hvac": "HVAC தொழில்நுட்பர்",
+    "maintenance": "பராமரிப்பு ஊழியர்",
+    "warehouse": "கிடங்கு & பேக்கிங்",
+    "quality": "தர ஆய்வாளர்",
+    "crane": "கிரேன் & கனரக ஆபரேட்டர்"
+  },
+  "tradeCodes": {
+    "CIVL": "சிவில் & தச்சர்",
+    "DRVR": "வணிக டிரைவர்",
+    "CRNE": "கிரேன் ஆபரேட்டர்",
+    "ELEC": "எலக்ட்ரீஷியன்",
+    "FITR": "ஃபிட்டர் & அசெம்பிளி",
+    "HELP": "தள உதவியாளர்",
+    "HVAC": "HVAC தொழில்நுட்பர்",
+    "LOGI": "டெலிவரி & லாஜிஸ்டிக்ஸ்",
+    "MNTN": "பராமரிப்பு தொழில்நுட்பர்",
+    "CNC": "CNC & தொழிற்சாலை ஆபரேட்டர்",
+    "PLMB": "பிளம்பர்",
+    "QUAL": "தர ஆய்வாளர்",
+    "SAFE": "பாதுகாப்பு ஊழியர்",
+    "WHSE": "கிடங்கு & பேக்கிங்",
+    "WELD": "வெல்டர்"
+  },
+  "statuses": {
+    "Applied": "விண்ணப்பித்தது",
+    "Submitted": "சமர்ப்பிக்கப்பட்டது",
+    "Under Review": "பரிசீலனையில்",
+    "Shortlisted": "தேர்வுப்பட்டியலில்",
+    "Interview": "நேர்காணல்",
+    "Interview Scheduled": "நேர்காணல் நிர்ணயிக்கப்பட்டது",
+    "Selected": "தேர்ந்தெடுக்கப்பட்டது",
+    "Hired": "பணியமர்த்தப்பட்டது",
+    "Offered": "சலுகை கிடைத்தது",
+    "Rejected": "நிராகரிக்கப்பட்டது",
+    "Withdrawn": "திரும்பப் பெறப்பட்டது",
+    "Pending": "நிலுவையில்",
+    "Accepted": "ஏற்றுக்கொள்ளப்பட்டது",
+    "Declined": "மறுக்கப்பட்டது",
+    "Site Trial / Call": "தள சோதனை / அழைப்பு",
+    "Offer": "சலுகை"
+  },
+  "directRequestStatuses": {
+    "Sent": "புதிய சலுகை",
+    "Pending": "நிலுவையில்",
+    "Accepted": "ஏற்கப்பட்டது",
+    "Declined": "நிராகரிக்கப்பட்டது",
+    "Expired": "காலாவதியானது",
+    "Cancelled": "ரத்து",
+    "Completed": "முடிந்தது"
+  },
+  "workStages": {
+    "Applied": "விண்ணப்பித்தது",
+    "Shortlisted": "தேர்வுப்பட்டியலில்",
+    "Selected": "தேர்ந்தெடுக்கப்பட்டது",
+    "Offered": "சலுகை",
+    "Accepted": "ஏற்கப்பட்டது",
+    "Working": "பணியில்",
+    "Completed": "முடிந்தது"
+  },
+  "shifts": {
+    "Day Shift": "பகல் ஷிஃப்ட்",
+    "Night Shift": "இரவு ஷிஃப்ட்",
+    "Rotational Shift": "சுழற்சி ஷிஃப்ட்",
+    "day": "பகல் ஷிஃப்ட்",
+    "night": "இரவு ஷிஃப்ட்",
+    "rotational": "சுழற்சி ஷிஃப்ட்",
+    "flexible": "நெகிழ்வு ஷிஃப்ட்"
+  },
+  "availability": {
+    "Immediately Available": "உடனடியாக தயார்",
+    "Within 7 Days": "7 நாட்களில்",
+    "Within 15 Days": "15 நாட்களில்",
+    "Within 30 Days": "30 நாட்களில்",
+    "Not Available": "கிடைக்கவில்லை"
+  },
+  "payUnits": {
+    "Per Month": "மாதத்திற்கு",
+    "Per Day": "நாளொன்றுக்கு",
+    "Per Hour": "மணிக்கு",
+    "Per Week": "வாரத்திற்கு"
+  },
+  "docVerification": {
+    "Unverified": "சரிபார்க்கப்படவில்லை",
+    "Pending": "நிலுவையில்",
+    "Pending Review": "பரிசீலனையில்",
+    "Verified": "சரிபார்க்கப்பட்டது",
+    "Rejected": "நிராகரிக்கப்பட்டது"
+  },
+  "docTypes": {
+    "ID Proof": "அடையாள அட்டை (ID)",
+    "ITI Certificate": "ITI சான்றிதழ்",
+    "Police Verification": "காவல்துறை சரிபார்ப்பு",
+    "Driving / Forklift License": "ஓட்டுநர் / ஃபோர்க்லிஃப்ட் உரிமம்",
+    "Other": "மற்றவை"
+  },
+  "proficiency": {
+    "Beginner": "தொடக்க நிலை",
+    "Intermediate": "நடுத்தர நிலை",
+    "Expert": "நிபுணர்"
+  },
+  "employmentStatus": {
+    "Currently Working": "தற்போது பணியில்",
+    "Past Job": "முந்தைய வேலை"
+  },
+  "ticketPriority": {
+    "Low": "குறைவு",
+    "Medium": "நடுத்தரம்",
+    "High": "அதிகம்",
+    "Urgent": "அவசரம்"
+  },
+  "ticketStatus": {
+    "Open": "திறந்தது",
+    "In Progress": "நடப்பில்",
+    "Resolved": "தீர்க்கப்பட்டது",
+    "Closed": "மூடப்பட்டது"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "विद्युत्कर्मकरः",
+    "plumber": "नलकर्मकरः",
+    "driver": "वाहनचालकः",
+    "construction": "निर्माणश्रमिकः",
+    "delivery": "वितरणम् अन्नयनं च",
+    "security": "सुरक्षारक्षकः",
+    "factory": "उद्योगशाला CNC च",
+    "housekeeping": "गृहव्यवस्थापकः",
+    "painter": "चित्रकारः",
+    "helper": "सहायकः",
+    "welder": "सन्धानकर्मकरः",
+    "carpenter": "तक्षकः",
+    "fitter": "संयोजकः",
+    "hvac": "वातानुकूलनतज्ज्ञः",
+    "maintenance": "रक्षणकर्मकरः",
+    "warehouse": "भाण्डागारं संवेष्टनं च",
+    "quality": "गुणवत्तानिरीक्षकः",
+    "crane": "यन्त्रभारचालकः"
+  },
+  "tradeCodes": {
+    "CIVL": "निर्माणं तक्षकश्च",
+    "DRVR": "व्यावसायिकचालकः",
+    "CRNE": "यन्त्रचालकः",
+    "ELEC": "विद्युत्कर्मकरः",
+    "FITR": "संयोजकः",
+    "HELP": "स्थलसहायकः",
+    "HVAC": "वातानुकूलनतज्ज्ञः",
+    "LOGI": "वितरणम् अन्नयनं च",
+    "MNTN": "रक्षणतज्ज्ञः",
+    "CNC": "CNC शालाचालकः",
+    "PLMB": "नलकर्मकरः",
+    "QUAL": "गुणवत्तानिरीक्षकः",
+    "SAFE": "सुरक्षारक्षकः",
+    "WHSE": "भाण्डागारं संवेष्टनं च",
+    "WELD": "सन्धानकर्मकरः"
+  },
+  "statuses": {
+    "Applied": "आवेदितम्",
+    "Submitted": "समर्पितम्",
+    "Under Review": "समीक्षाधीनम्",
+    "Shortlisted": "सूचीकृतम्",
+    "Interview": "साक्षात्कारः",
+    "Interview Scheduled": "साक्षात्कारः निश्चितः",
+    "Selected": "चितम्",
+    "Hired": "नियुक्तम्",
+    "Offered": "प्रस्तावः प्राप्तः",
+    "Rejected": "निरस्तम्",
+    "Withdrawn": "प्रत्याहृतम्",
+    "Pending": "लम्बितम्",
+    "Accepted": "स्वीकृतम्",
+    "Declined": "अस्वीकृतम्",
+    "Site Trial / Call": "स्थलपरीक्षा / आह्वानम्",
+    "Offer": "प्रस्तावः"
+  },
+  "directRequestStatuses": {
+    "Sent": "नवः प्रस्तावः",
+    "Pending": "लम्बितम्",
+    "Accepted": "स्वीकृतम्",
+    "Declined": "निरस्तम्",
+    "Expired": "कालातीतम्",
+    "Cancelled": "निरस्तम्",
+    "Completed": "सम्पन्नम्"
+  },
+  "workStages": {
+    "Applied": "आवेदितम्",
+    "Shortlisted": "सूचीकृतम्",
+    "Selected": "चितम्",
+    "Offered": "प्रस्तावितम्",
+    "Accepted": "स्वीकृतम्",
+    "Working": "कार्यरतम्",
+    "Completed": "सम्पन्नम्"
+  },
+  "shifts": {
+    "Day Shift": "दिवसकार्यकालः",
+    "Night Shift": "रात्रिकार्यकालः",
+    "Rotational Shift": "परिवर्तनीयः कालः",
+    "day": "दिवसकार्यकालः",
+    "night": "रात्रिकार्यकालः",
+    "rotational": "परिवर्तनीयः कालः",
+    "flexible": "लचीलः कार्यकालः"
+  },
+  "availability": {
+    "Immediately Available": "सद्यः उपलब्धः",
+    "Within 7 Days": "७ दिनेषु",
+    "Within 15 Days": "१५ दिनेषु",
+    "Within 30 Days": "३० दिनेषु",
+    "Not Available": "अनुपलब्धः"
+  },
+  "payUnits": {
+    "Per Month": "प्रतिमासम्",
+    "Per Day": "प्रतिदिनम्",
+    "Per Hour": "प्रतिघण्टम्",
+    "Per Week": "प्रतिसप्ताहम्"
+  },
+  "docVerification": {
+    "Unverified": "असत्यापितम्",
+    "Pending": "लम्बितम्",
+    "Pending Review": "समीक्षाधीनम्",
+    "Verified": "सत्यापितम्",
+    "Rejected": "निरस्तम्"
+  },
+  "docTypes": {
+    "ID Proof": "परिचयपत्रम्",
+    "ITI Certificate": "ITI प्रमाणपत्रम्",
+    "Police Verification": "आरक्षकसत्यापनम्",
+    "Driving / Forklift License": "वाहनचालन-अनुज्ञापत्रम्",
+    "Other": "अन्यत्"
+  },
+  "proficiency": {
+    "Beginner": "आरम्भिकः",
+    "Intermediate": "मध्यमः",
+    "Expert": "प्रवीणः"
+  },
+  "employmentStatus": {
+    "Currently Working": "वर्तमाने कार्यरतः",
+    "Past Job": "पूर्ववृत्तिः"
+  },
+  "ticketPriority": {
+    "Low": "न्यूनम्",
+    "Medium": "मध्यमम्",
+    "High": "उच्चम्",
+    "Urgent": "अत्यावश्यकम्"
+  },
+  "ticketStatus": {
+    "Open": "उद्घाटितम्",
+    "In Progress": "प्रचलितम्",
+    "Resolved": "समाहितम्",
+    "Closed": "पिहितम्"
+  }
+}

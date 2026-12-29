@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "ইলেক্ত্রিসিয়ান",
+    "plumber": "প্লম্বর",
+    "driver": "দ্রাইভর",
+    "construction": "য়ুম শা-শান্নবা শিন্মী",
+    "delivery": "দেলিভরি অমসুং লোজিস্তিক্স",
+    "security": "সেক্যুরিতি গার্দ",
+    "factory": "ফেক্তরি অমসুং CNC",
+    "housekeeping": "হাউসকিপিং",
+    "painter": "পেন্তর",
+    "helper": "হেল্পর",
+    "welder": "ৱেল্দর",
+    "carpenter": "উ-শুবী",
+    "fitter": "ফিতর অমসুং এসেমব্লি",
+    "hvac": "HVAC তেক্নিসিয়ান",
+    "maintenance": "শেমজিন-শাজিনবা",
+    "warehouse": "গুদাম অমসুং পেকিং",
+    "quality": "ক্বালিতি ইন্সপেকতর",
+    "crane": "ক্রেন অমসুং হেভি ওপরেতর"
+  },
+  "tradeCodes": {
+    "CIVL": "সিভিল অমসুং উ-শুবী",
+    "DRVR": "কমর্সিয়েল দ্রাইভর",
+    "CRNE": "ক্রেন ওপরেতর",
+    "ELEC": "ইলেক্ত্রিসিয়ান",
+    "FITR": "ফিতর অমসুং এসেমব্লি",
+    "HELP": "সাইত হেল্পর",
+    "HVAC": "HVAC তেক্নিসিয়ান",
+    "LOGI": "দেলিভরি অমসুং লোজিস্তিক্স",
+    "MNTN": "মেন্তেনেন্স তেক্নিসিয়ান",
+    "CNC": "CNC অমসুং ফেক্তরি ওপরেতর",
+    "PLMB": "প্লম্বর",
+    "QUAL": "ক্বালিতি ইন্সপেকতর",
+    "SAFE": "সেক্যুরিতি অমসুং সেফতি",
+    "WHSE": "ৱেয়ারহাউস অমসুং পেকিং",
+    "WELD": "ৱেল্দর"
+  },
+  "statuses": {
+    "Applied": "দরখাস্ত থারে",
+    "Submitted": "থাগৎলে",
+    "Under Review": "য়েংশিল্লি",
+    "Shortlisted": "শোর্তলিস্ত",
+    "Interview": "ইন্তরভিউ",
+    "Interview Scheduled": "ইন্তরভিউ লেপ্পে",
+    "Selected": "খনগৎলে",
+    "Hired": "থবক ফংলে",
+    "Offered": "ওফর ফংলে",
+    "Rejected": "য়াদ্রে",
+    "Withdrawn": "হন্দোক্লে",
+    "Pending": "ঙাইরিবা",
+    "Accepted": "য়ারে",
+    "Declined": "য়াদ্রে",
+    "Site Trial / Call": "সাইত ত্রায়েল / কোল",
+    "Offer": "ওফর"
+  },
+  "directRequestStatuses": {
+    "Sent": "অনৌবা ওফর",
+    "Pending": "ঙাইরিবা",
+    "Accepted": "য়ারে",
+    "Declined": "য়াদ্রে",
+    "Expired": "মতম হেল্লে",
+    "Cancelled": "কেন্সেল",
+    "Completed": "লোইরে"
+  },
+  "workStages": {
+    "Applied": "দরখাস্ত থারে",
+    "Shortlisted": "শোর্তলিস্ত",
+    "Selected": "খনগৎলে",
+    "Offered": "ওফর",
+    "Accepted": "য়ারে",
+    "Working": "থবক শুরি",
+    "Completed": "লোইরে"
+  },
+  "shifts": {
+    "Day Shift": "নুংথিল শিফ্ত",
+    "Night Shift": "অহিং শিফ্ত",
+    "Rotational Shift": "শিন্দোকপা শিফ্ত",
+    "day": "নুংথিল শিফ্ত",
+    "night": "অহিং শিফ্ত",
+    "rotational": "শিন্দোকপা শিফ্ত",
+    "flexible": "অলাবা শিফ্ত"
+  },
+  "availability": {
+    "Immediately Available": "খুদক্তা ফংঙি",
+    "Within 7 Days": "নুমিৎ ৭দা",
+    "Within 15 Days": "নুমিৎ ১৫দা",
+    "Within 30 Days": "নুমিৎ ৩০দা",
+    "Not Available": "ফংদে"
+  },
+  "payUnits": {
+    "Per Month": "থাগী",
+    "Per Day": "নোংমাগী",
+    "Per Hour": "পুংগী",
+    "Per Week": "চয়োলগী"
+  },
+  "docVerification": {
+    "Unverified": "অচুম্বা য়েংদ্রি",
+    "Pending": "ঙাইরিবা",
+    "Pending Review": "য়েংশিল্লি",
+    "Verified": "অচুম্বা য়েংলবা",
+    "Rejected": "য়াদ্রে"
+  },
+  "docTypes": {
+    "ID Proof": "মশক তাকপা চে (ID)",
+    "ITI Certificate": "ITI সর্তিফিকেৎ",
+    "Police Verification": "পুলিস অচুম্বা য়েংবা",
+    "Driving / Forklift License": "দ্রাইভিং / ফোর্কলিফ্ত লাইসেন্স",
+    "Other": "অতোপ্পা"
+  },
+  "proficiency": {
+    "Beginner": "হৌদোকপা",
+    "Intermediate": "ময়া ওইবা",
+    "Expert": "হৈ-শিংলবা"
+  },
+  "employmentStatus": {
+    "Currently Working": "হৌজিক থবক শুরিবা",
+    "Past Job": "মমাংগী থবক"
+  },
+  "ticketPriority": {
+    "Low": "নেম্বা",
+    "Medium": "ময়া ওইবা",
+    "High": "ৱাংবা",
+    "Urgent": "অথুবা"
+  },
+  "ticketStatus": {
+    "Open": "হাংবা",
+    "In Progress": "চত্থরিবা",
+    "Resolved": "লোইশিনবা",
+    "Closed": "থিংজিনবা"
+  }
+}

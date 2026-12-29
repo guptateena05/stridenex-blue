@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { RefreshCw, Send, X } from 'lucide-react-native';
 import { MessageReferenceDoctype, RequestMessageItem } from '@/types';
 import { useApp } from '@/context/AppContext';
@@ -35,7 +36,8 @@ export const RequestMessagesModal: React.FC<RequestMessagesModalProps> = ({
   title,
   subtitle,
 }) => {
-  const { t, fetchRequestMessages, sendMessageOnThread } = useApp();
+  const { t } = useTranslation('applications');
+  const { fetchRequestMessages, sendMessageOnThread } = useApp();
   const [messages, setMessages] = useState<RequestMessageItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -59,15 +61,15 @@ export const RequestMessagesModal: React.FC<RequestMessagesModalProps> = ({
     } catch (err) {
       if (loadSeqRef.current !== seq) return;
       AppAlert.alert(
-        t.messages.title,
-        err instanceof Error ? err.message : 'Failed loading messages',
+        t('chat.title'),
+        err instanceof Error ? err.message : t('chat.loadFailed'),
       );
     } finally {
       if (loadSeqRef.current === seq) {
         setLoading(false);
       }
     }
-  }, [fetchRequestMessages, referenceDoctype, referenceName, t.messages.title]);
+  }, [fetchRequestMessages, referenceDoctype, referenceName, t]);
 
   useEffect(() => {
     if (visible && referenceName) {
@@ -95,8 +97,8 @@ export const RequestMessagesModal: React.FC<RequestMessagesModalProps> = ({
       setDraft('');
     } catch (err) {
       AppAlert.alert(
-        t.messages.title,
-        err instanceof Error ? err.message : 'Failed sending message',
+        t('chat.title'),
+        err instanceof Error ? err.message : t('chat.sendFailed'),
       );
     } finally {
       setSending(false);
@@ -156,7 +158,7 @@ export const RequestMessagesModal: React.FC<RequestMessagesModalProps> = ({
               </View>
             ) : messages.length === 0 ? (
               <View style={styles.centerBox}>
-                <Text style={styles.emptyText}>{t.messages.empty}</Text>
+                <Text style={styles.emptyText}>{t('chat.emptyTitle')}</Text>
               </View>
             ) : (
               messages.map(msg => {
@@ -181,7 +183,7 @@ export const RequestMessagesModal: React.FC<RequestMessagesModalProps> = ({
                           isWorker && styles.senderLabelWorker,
                         ]}
                       >
-                        {isWorker ? t.messages.youLabel : t.messages.employerLabel}
+                        {isWorker ? t('chat.youLabel') : t('chat.employerLabel')}
                       </Text>
                       <Text
                         style={[
@@ -210,7 +212,7 @@ export const RequestMessagesModal: React.FC<RequestMessagesModalProps> = ({
             <TextInput
               value={draft}
               onChangeText={setDraft}
-              placeholder={t.messages.placeholder}
+              placeholder={t('chat.inputPh')}
               placeholderTextColor={colors.text.muted}
               multiline
               style={styles.input}

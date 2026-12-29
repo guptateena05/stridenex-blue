@@ -1,0 +1,53 @@
+{
+  "title": "My Work",
+  "subtitle": "Direct job offers, active jobs, and work history",
+  "tabs": {
+    "offers": "Direct Offers",
+    "current": "Current Work",
+    "history": "Work History",
+    "upcoming": "Upcoming"
+  },
+  "offers": {
+    "emptyTitle": "No direct job offers yet",
+    "emptySubtitle": "Employers who shortlist your profile can send direct work offers here.",
+    "workSite": "Work Site",
+    "reportingInfo": "Reporting Details",
+    "supervisorNote": "Note from Employer",
+    "offeredPay": "Offered Pay",
+    "receivedOn": "Received {{date}}",
+    "startDate": "Start Date",
+    "expiresOn": "Expires {{date}}",
+    "acceptBtn": "Accept Offer",
+    "declineBtn": "Decline",
+    "messagesBtn": "Chat with Employer",
+    "callBtn": "Call Employer",
+    "acceptConfirmTitle": "Accept Job Offer?",
+    "acceptConfirmMsg": "Confirm accepting {{title}} at {{company}}?",
+    "declineConfirmTitle": "Decline Job Offer?",
+    "declineConfirmMsg": "Are you sure you want to decline this offer from {{company}}?",
+    "acceptedMsg": "Job offer accepted!",
+    "declinedMsg": "Job offer declined.",
+    "actionFailed": "Could not update offer status. Please try again.",
+    "loadMoreBtn": "Load More Offers"
+  },
+  "current": {
+    "emptyTitle": "No active ongoing work",
+    "emptySubtitle": "Accepted offers and hired jobs will appear here.",
+    "emptyStage": "No jobs in this stage right now.",
+    "payRate": "Pay Rate",
+    "shiftTime": "Shift Timing",
+    "supervisor": "Supervisor",
+    "completedBadge": "Completed",
+    "startedLabel": "Started {{date}}",
+    "startsLabel": "Starts {{date}}",
+    "regularShift": "Regular Shift",
+    "employerContact": "Site / Employer Contact",
+    "viewDetails": "Job Details",
+    "messagesBtn": "Messages",
+    "callBtn": "Call"
+  },
+  "history": {
+    "emptyTitle": "No completed work history yet",
+    "emptySubtitle": "Completed assignments will be recorded here."
+  }
+}

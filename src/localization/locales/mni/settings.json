@@ -1,0 +1,41 @@
+{
+  "title": "সেতিং",
+  "languageSection": {
+    "title": "এপকী লোন",
+    "subtitle": "মেনু অমসুং বতন পুম্নমক খুদক্তা হোংই",
+    "currentLabel": "খনগৎলবা লোন",
+    "changeBtn": "লোন হোংদোকউ"
+  },
+  "languagePicker": {
+    "badge": "ভারতকী লোন ২২ + ইংলিশ",
+    "firstLaunchTitle": "অদোমগী লোন খনবীয়ু",
+    "firstLaunchSubtitle": "পাবদা লায়বা লোন খনবীয়ু। প্রোফাইলদগী মতম অমদা হেক্তা হোংদোকপা য়াই।",
+    "modalTitle": "লোন খনবীয়ু",
+    "searchPh": "লোন থীয়ু (মৈতৈলোন, हिन्दी, English...)",
+    "allLanguagesCount": "শৌগৎলিবা লোন {{count}}",
+    "selectedBadge": "খনগৎলে",
+    "continueBtn": "{{language}} দা মখা চত্থৌ",
+    "noteText": "ভারতকী অয়াবা লোন ২২ পুম্নমক অমসুং ইংলিশ শৌগৎলি।"
+  },
+  "preferences": {
+    "title": "অপাম্বা অমসুং এলর্ত",
+    "pushTitle": "থবক অমসুং ওফর পাউ",
+    "pushSubtitle": "দরখাস্ত অমসুং হকথেংনবা ওফরশিংদা খুদক্তা অপদেৎ ফংউ",
+    "locationTitle": "মফম অমসুং চৎপা অরাপ্পা",
+    "locationSubtitle": "{{mode}} • য়াম্লবদা {{km}} কি.মি.",
+    "manageLocationBtn": "প্রোফাইলদা হোংদোকউ",
+    "jobAlerts": "অথুবা সিফত অমসুং নুমিৎ খুদিংগী থবক এলর্ত",
+    "preferredCity": "পামজবা থবক শহর"
+  },
+  "security": {
+    "title": "অকাউন্ত অমসুং সেক্যুরিতি",
+    "updateEmailBtn": "ইমেইল অপদেৎ তৌ",
+    "emailLabel": "ইমেইল লৈফম",
+    "changePasswordBtn": "পাসৱর্দ হোংদোকউ"
+  },
+  "about": {
+    "title": "এপ মরমদা",
+    "versionLabel": "ভর্জন",
+    "supportBtn": "মতেংগা পাউ ফাওনৌ"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "इलेक्ट्रिशियन",
+    "plumber": "प्लंबर",
+    "driver": "ड्राइवर",
+    "construction": "निर्माण कामगार",
+    "delivery": "डिलीवरी ते लॉजिस्टिक्स",
+    "security": "सुरक्षा गार्ड",
+    "factory": "फैक्ट्री ते CNC",
+    "housekeeping": "हाउसकीपिंग",
+    "painter": "पेंटर",
+    "helper": "हेल्पर",
+    "welder": "वेल्डर",
+    "carpenter": "तरखान",
+    "fitter": "फिटर ते असेंबली",
+    "hvac": "HVAC तकनीशियन",
+    "maintenance": "रखरखाव कर्मी",
+    "warehouse": "गोदाम ते पैकिंग",
+    "quality": "क्वालिटी इंस्पेक्टर",
+    "crane": "क्रेन ते भारी ऑपरेटर"
+  },
+  "tradeCodes": {
+    "CIVL": "सिविल ते तरखान",
+    "DRVR": "कमर्शियल ड्राइवर",
+    "CRNE": "क्रेन ऑपरेटर",
+    "ELEC": "इलेक्ट्रिशियन",
+    "FITR": "फिटर ते असेंबली",
+    "HELP": "साइट हेल्पर",
+    "HVAC": "HVAC तकनीशियन",
+    "LOGI": "डिलीवरी ते लॉजिस्टिक्स",
+    "MNTN": "मेंटेनेंस तकनीशियन",
+    "CNC": "CNC ते फैक्ट्री ऑपरेटर",
+    "PLMB": "प्लंबर",
+    "QUAL": "क्वालिटी इंस्पेक्टर",
+    "SAFE": "सुरक्षा ते सेफ्टी",
+    "WHSE": "वेयरहाउस ते पैकिंग",
+    "WELD": "वेल्डर"
+  },
+  "statuses": {
+    "Applied": "अरजी कीती",
+    "Submitted": "जमा",
+    "Under Review": "जांच अधीन",
+    "Shortlisted": "शॉर्टलिस्टेड",
+    "Interview": "इंटरव्यू",
+    "Interview Scheduled": "इंटरव्यू तय",
+    "Selected": "चुनेआ गेआ",
+    "Hired": "रक्खेआ गेआ",
+    "Offered": "ऑफर मिलेआ",
+    "Rejected": "मना कीता",
+    "Withdrawn": "वापस लैता",
+    "Pending": "बकाया",
+    "Accepted": "मंजूर",
+    "Declined": "मना",
+    "Site Trial / Call": "साइट ट्रायल / कॉल",
+    "Offer": "ऑफर"
+  },
+  "directRequestStatuses": {
+    "Sent": "नवां ऑफर",
+    "Pending": "बकाया",
+    "Accepted": "मंजूर",
+    "Declined": "मना",
+    "Expired": "मुक्कदा",
+    "Cancelled": "रद्द",
+    "Completed": "पूरा"
+  },
+  "workStages": {
+    "Applied": "अरजी कीती",
+    "Shortlisted": "शॉर्टलिस्टेड",
+    "Selected": "चुनेआ",
+    "Offered": "ऑफर",
+    "Accepted": "मंजूर",
+    "Working": "कम्म जारी",
+    "Completed": "पूरा"
+  },
+  "shifts": {
+    "Day Shift": "दिन दी शिफ्ट",
+    "Night Shift": "राती दी शिफ्ट",
+    "Rotational Shift": "रोटेशनल शिफ्ट",
+    "day": "दिन दी शिफ्ट",
+    "night": "राती दी शिफ्ट",
+    "rotational": "रोटेशनल शिफ्ट",
+    "flexible": "लचीली शिफ्ट"
+  },
+  "availability": {
+    "Immediately Available": "तुरंत उपलब्ध",
+    "Within 7 Days": "७ दिनें च",
+    "Within 15 Days": "१५ दिनें च",
+    "Within 30 Days": "३० दिनें च",
+    "Not Available": "उपलब्ध नेईं"
+  },
+  "payUnits": {
+    "Per Month": "हर म्हीने",
+    "Per Day": "हर दिन",
+    "Per Hour": "हर घैंटे",
+    "Per Week": "हर हफ़्ते"
+  },
+  "docVerification": {
+    "Unverified": "अनतसदीकशुदा",
+    "Pending": "बकाया",
+    "Pending Review": "जांच अधीन",
+    "Verified": "तसदीकशुदा",
+    "Rejected": "मना"
+  },
+  "docTypes": {
+    "ID Proof": "पछाण पत्तर (ID)",
+    "ITI Certificate": "ITI सरटिफिकेट",
+    "Police Verification": "पुल्स तसदीक",
+    "Driving / Forklift License": "ड्राइविंग / फोर्कलिफ्ट लाइसेंस",
+    "Other": "होर"
+  },
+  "proficiency": {
+    "Beginner": "शुरुआती",
+    "Intermediate": "दरमियाना",
+    "Expert": "माहर"
+  },
+  "employmentStatus": {
+    "Currently Working": "हूनें कम्म करदा",
+    "Past Job": "पिछली नौकरी"
+  },
+  "ticketPriority": {
+    "Low": "घट्ट",
+    "Medium": "दरमियाना",
+    "High": "बद्द",
+    "Urgent": "ज़रुरी"
+  },
+  "ticketStatus": {
+    "Open": "खुल्ला",
+    "In Progress": "चलै करदा",
+    "Resolved": "हल्ल होआ",
+    "Closed": "बंद"
+  }
+}

@@ -6,7 +6,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react-native';
+import { translateProficiency } from '@/localization';
 import { SkillProficiency, WorkerSkillRow } from '@/types';
 import { borderRadius, colors, typography } from '@/theme';
 
@@ -24,11 +26,12 @@ interface SkillsEditorProps {
 }
 
 export const SkillsEditor: React.FC<SkillsEditorProps> = ({
-  label = 'Skills & Proficiency',
+  label,
   skills,
   onChange,
-  placeholder = 'e.g. CNC Turning, 3-Phase Wiring',
+  placeholder,
 }) => {
+  const { t } = useTranslation(['onboarding', 'common']);
   const [newSkillName, setNewSkillName] = useState('');
   const [newProficiency, setNewProficiency] =
     useState<SkillProficiency>('Intermediate');
@@ -66,13 +69,13 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({
 
   return (
     <View>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label}>{label || t('onboarding:skillsLabel')}</Text>
 
       <View style={styles.addRow}>
         <TextInput
           value={newSkillName}
           onChangeText={setNewSkillName}
-          placeholder={placeholder}
+          placeholder={placeholder || t('onboarding:skillsPh')}
           placeholderTextColor={colors.text.muted}
           multiline={false}
           numberOfLines={1}
@@ -89,7 +92,7 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({
           ]}
         >
           <Plus size={16} color={colors.text.inverse} />
-          <Text style={styles.addBtnText}>Add</Text>
+          <Text style={styles.addBtnText}>{t('common:actions.add')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -109,7 +112,7 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({
                   active && styles.levelChipTextActive,
                 ]}
               >
-                {level}
+                {translateProficiency(level)}
               </Text>
             </TouchableOpacity>
           );
@@ -151,7 +154,7 @@ export const SkillsEditor: React.FC<SkillsEditorProps> = ({
                           active && styles.rowLevelTextActive,
                         ]}
                       >
-                        {level}
+                        {translateProficiency(level)}
                       </Text>
                     </TouchableOpacity>
                   );

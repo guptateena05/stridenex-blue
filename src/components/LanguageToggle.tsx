@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Check, ChevronDown, Globe, X } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { Check, ChevronDown, Globe, Search, X } from 'lucide-react-native';
 import { useApp } from '@/context/AppContext';
-import { SUPPORTED_LANGUAGES } from '@/i18n/translations';
+import { getLanguageOption, SUPPORTED_LANGUAGES } from '@/localization';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 interface LanguageToggleProps {
@@ -24,63 +26,141 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
   compactPill = false,
   onPressPill,
 }) => {
-  const { language, setLanguage, t } = useApp();
+  const { language, setLanguage } = useApp();
+  const { t } = useTranslation(['settings', 'common']);
   const [pickerVisible, setPickerVisible] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  if (compactPill) {
-    const currentOpt = SUPPORTED_LANGUAGES.find(l => l.code === language);
+  const currentOpt = getLanguageOption(language);
 
-    return (
-      <>
-        <TouchableOpacity
-          onPress={() => {
-            if (onPressPill) {
-              onPressPill();
-            } else {
-              setPickerVisible(true);
-            }
-          }}
-          activeOpacity={0.85}
-          style={styles.pillBtn}
+  const filteredLanguages = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return SUPPORTED_LANGUAGES;
+    return SUPPORTED_LANGUAGES.filter(
+      opt =>
+        opt.nativeLabel.toLowerCase().includes(q) ||
+        opt.englishLabel.toLowerCase().includes(q) ||
+        opt.code.toLowerCase().includes(q),
+    );
+  }, [searchQuery]);
+
+  const handleOpenPicker = () => {
+    if (onPressPill) {
+      onPressPill();
+    } else {
+      setSearchQuery('');
+      setPickerVisible(true);
+    }
+  };
+
+  return (
+    <>
+      <TouchableOpacity
+        onPress={handleOpenPicker}
+        activeOpacity={0.85}
+        style={
+          compactPill
+            ? styles.pillBtn
+            : [
+                styles.barTriggerBtn,
+                dark ? styles.wrapDark : styles.wrapLight,
+              ]
+        }
+        accessibilityLabel={t('common:actions.changeLanguage')}
+      >
+        <Globe
+          size={14}
+          color={
+            compactPill
+              ? colors.primary.DEFAULT
+              : dark
+              ? colors.text.inverse
+              : colors.primary.DEFAULT
+          }
+        />
+        <Text
+          style={[
+            styles.pillText,
+            !compactPill && dark && styles.pillTextInverse,
+          ]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
         >
-          <Globe size={14} color={colors.primary.DEFAULT} />
-          <Text style={styles.pillText} numberOfLines={1}>
-            {currentOpt?.nativeLabel || 'English'}
-          </Text>
-          <ChevronDown size={13} color={colors.primary.DEFAULT} />
-        </TouchableOpacity>
+          {currentOpt.nativeLabel}
+        </Text>
+        <ChevronDown
+          size={13}
+          color={
+            compactPill
+              ? colors.primary.DEFAULT
+              : dark
+              ? colors.text.inverse
+              : colors.primary.DEFAULT
+          }
+        />
+      </TouchableOpacity>
 
-        <Modal
-          visible={pickerVisible}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setPickerVisible(false)}
+      <Modal
+        visible={pickerVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPickerVisible(false)}
+      >
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={() => setPickerVisible(false)}
         >
-          <Pressable
-            style={styles.modalBackdrop}
-            onPress={() => setPickerVisible(false)}
-          >
-            <Pressable style={styles.modalSheet} onPress={() => {}}>
-              <View style={styles.modalHeader}>
-                <View style={styles.modalTitleRow}>
-                  <Globe size={18} color={colors.primary.DEFAULT} />
-                  <Text style={styles.modalTitle}>
-                    {t.common.changeLanguage}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  onPress={() => setPickerVisible(false)}
-                  style={styles.modalCloseBtn}
-                >
-                  <X size={18} color={colors.text.secondary} />
-                </TouchableOpacity>
+          <Pressable style={styles.modalSheet} onPress={() => {}}>
+            <View style={styles.modalHeader}>
+              <View style={styles.modalTitleRow}>
+                <Globe size={18} color={colors.primary.DEFAULT} />
+                <Text style={styles.modalTitle}>
+                  {t('settings:languagePicker.modalTitle')}
+                </Text>
               </View>
-
-              <ScrollView
-                style={styles.langScroll}
-                showsVerticalScrollIndicator={false}
+              <TouchableOpacity
+                onPress={() => setPickerVisible(false)}
+                style={styles.modalCloseBtn}
               >
-                {SUPPORTED_LANGUAGES.map(opt => {
+                <X size={18} color={colors.text.secondary} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.searchBox}>
+              <Search size={16} color={colors.primary.DEFAULT} />
+              <TextInput
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder={t('settings:languagePicker.searchPh')}
+                placeholderTextColor={colors.text.muted}
+                autoCorrect={false}
+                style={styles.searchInput}
+              />
+              {searchQuery ? (
+                <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={8}>
+                  <X size={15} color={colors.text.muted} />
+                </TouchableOpacity>
+              ) : null}
+            </View>
+
+            <Text style={styles.countText}>
+              {t('settings:languagePicker.allLanguagesCount', {
+                count: filteredLanguages.length,
+              })}
+            </Text>
+
+            <ScrollView
+              style={styles.langScroll}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              {filteredLanguages.length === 0 ? (
+                <Text style={styles.emptyText}>
+                  {t('common:labels.noMatchingResults')}
+                </Text>
+              ) : (
+                filteredLanguages.map(opt => {
                   const active = opt.code === language;
                   return (
                     <TouchableOpacity
@@ -92,7 +172,7 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
                       activeOpacity={0.8}
                       style={[styles.langRow, active && styles.langRowActive]}
                     >
-                      <View>
+                      <View style={styles.langMeta}>
                         <Text
                           style={[
                             styles.langNative,
@@ -101,7 +181,9 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
                         >
                           {opt.nativeLabel}
                         </Text>
-                        <Text style={styles.langEnglish}>{opt.englishLabel}</Text>
+                        <Text style={styles.langEnglish}>
+                          {opt.englishLabel}
+                        </Text>
                       </View>
                       {active ? (
                         <View style={styles.checkBadge}>
@@ -110,58 +192,13 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
                       ) : null}
                     </TouchableOpacity>
                   );
-                })}
-              </ScrollView>
-            </Pressable>
+                })
+              )}
+            </ScrollView>
           </Pressable>
-        </Modal>
-      </>
-    );
-  }
-
-  return (
-    <View style={[styles.wrap, dark ? styles.wrapDark : styles.wrapLight]}>
-      <TouchableOpacity
-        onPress={() => setLanguage('en')}
-        activeOpacity={0.85}
-        style={[
-          styles.btn,
-          language === 'en' &&
-            (dark ? styles.btnActiveDark : styles.btnActiveLight),
-        ]}
-      >
-        <Text
-          style={[
-            styles.txt,
-            dark ? styles.txtDark : styles.txtLight,
-            language === 'en' &&
-              (dark ? styles.txtActiveDark : styles.txtActiveLight),
-          ]}
-        >
-          EN
-        </Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        onPress={() => setLanguage('hi')}
-        activeOpacity={0.85}
-        style={[
-          styles.btn,
-          language === 'hi' &&
-            (dark ? styles.btnActiveDark : styles.btnActiveLight),
-        ]}
-      >
-        <Text
-          style={[
-            styles.txt,
-            dark ? styles.txtDark : styles.txtLight,
-            language === 'hi' &&
-              (dark ? styles.txtActiveDark : styles.txtActiveLight),
-          ]}
-        >
-          हिन्दी
-        </Text>
-      </TouchableOpacity>
-    </View>
+        </Pressable>
+      </Modal>
+    </>
   );
 };
 
@@ -176,11 +213,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: borderRadius.full,
+    maxWidth: 130,
+  },
+  barTriggerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+    maxWidth: 140,
   },
   pillText: {
     fontSize: typography.fontSize.xs + 1,
     fontWeight: typography.fontWeight.bold,
     color: colors.primary.DEFAULT,
+    flexShrink: 1,
+  },
+  pillTextInverse: {
+    color: colors.text.inverse,
   },
   modalBackdrop: {
     flex: 1,
@@ -194,13 +245,14 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
+    maxHeight: '82%',
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingBottom: 10,
-    marginBottom: 8,
+    marginBottom: 10,
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
   },
@@ -208,19 +260,51 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flex: 1,
   },
   modalTitle: {
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
+    flexShrink: 1,
   },
   modalCloseBtn: {
     padding: 4,
     borderRadius: borderRadius.full,
     backgroundColor: '#F1F5F9',
   },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: 12,
+    height: 42,
+    marginBottom: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: typography.fontSize.sm,
+    color: colors.text.primary,
+    paddingVertical: 0,
+  },
+  countText: {
+    fontSize: typography.fontSize.xs,
+    color: colors.text.muted,
+    fontWeight: typography.fontWeight.semibold,
+    marginBottom: 4,
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: colors.text.secondary,
+    fontSize: typography.fontSize.sm,
+    paddingVertical: spacing.lg,
+  },
   langScroll: {
-    maxHeight: 400,
+    maxHeight: 380,
   },
   langRow: {
     flexDirection: 'row',
@@ -237,6 +321,10 @@ const styles = StyleSheet.create({
   langRowActive: {
     borderColor: colors.primary.DEFAULT,
     backgroundColor: colors.primary.light,
+  },
+  langMeta: {
+    flex: 1,
+    paddingEnd: 8,
   },
   langNative: {
     fontSize: typography.fontSize.base,
@@ -259,42 +347,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  wrap: {
-    flexDirection: 'row',
-    borderRadius: borderRadius.full,
-    padding: 3,
-  },
   wrapLight: {
     backgroundColor: '#E2E8F0',
   },
   wrapDark: {
     backgroundColor: 'rgba(255,255,255,0.2)',
-  },
-  btn: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: borderRadius.full,
-  },
-  btnActiveLight: {
-    backgroundColor: colors.primary.DEFAULT,
-  },
-  btnActiveDark: {
-    backgroundColor: colors.surface,
-  },
-  txt: {
-    fontSize: 12,
-    fontWeight: typography.fontWeight.bold,
-  },
-  txtLight: {
-    color: colors.text.secondary,
-  },
-  txtDark: {
-    color: colors.text.inverse,
-  },
-  txtActiveLight: {
-    color: colors.text.inverse,
-  },
-  txtActiveDark: {
-    color: colors.primary.DEFAULT,
   },
 });

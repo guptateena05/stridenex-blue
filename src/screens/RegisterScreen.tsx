@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   CircleCheck,
   Eye,
@@ -22,6 +23,7 @@ import {
 import Logo from '@/assets/images/Logo.png';
 import { AuthStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
+import { translateTradeCode } from '@/localization';
 import {
   sendRegistrationOtp,
   verifyRegistrationOtp,
@@ -35,11 +37,11 @@ const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
 
 export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const {
-    t,
     tradeCategories,
     tradeCategoriesLoading,
     completeRegistration,
   } = useApp();
+  const { t } = useTranslation(['auth', 'common']);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -73,7 +75,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
 
   const tradeOptions = tradeCategories.map(item => ({
     value: item.name,
-    label: item.trade_name || item.name,
+    label: translateTradeCode(item.name, item.trade_name || item.name),
   }));
 
   const cleanMobile = mobile.replace(/\D/g, '');
@@ -83,7 +85,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     setErrorMsg(null);
     setInfoMsg(null);
     if (!isMobileValid) {
-      setErrorMsg(t.auth.errMobile);
+      setErrorMsg(t('auth:signup.errMobile'));
       return;
     }
     setSendingOtp(true);
@@ -91,9 +93,9 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
       await sendRegistrationOtp(cleanMobile);
       setOtpCooldown(60);
       setVerifiedToken('');
-      setInfoMsg(t.auth.otpSentInfo);
+      setInfoMsg(t('auth:signup.otpSentInfo'));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to send OTP');
+      setErrorMsg(err instanceof Error ? err.message : t('common:errors.generic'));
     } finally {
       setSendingOtp(false);
     }
@@ -103,11 +105,11 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     setErrorMsg(null);
     setInfoMsg(null);
     if (!isMobileValid) {
-      setErrorMsg(t.auth.errMobile);
+      setErrorMsg(t('auth:signup.errMobile'));
       return;
     }
     if (otp.trim().length !== 6) {
-      setErrorMsg(t.auth.errOtpLength);
+      setErrorMsg(t('auth:signup.errOtp'));
       return;
     }
     setVerifyingOtp(true);
@@ -115,9 +117,9 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
       const res = await verifyRegistrationOtp(cleanMobile, otp.trim());
       setVerifiedToken(res.verified_token);
       setOtpCooldown(0);
-      setInfoMsg(t.auth.otpVerifiedInfo);
+      setInfoMsg(t('auth:signup.otpVerifiedInfo'));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Invalid OTP');
+      setErrorMsg(err instanceof Error ? err.message : t('auth:signup.errOtp'));
     } finally {
       setVerifyingOtp(false);
     }
@@ -127,23 +129,23 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     setErrorMsg(null);
     setInfoMsg(null);
     if (!firstName.trim()) {
-      setErrorMsg(t.auth.errFirstName);
+      setErrorMsg(t('auth:signup.errFirstName'));
       return;
     }
     if (!isMobileValid) {
-      setErrorMsg(t.auth.errMobile);
+      setErrorMsg(t('auth:signup.errMobile'));
       return;
     }
     if (!verifiedToken) {
-      setErrorMsg(t.auth.errOtpSendFirst);
+      setErrorMsg(t('auth:signup.errOtpSendFirst'));
       return;
     }
     if (password.length < 8) {
-      setErrorMsg(t.auth.errPasswordLen);
+      setErrorMsg(t('auth:signup.errPasswordLen'));
       return;
     }
     if (password !== confirmPassword) {
-      setErrorMsg(t.auth.errPasswordMatch);
+      setErrorMsg(t('auth:signup.errPasswordMatch'));
       return;
     }
 
@@ -160,7 +162,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
         primary_trade: selectedTrade || tradeOptions[0]?.value,
       });
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Registration failed');
+      setErrorMsg(err instanceof Error ? err.message : t('auth:signup.errSignupFailed'));
     } finally {
       setRegistering(false);
     }
@@ -193,8 +195,8 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.heroCard}>
-            <Text style={styles.heroTitle}>{t.auth.registerTitle}</Text>
-            <Text style={styles.heroSub}>{t.auth.registerSubtitle}</Text>
+            <Text style={styles.heroTitle}>{t('auth:signup.title')}</Text>
+            <Text style={styles.heroSub}>{t('auth:signup.subtitle')}</Text>
           </View>
 
           <View style={styles.formCard}>
@@ -214,11 +216,11 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             {/* First & Last Name */}
             <View style={styles.row2}>
               <View style={styles.col}>
-                <Text style={styles.label}>{t.auth.firstName}</Text>
+                <Text style={styles.label}>{t('auth:signup.firstNameLabel')}</Text>
                 <TextInput
                   value={firstName}
                   onChangeText={setFirstName}
-                  placeholder={t.auth.firstNamePh}
+                  placeholder={t('auth:signup.firstNamePh')}
                   placeholderTextColor={colors.text.muted}
                   style={styles.input}
                   autoCapitalize="words"
@@ -227,11 +229,11 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                 />
               </View>
               <View style={styles.col}>
-                <Text style={styles.label}>{t.auth.lastName}</Text>
+                <Text style={styles.label}>{t('auth:signup.lastNameLabel')}</Text>
                 <TextInput
                   value={lastName}
                   onChangeText={setLastName}
-                  placeholder={t.auth.lastNamePh}
+                  placeholder={t('auth:signup.lastNamePh')}
                   placeholderTextColor={colors.text.muted}
                   style={styles.input}
                   autoCapitalize="words"
@@ -242,7 +244,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             </View>
 
             {/* Mobile + Send OTP */}
-            <Text style={styles.label}>{t.auth.mobile}</Text>
+            <Text style={styles.label}>{t('auth:signup.mobileLabel')}</Text>
             <View style={styles.inlineActionRow}>
               <View style={styles.phoneInputWrap}>
                 <View style={styles.countryBadge}>
@@ -260,7 +262,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                     }
                     setErrorMsg(null);
                   }}
-                  placeholder={t.auth.mobilePh}
+                  placeholder={t('auth:signup.mobilePh')}
                   placeholderTextColor={colors.text.muted}
                   keyboardType="phone-pad"
                   maxLength={10}
@@ -284,8 +286,8 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                   ) : (
                     <Text style={styles.inlineBtnText}>
                       {otpCooldown > 0
-                        ? `${t.auth.resendIn} ${otpCooldown}s`
-                        : t.auth.sendOtp}
+                        ? t('auth:signup.resendIn', { seconds: otpCooldown })
+                        : t('auth:signup.sendOtpBtn')}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -293,12 +295,12 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             </View>
 
             {/* OTP + Verify OTP */}
-            <Text style={styles.label}>{t.auth.otpLabel}</Text>
+            <Text style={styles.label}>{t('auth:signup.otpLabel')}</Text>
             <View style={styles.inlineActionRow}>
               <TextInput
                 value={otp}
                 onChangeText={v => setOtp(v.replace(/\D/g, '').slice(0, 6))}
-                placeholder={t.auth.otpPh}
+                placeholder={t('auth:signup.otpPh')}
                 placeholderTextColor={colors.text.muted}
                 keyboardType="number-pad"
                 maxLength={6}
@@ -315,7 +317,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                 <View style={styles.verifiedPill}>
                   <CircleCheck size={16} color={colors.status.successText} />
                   <Text style={styles.verifiedPillText}>
-                    {t.auth.otpVerifiedBadge}
+                    {t('auth:signup.otpVerifiedBadge')}
                   </Text>
                 </View>
               ) : (
@@ -331,18 +333,20 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                   {verifyingOtp ? (
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.inlineBtnText}>{t.auth.verifyOtp}</Text>
+                    <Text style={styles.inlineBtnText}>
+                      {t('auth:signup.verifyOtpBtn')}
+                    </Text>
                   )}
                 </TouchableOpacity>
               )}
             </View>
 
             {/* Email (Optional) */}
-            <Text style={styles.label}>{t.auth.emailLabel}</Text>
+            <Text style={styles.label}>{t('auth:signup.emailLabel')}</Text>
             <TextInput
               value={email}
               onChangeText={setEmail}
-              placeholder={t.auth.emailPh}
+              placeholder={t('auth:signup.emailPh')}
               placeholderTextColor={colors.text.muted}
               keyboardType="email-address"
               autoCapitalize="none"
@@ -352,12 +356,12 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             />
 
             {/* Password + Confirm Password */}
-            <Text style={styles.label}>{t.auth.password}</Text>
+            <Text style={styles.label}>{t('auth:signup.passwordLabel')}</Text>
             <View style={styles.passwordWrap}>
               <TextInput
                 value={password}
                 onChangeText={setPassword}
-                placeholder={t.auth.passwordPh}
+                placeholder={t('auth:signup.passwordPh')}
                 placeholderTextColor={colors.text.muted}
                 secureTextEntry={!showPassword}
                 multiline={false}
@@ -376,11 +380,11 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.label}>{t.auth.confirmPassword}</Text>
+            <Text style={styles.label}>{t('auth:signup.confirmPasswordLabel')}</Text>
             <TextInput
               value={confirmPassword}
               onChangeText={setConfirmPassword}
-              placeholder={t.auth.confirmPasswordPh}
+              placeholder={t('auth:signup.confirmPasswordPh')}
               placeholderTextColor={colors.text.muted}
               secureTextEntry={!showPassword}
               multiline={false}
@@ -389,7 +393,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             />
 
             {/* Primary Trade Selector */}
-            <Text style={styles.label}>{t.auth.primaryTrade}</Text>
+            <Text style={styles.label}>{t('auth:signup.primaryTrade')}</Text>
             {tradeCategoriesLoading && tradeOptions.length === 0 ? (
               <ActivityIndicator
                 size="small"
@@ -430,15 +434,15 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               {registering ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.primaryBtnText}>{t.auth.registerBtn}</Text>
+                <Text style={styles.primaryBtnText}>{t('auth:signup.createBtn')}</Text>
               )}
             </TouchableOpacity>
 
             {/* Switch to Login */}
             <View style={styles.switchRow}>
-              <Text style={styles.switchText}>{t.auth.alreadyRegistered}</Text>
+              <Text style={styles.switchText}>{t('auth:signup.alreadyRegistered')}</Text>
               <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-                <Text style={styles.switchLink}>{t.auth.goToLogin}</Text>
+                <Text style={styles.switchLink}>{t('auth:signup.goToLogin')}</Text>
               </TouchableOpacity>
             </View>
           </View>

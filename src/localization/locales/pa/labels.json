@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "ਇਲੈਕਟ੍ਰੀਸ਼ੀਅਨ",
+    "plumber": "ਪਲੰਬਰ",
+    "driver": "ਡਰਾਈਵਰ",
+    "construction": "ਉਸਾਰੀ ਕਾਮਾ",
+    "delivery": "ਡਿਲੀਵਰੀ ਤੇ ਲੌਜਿਸਟਿਕਸ",
+    "security": "ਸੁਰੱਖਿਆ ਗਾਰਡ",
+    "factory": "ਫ਼ੈਕਟਰੀ ਤੇ CNC",
+    "housekeeping": "ਹਾਊਸਕੀਪਿੰਗ",
+    "painter": "ਪੇਂਟਰ",
+    "helper": "ਹੈਲਪਰ",
+    "welder": "ਵੈਲਡਰ",
+    "carpenter": "ਤਰਖਾਣ",
+    "fitter": "ਫ਼ਿਟਰ ਤੇ ਅਸੈਂਬਲੀ",
+    "hvac": "HVAC ਤਕਨੀਸ਼ੀਅਨ",
+    "maintenance": "ਮੁਰੰਮਤ ਤਕਨੀਸ਼ੀਅਨ",
+    "warehouse": "ਗੋਦਾਮ ਤੇ ਪੈਕਿੰਗ",
+    "quality": "ਕੁਆਲਿਟੀ ਇੰਸਪੈਕਟਰ",
+    "crane": "ਕ੍ਰੇਨ ਤੇ ਹੈਵੀ ਆਪਰੇਟਰ"
+  },
+  "tradeCodes": {
+    "CIVL": "ਸਿਵਲ ਤੇ ਤਰਖਾਣ",
+    "DRVR": "ਕਮਰਸ਼ੀਅਲ ਡਰਾਈਵਰ",
+    "CRNE": "ਕ੍ਰੇਨ ਤੇ ਹੈਵੀ ਆਪਰੇਟਰ",
+    "ELEC": "ਇਲੈਕਟ੍ਰੀਸ਼ੀਅਨ",
+    "FITR": "ਫ਼ਿਟਰ ਤੇ ਅਸੈਂਬਲੀ",
+    "HELP": "ਸਾਈਟ ਹੈਲਪਰ",
+    "HVAC": "HVAC ਤਕਨੀਸ਼ੀਅਨ",
+    "LOGI": "ਡਿਲੀਵਰੀ ਤੇ ਲੌਜਿਸਟਿਕਸ",
+    "MNTN": "ਮੇਨਟੇਨੈਂਸ ਤਕਨੀਸ਼ੀਅਨ",
+    "CNC": "CNC ਤੇ ਫ਼ੈਕਟਰੀ ਆਪਰੇਟਰ",
+    "PLMB": "ਪਲੰਬਰ",
+    "QUAL": "ਕੁਆਲਿਟੀ ਇੰਸਪੈਕਟਰ",
+    "SAFE": "ਸੁਰੱਖਿਆ ਤੇ ਸੇਫ਼ਟੀ",
+    "WHSE": "ਵੇਅਰਹਾਊਸ ਤੇ ਪੈਕਿੰਗ",
+    "WELD": "ਵੈਲਡਰ"
+  },
+  "statuses": {
+    "Applied": "ਅਰਜ਼ੀ ਦਿੱਤੀ",
+    "Submitted": "ਜਮ੍ਹਾਂ",
+    "Under Review": "ਜਾਂਚ ਅਧੀਨ",
+    "Shortlisted": "ਸ਼ਾਰਟਲਿਸਟ",
+    "Interview": "ਇੰਟਰਵਿਊ",
+    "Interview Scheduled": "ਇੰਟਰਵਿਊ ਤੈਅ",
+    "Selected": "ਚੁਣਿਆ ਗਿਆ",
+    "Hired": "ਨਿਯੁਕਤ",
+    "Offered": "ਪੇਸ਼ਕਸ਼ ਮਿਲੀ",
+    "Rejected": "ਰੱਦ",
+    "Withdrawn": "ਵਾਪਸ ਲਈ",
+    "Pending": "ਬਕਾਇਆ",
+    "Accepted": "ਮਨਜ਼ੂਰ",
+    "Declined": "ਇਨਕਾਰ",
+    "Site Trial / Call": "ਸਾਈਟ ਟ੍ਰਾਇਲ / ਕਾਲ",
+    "Offer": "ਪੇਸ਼ਕਸ਼"
+  },
+  "directRequestStatuses": {
+    "Sent": "ਨਵੀਂ ਪੇਸ਼ਕਸ਼",
+    "Pending": "ਬਕਾਇਆ",
+    "Accepted": "ਮਨਜ਼ੂਰ",
+    "Declined": "ਇਨਕਾਰ",
+    "Expired": "ਮਿਆਦ ਪੁੱਗੀ",
+    "Cancelled": "ਰੱਦ",
+    "Completed": "ਮੁਕੰਮਲ"
+  },
+  "workStages": {
+    "Applied": "ਅਰਜ਼ੀ ਦਿੱਤੀ",
+    "Shortlisted": "ਸ਼ਾਰਟਲਿਸਟ",
+    "Selected": "ਚੁਣਿਆ ਗਿਆ",
+    "Offered": "ਪੇਸ਼ਕਸ਼ ਮਿਲੀ",
+    "Accepted": "ਮਨਜ਼ੂਰ",
+    "Working": "ਕੰਮ ਜਾਰੀ",
+    "Completed": "ਮੁਕੰਮਲ"
+  },
+  "shifts": {
+    "Day Shift": "ਦਿਨ ਦੀ ਸ਼ਿਫ਼ਟ",
+    "Night Shift": "ਰਾਤ ਦੀ ਸ਼ਿਫ਼ਟ",
+    "Rotational Shift": "ਰੋਟੇਸ਼ਨਲ ਸ਼ਿਫ਼ਟ",
+    "day": "ਦਿਨ ਦੀ ਸ਼ਿਫ਼ਟ",
+    "night": "ਰਾਤ ਦੀ ਸ਼ਿਫ਼ਟ",
+    "rotational": "ਰੋਟੇਸ਼ਨਲ ਸ਼ਿਫ਼ਟ",
+    "flexible": "ਲਚਕਦਾਰ ਸ਼ਿਫ਼ਟ"
+  },
+  "availability": {
+    "Immediately Available": "ਤੁਰੰਤ ਉਪਲਬਧ",
+    "Within 7 Days": "7 ਦਿਨਾਂ ਵਿੱਚ",
+    "Within 15 Days": "15 ਦਿਨਾਂ ਵਿੱਚ",
+    "Within 30 Days": "30 ਦਿਨਾਂ ਵਿੱਚ",
+    "Not Available": "ਉਪਲਬਧ ਨਹੀਂ"
+  },
+  "payUnits": {
+    "Per Month": "ਪ੍ਰਤੀ ਮਹੀਨਾ",
+    "Per Day": "ਪ੍ਰਤੀ ਦਿਨ",
+    "Per Hour": "ਪ੍ਰਤੀ ਘੰਟਾ",
+    "Per Week": "ਪ੍ਰਤੀ ਹਫ਼ਤਾ"
+  },
+  "docVerification": {
+    "Unverified": "ਅਪ੍ਰਮਾਣਿਤ",
+    "Pending": "ਬਕਾਇਆ",
+    "Pending Review": "ਜਾਂਚ ਅਧੀਨ",
+    "Verified": "ਪ੍ਰਮਾਣਿਤ",
+    "Rejected": "ਰੱਦ"
+  },
+  "docTypes": {
+    "ID Proof": "ਪਛਾਣ ਪੱਤਰ (ID)",
+    "ITI Certificate": "ITI ਸਰਟੀਫਿਕੇਟ",
+    "Police Verification": "ਪੁਲਿਸ ਵੈਰੀਫਿਕੇਸ਼ਨ",
+    "Driving / Forklift License": "ਡਰਾਈਵਿੰਗ / ਫ਼ੋਰਕਲਿਫ਼ਟ ਲਾਇਸੰਸ",
+    "Other": "ਹੋਰ"
+  },
+  "proficiency": {
+    "Beginner": "ਸ਼ੁਰੂਆਤੀ",
+    "Intermediate": "ਦਰਮਿਆਨਾ",
+    "Expert": "ਮਾਹਰ"
+  },
+  "employmentStatus": {
+    "Currently Working": "ਮੌਜੂਦਾ ਕਾਰਜਸ਼ੀਲ",
+    "Past Job": "ਪਿਛਲੀ ਨੌਕਰੀ"
+  },
+  "ticketPriority": {
+    "Low": "ਘੱਟ",
+    "Medium": "ਦਰਮਿਆਨਾ",
+    "High": "ਉੱਚ",
+    "Urgent": "ਜ਼ਰੂਰੀ"
+  },
+  "ticketStatus": {
+    "Open": "ਖੁੱਲ੍ਹਾ",
+    "In Progress": "ਜਾਰੀ",
+    "Resolved": "ਹੱਲ ਹੋਇਆ",
+    "Closed": "ਬੰਦ"
+  }
+}

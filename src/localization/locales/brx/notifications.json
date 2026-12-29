@@ -1,0 +1,21 @@
+{
+  "title": "मिथिहोनाय",
+  "markAllRead": "गासैबो फरायबाय सिन हो",
+  "markingAll": "आपदेत जागासिनो...",
+  "allCaughtUp": "गासैबो फरायबाय",
+  "unreadLabel": "फरायै",
+  "filters": {
+    "all": "गासैबो",
+    "unread": "फरायै",
+    "jobs": "साख्रि",
+    "requests": "अफर आरो सात"
+  },
+  "emptyTitle": "दासिम जेबो मिथिहोनाय गैया",
+  "emptySubtitle": "साख्रि अलर्ट, आरज आपदेत आरो थोंजों अफर बेयाव नुगोन।",
+  "emptyUnread": "जेबो फरायै मिथिहोनाय गैया!",
+  "loadMoreBtn": "गोबां मिथिहोनाय नाय",
+  "justNow": "दानो",
+  "minutesAgo": "{{count}} मि. सिगां",
+  "hoursAgo": "{{count}} घ. सिगां",
+  "daysAgo": "{{count}} सा. सिगां"
+}

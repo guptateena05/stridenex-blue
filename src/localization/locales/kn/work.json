@@ -1,0 +1,53 @@
+{
+  "title": "ನನ್ನ ಕೆಲಸ",
+  "subtitle": "ನೇರ ಆಫರ್‌ಗಳು, ಪ್ರಸ್ತುತ ಕೆಲಸ ಮತ್ತು ಕೆಲಸದ ಇತಿಹಾಸ",
+  "tabs": {
+    "offers": "ನೇರ ಆಫರ್‌ಗಳು",
+    "current": "ಪ್ರಸ್ತುತ ಕೆಲಸ",
+    "history": "ಕೆಲಸದ ಇತಿಹಾಸ",
+    "upcoming": "ಮುಂಬರುವ"
+  },
+  "offers": {
+    "emptyTitle": "ಇನ್ನೂ ನೇರ ಆಫರ್‌ಗಳಿಲ್ಲ",
+    "emptySubtitle": "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಮೆಚ್ಚಿದ ಉದ್ಯೋಗದಾತರು ಇಲ್ಲಿ ನೇರ ಆಫರ್ ಕಳುಹಿಸಬಹುದು.",
+    "workSite": "ಕೆಲಸದ ಸ್ಥಳ",
+    "reportingInfo": "ವರದಿ ಮಾಡುವ ವಿವರ",
+    "supervisorNote": "ಉದ್ಯೋಗದಾತ ಸಂದೇಶ",
+    "offeredPay": "ನೀಡಿದ ವೇತನ",
+    "receivedOn": "ಸ್ವೀಕರಿಸಿದ್ದು: {{date}}",
+    "startDate": "ಪ್ರಾರಂಭ ದಿನಾಂಕ",
+    "expiresOn": "ಅಂತಿಮ ದಿನ: {{date}}",
+    "acceptBtn": "ಆಫರ್ ಒಪ್ಪಿಕೊಳ್ಳಿ",
+    "declineBtn": "ತಿರಸ್ಕರಿಸಿ",
+    "messagesBtn": "ಉದ್ಯೋಗದಾತರೊಂದಿಗೆ ಚಾಟ್",
+    "callBtn": "ಕರೆ ಮಾಡಿ",
+    "acceptConfirmTitle": "ಆಫರ್ ಒಪ್ಪಿಕೊಳ್ಳಬೇಕೇ?",
+    "acceptConfirmMsg": "{{company}} ನಲ್ಲಿ {{title}} ಅನ್ನು ಒಪ್ಪಿಕೊಳ್ಳುವುದನ್ನು ದೃಢೀಕರಿಸಿ.",
+    "declineConfirmTitle": "ಆಫರ್ ತಿರಸ್ಕರಿಸಬೇಕೇ?",
+    "declineConfirmMsg": "{{company}} ನಿಂದ ಬಂದ ಈ ಆಫರ್ ತಿರಸ್ಕರಿಸಲು ಖಚಿತವೇ?",
+    "acceptedMsg": "ಕೆಲಸದ ಆಫರ್ ಒಪ್ಪಿಕೊಳ್ಳಲಾಗಿದೆ!",
+    "declinedMsg": "ಕೆಲಸದ ಆಫರ್ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.",
+    "actionFailed": "ಸ್ಥಿತಿ ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "loadMoreBtn": "ಇನ್ನಷ್ಟು ಆಫರ್ ನೋಡಿ"
+  },
+  "current": {
+    "emptyTitle": "ಪ್ರಸ್ತುತ ಸಕ್ರಿಯ ಕೆಲಸವಿಲ್ಲ",
+    "emptySubtitle": "ಒಪ್ಪಿಕೊಂಡ ಆಫರ್‌ಗಳು ಮತ್ತು ಸಿಕ್ಕ ಉದ್ಯೋಗಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+    "emptyStage": "ಈ ಹಂತದಲ್ಲಿ ಯಾವುದೇ ಕೆಲಸವಿಲ್ಲ.",
+    "payRate": "ವೇತನ ದರ",
+    "shiftTime": "ಶಿಫ್ಟ್ ಸಮಯ",
+    "supervisor": "ಮೇಲ್ವಿಚಾರಕರು",
+    "completedBadge": "ಪೂರ್ಣ",
+    "startedLabel": "ಪ್ರಾರಂಭ: {{date}}",
+    "startsLabel": "ಪ್ರಾರಂಭವಾಗುತ್ತದೆ: {{date}}",
+    "regularShift": "ಸಾಮಾನ್ಯ ಶಿಫ್ಟ್",
+    "employerContact": "ಸ್ಥಳ ಸಂಪರ್ಕ",
+    "viewDetails": "ವಿವರಗಳು",
+    "messagesBtn": "ಸಂದೇಶಗಳು",
+    "callBtn": "ಕರೆ"
+  },
+  "history": {
+    "emptyTitle": "ಇನ್ನೂ ಮುಗಿದ ಕೆಲಸದ ಇತಿಹಾಸವಿಲ್ಲ",
+    "emptySubtitle": "ಪೂರ್ಣಗೊಂಡ ಕೆಲಸಗಳು ಇಲ್ಲಿ ದಾಖಲಾಗುತ್ತವೆ."
+  }
+}

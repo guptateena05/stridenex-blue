@@ -1,0 +1,21 @@
+{
+  "title": "বিজ্ঞপ্তি",
+  "markAllRead": "সব পঠিত চিহ্নিত করুন",
+  "markingAll": "আপডেট হচ্ছে...",
+  "allCaughtUp": "সব দেখা হয়েছে",
+  "unreadLabel": "অপঠিত",
+  "filters": {
+    "all": "সব",
+    "unread": "অপঠিত",
+    "jobs": "চাকরি",
+    "requests": "অফার ও চ্যাট"
+  },
+  "emptyTitle": "এখনও কোনো বিজ্ঞপ্তি নেই",
+  "emptySubtitle": "চাকরির সতর্কতা, আবেদনের খবর এবং সরাসরি অফার এখানে দেখা যাবে।",
+  "emptyUnread": "কোনো অপঠিত বিজ্ঞপ্তি নেই!",
+  "loadMoreBtn": "আরও বিজ্ঞপ্তি দেখুন",
+  "justNow": "এইমাত্র",
+  "minutesAgo": "{{count}} মি. আগে",
+  "hoursAgo": "{{count}} ঘ. আগে",
+  "daysAgo": "{{count}} দি. আগে"
+}

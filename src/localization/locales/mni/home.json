@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "খুরুমজরি",
+  "greeting": "খুরুমজরি, {{name}}",
+  "greetingGuest": "খুরুমজরি!",
+  "readyToWork": "ঙসি থবক থীনবগীদমক শেম শারে",
+  "subtitle": "নখোয়গী নকপদা লৈবা চুম্বা ব্লু-কলার থবক থীবীয়ু",
+  "searchBarPh": "ইলেক্ত্রিসিয়ান, দ্রাইভর, ৱেল্দর থবক থীয়ু...",
+  "locationBannerGps": "GPS হৌগৎলি • {{km}} কি.মি. মনুংদা",
+  "locationBannerCity": "{{city}} • {{km}} কি.মি. মনুংদা",
+  "locationUpdate": "হোংদোকউ",
+  "quickStats": {
+    "matchingJobs": "চান্নবা থবক",
+    "applied": "দরখাস্ত",
+    "saved": "সেভ তৌবা",
+    "pendingOffers": "ঙাইরিবা ওফর",
+    "unreadAlerts": "পাদ্রিবা পাউ"
+  },
+  "quickActions": {
+    "title": "থুনা তৌবা য়াবা",
+    "findJobs": "থবক থীবা",
+    "savedJobs": "সেভ থবক",
+    "myApps": "ঐগী দরখাস্ত",
+    "myWork": "ঐগী থবক",
+    "profile": "ঐগী প্রোফাইল",
+    "help": "মতেং"
+  },
+  "sections": {
+    "categories": "থবক কাংলুপশিং",
+    "seeAll": "পুম্নমক য়েংবা",
+    "nearbyJobs": "নকপদা লৈবা থবক",
+    "nearbySubtitle": "নখোয়গী মফমদগী {{km}} কি.মি. মনুংদা লৈবা থবক",
+    "recommended": "নখোয়গীদমক রিকমেন্দেদ",
+    "recommendedSubtitle": "নখোয়গী থবক অমসুং হৈ-শিংবগী মতুং ইন্না",
+    "recentJobs": "অনৌবা ফমশিং",
+    "recentNotifications": "হন্দক্কী পাউ"
+  },
+  "empty": {
+    "noNearby": "{{km}} কি.মি. মনুংদা থবক অমত্তা ফংদ্রে। প্রোফাইলদা অরাপ্পা হেনগৎহল্লু নত্রগা থবক পুম্নমক য়েংউ।",
+    "noRecommended": "অফবা রিকমেন্দেশন ফংনবগীদমক প্রোফাইলদা নখোয়গী থবক অমসুং হৈ-শিংবা হাপচিল্লু।",
+    "browseAllBtn": "থবক পুম্নমক য়েংউ"
+  },
+  "badges": {
+    "withinKm": "{{km}} কি.মি. লাপ্পী",
+    "verifiedEmployer": "অচুম্বা য়েংলবা"
+  }
+}

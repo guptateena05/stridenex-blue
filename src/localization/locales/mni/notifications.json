@@ -1,0 +1,21 @@
+{
+  "title": "পাউশিং",
+  "markAllRead": "পুম্নমক পারে হায়না মশক থোকউ",
+  "markingAll": "অপদেৎ তৌরি...",
+  "allCaughtUp": "পুম্নমক পারে",
+  "unreadLabel": "পাদ্রিবা",
+  "filters": {
+    "all": "পুম্নমক",
+    "unread": "পাদ্রিবা",
+    "jobs": "থবক",
+    "requests": "ওফর অমসুং চাত"
+  },
+  "emptyTitle": "হৌজিক পাউ অমত্তা লৈত্রি",
+  "emptySubtitle": "থবক্কী এলর্ত, দরখাস্ত অপদেৎ অমসুং হকথেংনবা ওফর মফমসিদা উগনি।",
+  "emptyUnread": "পাদ্রিবা পাউ অমত্তা লৈতে!",
+  "loadMoreBtn": "হেন্না পাউ য়েংউ",
+  "justNow": "হৌজিকমক",
+  "minutesAgo": "মিনিত {{count}} মমাংদা",
+  "hoursAgo": "পুং {{count}} মমাংদা",
+  "daysAgo": "নুমিৎ {{count}} মমাংদা"
+}

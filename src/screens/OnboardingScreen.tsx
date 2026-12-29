@@ -11,13 +11,15 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { CircleCheck, MapPin, Navigation } from 'lucide-react-native';
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
 import {
-  PAY_UNIT_LABELS,
-  SHIFT_LABELS,
-} from '@/i18n/translations';
+  translatePayUnit,
+  translateShift,
+  translateTradeCode,
+} from '@/localization';
 import { isAllowedProfileFileExtension } from '@/api/blueApi';
 import { pickUploadAsset } from '@/utils/filePicker';
 import {
@@ -33,8 +35,6 @@ import { borderRadius, colors, spacing, typography } from '@/theme';
 
 export const OnboardingScreen: React.FC = () => {
   const {
-    language,
-    t,
     userProfile,
     tradeCategories,
     tradeCategoriesLoading,
@@ -43,6 +43,7 @@ export const OnboardingScreen: React.FC = () => {
     uploadPrivateFile,
     completeOnboarding,
   } = useApp();
+  const { t } = useTranslation(['onboarding', 'profile', 'common']);
   const cityDropdown = useCitySearch();
 
   const [step, setStep] = useState<1 | 2>(1);
@@ -130,7 +131,7 @@ export const OnboardingScreen: React.FC = () => {
 
   const tradeOptions = tradeCategories.map(item => ({
     value: item.name,
-    label: item.trade_name || item.name,
+    label: translateTradeCode(item.name, item.trade_name || item.name),
   }));
 
   const handlePickPhoto = async () => {
@@ -143,7 +144,7 @@ export const OnboardingScreen: React.FC = () => {
       setProfilePhotoUrl(fileUrl);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed uploading profile photo',
+        err instanceof Error ? err.message : t('profile:edit.errPhotoUpload'),
       );
     } finally {
       setUploadingPhoto(false);
@@ -160,7 +161,7 @@ export const OnboardingScreen: React.FC = () => {
       setResumeUrl(fileUrl);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed uploading resume',
+        err instanceof Error ? err.message : t('profile:edit.errResumeUpload'),
       );
     } finally {
       setUploadingResume(false);
@@ -172,13 +173,11 @@ export const OnboardingScreen: React.FC = () => {
     const cleanPhoto = profilePhotoUrl.trim();
     const cleanResume = resumeUrl.trim();
     if (cleanPhoto && !isAllowedProfileFileExtension(cleanPhoto)) {
-      setErrorMsg(
-        'Profile photo must be .pdf, .jpg, .jpeg, .png, .doc, or .docx',
-      );
+      setErrorMsg(t('profile:edit.errPhotoExt'));
       return;
     }
     if (cleanResume && !isAllowedProfileFileExtension(cleanResume)) {
-      setErrorMsg('Resume must be .pdf, .jpg, .jpeg, .png, .doc, or .docx');
+      setErrorMsg(t('profile:edit.errResumeExt'));
       return;
     }
     setSaving(true);
@@ -205,7 +204,7 @@ export const OnboardingScreen: React.FC = () => {
       setStep(2);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed saving trade profile',
+        err instanceof Error ? err.message : t('profile:edit.errSaveFailed'),
       );
     } finally {
       setSaving(false);
@@ -227,7 +226,7 @@ export const OnboardingScreen: React.FC = () => {
       if (place) {
         if (place.displayLabel) {
           setAreaLocality(place.displayLabel);
-          setInfoMsg(`Current location detected: ${place.displayLabel}`);
+          setInfoMsg(t('onboarding:gpsSuccess', { label: place.displayLabel }));
         }
         if (place.district) {
           setDistrict(place.district);
@@ -238,7 +237,7 @@ export const OnboardingScreen: React.FC = () => {
       }
     } catch (err) {
       setInfoMsg(
-        err instanceof Error ? err.message : t.onboarding.gpsFallbackMsg,
+        err instanceof Error ? err.message : t('onboarding:gpsFallbackMsg'),
       );
     } finally {
       setDetectingGps(false);
@@ -256,7 +255,7 @@ export const OnboardingScreen: React.FC = () => {
         const latNum = parseFloat(latitude);
         const lngNum = parseFloat(longitude);
         if (Number.isNaN(latNum) || Number.isNaN(lngNum)) {
-          setErrorMsg(t.onboarding.gpsFallbackMsg);
+          setErrorMsg(t('onboarding:gpsFallbackMsg'));
           setSaving(false);
           return;
         }
@@ -269,7 +268,7 @@ export const OnboardingScreen: React.FC = () => {
         });
       } else {
         if (!selectedCity.trim()) {
-          setErrorMsg(t.onboarding.searchCityLabel);
+          setErrorMsg(t('onboarding:errCityRequired'));
           setSaving(false);
           return;
         }
@@ -285,7 +284,7 @@ export const OnboardingScreen: React.FC = () => {
       completeOnboarding();
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed updating location',
+        err instanceof Error ? err.message : t('common:errors.generic'),
       );
     } finally {
       setSaving(false);
@@ -296,12 +295,12 @@ export const OnboardingScreen: React.FC = () => {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.topHeader}>
         <Text style={styles.stepText}>
-          {t.onboarding.stepPrefix} {step} {t.onboarding.ofLabel} 2
+          {t('onboarding:stepCounter', { step, total: 2 })}
         </Text>
         <View style={styles.topHeaderActions}>
           <LanguageToggle compactPill />
           <TouchableOpacity onPress={completeOnboarding}>
-            <Text style={styles.skipText}>{t.common.skipForNow}</Text>
+            <Text style={styles.skipText}>{t('common:actions.skipForNow')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -317,10 +316,14 @@ export const OnboardingScreen: React.FC = () => {
         >
           <View style={styles.heroCard}>
             <Text style={styles.heroTitle}>
-              {step === 1 ? t.onboarding.step1Title : t.onboarding.step2Title}
+              {step === 1
+                ? t('onboarding:step1Title')
+                : t('onboarding:step2Title')}
             </Text>
             <Text style={styles.heroSub}>
-              {step === 1 ? t.onboarding.step1Sub : t.onboarding.step2Sub}
+              {step === 1
+                ? t('onboarding:step1Subtitle')
+                : t('onboarding:step2Subtitle')}
             </Text>
           </View>
 
@@ -339,7 +342,7 @@ export const OnboardingScreen: React.FC = () => {
 
             {step === 1 ? (
               <>
-                <Text style={styles.label}>{t.onboarding.tradeLabel}</Text>
+                <Text style={styles.label}>{t('onboarding:primaryTradeLabel')}</Text>
                 {tradeCategoriesLoading && tradeOptions.length === 0 ? (
                   <ActivityIndicator
                     size="small"
@@ -370,11 +373,11 @@ export const OnboardingScreen: React.FC = () => {
                   </View>
                 )}
 
-                <Text style={styles.label}>{t.onboarding.headlineLabel}</Text>
+                <Text style={styles.label}>{t('onboarding:headlineLabel')}</Text>
                 <TextInput
                   value={headline}
                   onChangeText={setHeadline}
-                  placeholder={t.onboarding.headlinePh}
+                  placeholder={t('onboarding:headlinePh')}
                   placeholderTextColor={colors.text.muted}
                   multiline={false}
                   numberOfLines={1}
@@ -384,12 +387,12 @@ export const OnboardingScreen: React.FC = () => {
                 <View style={styles.row2}>
                   <View style={styles.col}>
                     <Text style={styles.label}>
-                      {t.onboarding.experienceYearsLabel}
+                      {t('onboarding:experienceLabel')}
                     </Text>
                     <TextInput
                       value={yearsExp}
                       onChangeText={v => setYearsExp(v.replace(/\D/g, ''))}
-                      placeholder="e.g. 2"
+                      placeholder={t('onboarding:experiencePh')}
                       placeholderTextColor={colors.text.muted}
                       keyboardType="number-pad"
                       multiline={false}
@@ -399,12 +402,12 @@ export const OnboardingScreen: React.FC = () => {
                   </View>
                   <View style={styles.col}>
                     <Text style={styles.label}>
-                      {t.onboarding.expectedPayLabel}
+                      {t('onboarding:expectedSalaryLabel')}
                     </Text>
                     <TextInput
                       value={expectedPay}
                       onChangeText={v => setExpectedPay(v.replace(/\D/g, ''))}
-                      placeholder="e.g. 18000"
+                      placeholder={t('onboarding:expectedSalaryPh')}
                       placeholderTextColor={colors.text.muted}
                       keyboardType="number-pad"
                       multiline={false}
@@ -414,7 +417,7 @@ export const OnboardingScreen: React.FC = () => {
                   </View>
                 </View>
 
-                <Text style={styles.label}>{t.onboarding.payUnitLabel}</Text>
+                <Text style={styles.label}>{t('onboarding:payUnitLabel')}</Text>
                 <View style={styles.chipsWrap}>
                   {(['Per Month', 'Per Day'] as const).map(unit => {
                     const active = payUnit === unit;
@@ -430,33 +433,27 @@ export const OnboardingScreen: React.FC = () => {
                             active && styles.chipTextActive,
                           ]}
                         >
-                          {PAY_UNIT_LABELS[language][unit]}
+                          {translatePayUnit(unit)}
                         </Text>
                       </TouchableOpacity>
                     );
                   })}
                 </View>
 
-                <Text style={styles.label}>{t.onboarding.shiftLabel}</Text>
+                <Text style={styles.label}>{t('onboarding:shiftLabel')}</Text>
                 <View style={styles.chipsWrap}>
                   {(
                     [
-                      { val: 'Day Shift', label: SHIFT_LABELS[language].day },
-                      {
-                        val: 'Night Shift',
-                        label: SHIFT_LABELS[language].night,
-                      },
-                      {
-                        val: 'Rotational Shift',
-                        label: SHIFT_LABELS[language].rotational,
-                      },
+                      'Day Shift',
+                      'Night Shift',
+                      'Rotational Shift',
                     ] as const
                   ).map(s => {
-                    const active = preferredShift === s.val;
+                    const active = preferredShift === s;
                     return (
                       <TouchableOpacity
-                        key={s.val}
-                        onPress={() => setPreferredShift(s.val)}
+                        key={s}
+                        onPress={() => setPreferredShift(s)}
                         style={[styles.chip, active && styles.chipActive]}
                       >
                         <Text
@@ -465,7 +462,7 @@ export const OnboardingScreen: React.FC = () => {
                             active && styles.chipTextActive,
                           ]}
                         >
-                          {s.label}
+                          {translateShift(s)}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -473,25 +470,25 @@ export const OnboardingScreen: React.FC = () => {
                 </View>
 
                 <SkillsEditor
-                  label={t.editProfile.skillsInput}
+                  label={t('onboarding:skillsLabel')}
                   skills={skills}
                   onChange={setSkills}
-                  placeholder={t.editProfile.skillsPh}
+                  placeholder={t('profile:edit.skillsPh')}
                 />
 
                 <FilePickerField
-                  label="Profile Photo (Optional)"
+                  label={`${t('profile:edit.profilePhoto')} (${t('common:labels.optional')})`}
                   fileName={profilePhotoUrl}
-                  placeholder="Select profile photo (.jpg, .png)"
+                  placeholder={t('common:labels.chooseImage')}
                   loading={uploadingPhoto}
                   onPick={handlePickPhoto}
                   onClear={() => setProfilePhotoUrl('')}
                 />
 
                 <FilePickerField
-                  label="Resume File (Optional)"
+                  label={t('profile:edit.resumeLabel')}
                   fileName={resumeUrl}
-                  placeholder="Select resume (.pdf, .doc, .docx, image)"
+                  placeholder={t('profile:edit.resumePh')}
                   loading={uploadingResume}
                   onPick={handlePickResume}
                   onClear={() => setResumeUrl('')}
@@ -506,7 +503,7 @@ export const OnboardingScreen: React.FC = () => {
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
                     <Text style={styles.primaryBtnText}>
-                      {t.onboarding.saveContinueBtn}
+                      {t('onboarding:saveContinueBtn')}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -536,7 +533,7 @@ export const OnboardingScreen: React.FC = () => {
                           styles.modeBtnTextActive,
                       ]}
                     >
-                      {t.onboarding.manualMode}
+                      {t('onboarding:manualMode')}
                     </Text>
                   </TouchableOpacity>
 
@@ -563,7 +560,7 @@ export const OnboardingScreen: React.FC = () => {
                           styles.modeBtnTextActive,
                       ]}
                     >
-                      {t.onboarding.gpsMode}
+                      {t('onboarding:gpsMode')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -571,15 +568,15 @@ export const OnboardingScreen: React.FC = () => {
                 {locationMode === 'Manual City' ? (
                   <>
                     <SearchableDropdown
-                      label={t.onboarding.searchCityLabel}
+                      label={t('onboarding:searchCityLabel')}
                       value={selectedCity}
                       options={cityDropdown.options}
                       onSelect={val => setSelectedCity(val)}
                       onSearchChange={cityDropdown.onSearchChange}
                       loading={cityDropdown.loading}
-                      placeholder={t.onboarding.searchCityPh}
-                      searchPlaceholder={t.onboarding.searchCityPh}
-                      modalTitle={t.onboarding.searchCityLabel}
+                      placeholder={t('onboarding:searchCityPh')}
+                      searchPlaceholder={t('onboarding:searchCityPh')}
+                      modalTitle={t('onboarding:searchCityLabel')}
                       leftIcon={
                         <MapPin size={16} color={colors.primary.DEFAULT} />
                       }
@@ -587,11 +584,11 @@ export const OnboardingScreen: React.FC = () => {
 
                     <View style={styles.row2}>
                       <View style={styles.col}>
-                        <Text style={styles.label}>District (Optional)</Text>
+                        <Text style={styles.label}>{t('onboarding:districtLabel')}</Text>
                         <TextInput
                           value={district}
                           onChangeText={setDistrict}
-                          placeholder="e.g. Pune"
+                          placeholder={t('onboarding:districtPh')}
                           placeholderTextColor={colors.text.muted}
                           multiline={false}
                           numberOfLines={1}
@@ -599,11 +596,11 @@ export const OnboardingScreen: React.FC = () => {
                         />
                       </View>
                       <View style={styles.col}>
-                        <Text style={styles.label}>State (Optional)</Text>
+                        <Text style={styles.label}>{t('onboarding:stateLabel')}</Text>
                         <TextInput
                           value={stateName}
                           onChangeText={setStateName}
-                          placeholder="e.g. Maharashtra"
+                          placeholder={t('onboarding:statePh')}
                           placeholderTextColor={colors.text.muted}
                           multiline={false}
                           numberOfLines={1}
@@ -628,7 +625,7 @@ export const OnboardingScreen: React.FC = () => {
                         <>
                           <Navigation size={17} color={colors.primary.DEFAULT} />
                           <Text style={styles.detectBtnText}>
-                            {t.onboarding.detectGpsBtn}
+                            {t('onboarding:detectGpsBtn')}
                           </Text>
                         </>
                       )}
@@ -636,7 +633,7 @@ export const OnboardingScreen: React.FC = () => {
 
                     <View style={styles.row2}>
                       <View style={styles.col}>
-                        <Text style={styles.label}>{t.onboarding.latLabel}</Text>
+                        <Text style={styles.label}>{t('onboarding:latLabel')}</Text>
                         <TextInput
                           value={latitude}
                           onChangeText={setLatitude}
@@ -649,7 +646,7 @@ export const OnboardingScreen: React.FC = () => {
                         />
                       </View>
                       <View style={styles.col}>
-                        <Text style={styles.label}>{t.onboarding.lngLabel}</Text>
+                        <Text style={styles.label}>{t('onboarding:lngLabel')}</Text>
                         <TextInput
                           value={longitude}
                           onChangeText={setLongitude}
@@ -665,18 +662,18 @@ export const OnboardingScreen: React.FC = () => {
                   </>
                 )}
 
-                <Text style={styles.label}>{t.onboarding.areaLabel}</Text>
+                <Text style={styles.label}>{t('onboarding:areaLabel')}</Text>
                 <TextInput
                   value={areaLocality}
                   onChangeText={setAreaLocality}
-                  placeholder={t.onboarding.areaPh}
+                  placeholder={t('onboarding:areaPh')}
                   placeholderTextColor={colors.text.muted}
                   multiline={false}
                   numberOfLines={1}
                   style={styles.input}
                 />
 
-                <Text style={styles.label}>{t.onboarding.maxTravelLabel}</Text>
+                <Text style={styles.label}>{t('onboarding:maxTravelLabel')}</Text>
                 <TextInput
                   value={maxTravelKm}
                   onChangeText={v => setMaxTravelKm(v.replace(/\D/g, ''))}
@@ -697,7 +694,7 @@ export const OnboardingScreen: React.FC = () => {
                     <View style={styles.btnInner}>
                       <CircleCheck size={19} color="#FFFFFF" />
                       <Text style={styles.primaryBtnText}>
-                        {t.onboarding.finishBtn}
+                        {t('onboarding:finishBtn')}
                       </Text>
                     </View>
                   )}

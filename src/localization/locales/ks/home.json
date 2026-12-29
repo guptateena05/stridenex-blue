@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "آداب",
+  "greeting": "آداب، {{name}}",
+  "greetingGuest": "خوش آمدید!",
+  "readyToWork": "اَز کٲم ژھانٛڈنہٕ خٲطرٕ تیار",
+  "subtitle": "نزدیک تصدیق شدٕ نوکریہِ ژھانٛڈِو",
+  "searchBarPh": "الیکٹریشن، ڈرائیور، ویلڈر نوکریہِ ژھانٛڈِو...",
+  "locationBannerGps": "GPS فعال • {{km}} کِلوٗمیٖٹر اندر",
+  "locationBannerCity": "{{city}} • {{km}} کِلوٗمیٖٹر اندر",
+  "locationUpdate": "بدلٲوِو",
+  "quickStats": {
+    "matchingJobs": "موزوں نوکریہِ",
+    "applied": "درخواستہٕ",
+    "saved": "محفوظ",
+    "pendingOffers": "باقی پیشکشہٕ",
+    "unreadAlerts": "نہٕ پٔرمٕتؠ الرٹ"
+  },
+  "quickActions": {
+    "title": "جلدی اختیار",
+    "findJobs": "نوکریہِ ژھانٛڈِو",
+    "savedJobs": "محفوظ نوکریہِ",
+    "myApps": "میٛانہِ درخواستہٕ",
+    "myWork": "میٛون کٲم",
+    "profile": "میٛون پروفائل",
+    "help": "مدد"
+  },
+  "sections": {
+    "categories": "کامہِ ہٕنٛدؠ شعبہٕ",
+    "seeAll": "سٲری وُچھِو",
+    "nearbyJobs": "نزدیکی نوکریہِ",
+    "nearbySubtitle": "تُہنٛزِ جایہِ نِش {{km}} کِلوٗمیٖٹر اندر نوکریہِ",
+    "recommended": "تُہنٛدِ خٲطرٕ تجویز",
+    "recommendedSubtitle": "تُہنٛزِ کامہِ تہٕ مہارت مطابق",
+    "recentJobs": "تازٕ نوکریہِ",
+    "recentNotifications": "حالیہ اطلاع"
+  },
+  "empty": {
+    "noNearby": "{{km}} کِلوٗمیٖٹر اندر کانہہ نوکری مِلیہِ نہٕ۔ پروفائلس منٛز دوری بڑھٲوِو یا سٲری نوکریہِ وُچھِو۔",
+    "noRecommended": "بہتر تجویزن خٲطرٕ پروفائلس منٛز پنُن کٲم تہٕ مہارت شامل کٔرِو۔",
+    "browseAllBtn": "سٲری نوکریہِ وُچھِو"
+  },
+  "badges": {
+    "withinKm": "{{km}} کِلوٗمیٖٹر دور",
+    "verifiedEmployer": "تصدیق شدٕ"
+  }
+}

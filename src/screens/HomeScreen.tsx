@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   Bell,
   Bookmark,
@@ -32,7 +33,10 @@ import { MainStackParamList, MainTabParamList } from '@/navigation/types';
 import { LocationMode } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
-import { AVAILABILITY_LABELS } from '@/i18n/translations';
+import {
+  translateAvailability,
+  translateTradeCode,
+} from '@/localization';
 import {
   detectCurrentCoordinates,
   isDefaultEmulatorCoords,
@@ -56,9 +60,8 @@ type HomeNavProp = CompositeNavigationProp<
 
 export const HomeScreen: React.FC = () => {
   const navigation = useNavigation<HomeNavProp>();
+  const { t } = useTranslation(['home', 'jobs', 'onboarding', 'profile', 'common']);
   const {
-    language,
-    t,
     authTokenHeader,
     userProfile,
     tradeCategories,
@@ -133,8 +136,8 @@ export const HomeScreen: React.FC = () => {
       setDetectedPlaceLabel(place?.displayLabel || '');
     } catch (err) {
       AppAlert.alert(
-        t.onboarding.gpsMode,
-        err instanceof Error ? err.message : t.onboarding.gpsFallbackMsg,
+        t('onboarding:gpsMode'),
+        err instanceof Error ? err.message : t('onboarding:gpsFallbackMsg'),
       );
     } finally {
       setDetectingGps(false);
@@ -148,7 +151,7 @@ export const HomeScreen: React.FC = () => {
         const latNum = parseFloat(latitude);
         const lngNum = parseFloat(longitude);
         if (Number.isNaN(latNum) || Number.isNaN(lngNum)) {
-          AppAlert.alert(t.onboarding.gpsMode, t.onboarding.gpsFallbackMsg);
+          AppAlert.alert(t('onboarding:gpsMode'), t('onboarding:gpsFallbackMsg'));
           setSavingLocation(false);
           return;
         }
@@ -161,7 +164,7 @@ export const HomeScreen: React.FC = () => {
         });
       } else {
         if (!selectedCity.trim()) {
-          AppAlert.alert(t.onboarding.manualMode, t.onboarding.searchCityLabel);
+          AppAlert.alert(t('onboarding:manualMode'), t('onboarding:searchCityLabel'));
           setSavingLocation(false);
           return;
         }
@@ -174,8 +177,8 @@ export const HomeScreen: React.FC = () => {
       setCityModalOpen(false);
     } catch (err) {
       AppAlert.alert(
-        t.onboarding.manualMode,
-        err instanceof Error ? err.message : 'Failed updating location',
+        t('onboarding:manualMode'),
+        err instanceof Error ? err.message : t('common:errors.generic'),
       );
     } finally {
       setSavingLocation(false);
@@ -188,8 +191,8 @@ export const HomeScreen: React.FC = () => {
       await toggleAvailabilityStatus();
     } catch (err) {
       AppAlert.alert(
-        t.profile.availabilityLabel,
-        err instanceof Error ? err.message : 'Could not update status',
+        t('profile:sections.availability'),
+        err instanceof Error ? err.message : t('common:errors.generic'),
       );
     } finally {
       setTogglingAvailability(false);
@@ -292,7 +295,7 @@ export const HomeScreen: React.FC = () => {
     gpsLabel ||
     dashboard?.worker?.city ||
     userProfile.city ||
-    t.onboarding.manualMode;
+    t('onboarding:manualMode');
   const isAvailable = userProfile.availabilityStatus === 'Available for Work';
   const initials =
     `${userProfile.firstName.charAt(0)}${userProfile.lastName.charAt(0)}`.toUpperCase() ||
@@ -363,7 +366,7 @@ export const HomeScreen: React.FC = () => {
               onPress={() => navigation.navigate('ProfileTab')}
               activeOpacity={0.85}
               style={styles.heroAvatarBox}
-              accessibilityLabel="Open My Profile"
+              accessibilityLabel={t('home:quickActions.profile')}
             >
               <AuthorizedImage
                 uri={userProfile.profilePhoto}
@@ -375,10 +378,10 @@ export const HomeScreen: React.FC = () => {
             </TouchableOpacity>
             <View style={styles.heroTitleCol}>
               <Text style={styles.welcomeTitle} numberOfLines={1}>
-                {t.home.welcomePrefix} {userProfile.firstName}!
+                {t('home:greeting', { name: userProfile.firstName })}
               </Text>
               <Text style={styles.welcomeSub} numberOfLines={2}>
-                {userProfile.headline || t.home.readyToWork}
+                {userProfile.headline || t('home:readyToWork')}
               </Text>
               <TouchableOpacity
                 onPress={handleToggleAvailability}
@@ -398,7 +401,7 @@ export const HomeScreen: React.FC = () => {
                   />
                 )}
                 <Text style={styles.availPillText} numberOfLines={1}>
-                  {AVAILABILITY_LABELS[language][userProfile.availabilityStatus]}
+                  {translateAvailability(userProfile.availabilityStatus)}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -411,7 +414,7 @@ export const HomeScreen: React.FC = () => {
           >
             <Search size={19} color={colors.primary.DEFAULT} />
             <Text style={styles.searchPlaceholder} numberOfLines={1}>
-              {t.home.searchPlaceholder}
+              {t('home:searchBarPh')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -429,7 +432,7 @@ export const HomeScreen: React.FC = () => {
             <View style={styles.quickTextBlock}>
               <Text style={styles.quickCount}>{savedJobIds.length}</Text>
               <Text style={styles.quickLabel} numberOfLines={1}>
-                {t.home.quickSaved}
+                {t('home:quickStats.saved')}
               </Text>
             </View>
             <ChevronRight size={18} color={colors.text.muted} />
@@ -446,7 +449,7 @@ export const HomeScreen: React.FC = () => {
             <View style={styles.quickTextBlock}>
               <Text style={styles.quickCount}>{activeAppsCount}</Text>
               <Text style={styles.quickLabel} numberOfLines={1}>
-                {t.home.quickApplied}
+                {t('home:quickStats.applied')}
               </Text>
             </View>
             <ChevronRight size={18} color={colors.text.muted} />
@@ -462,7 +465,7 @@ export const HomeScreen: React.FC = () => {
           >
             <Text style={styles.kpiValue}>{matchingJobsCount}</Text>
             <Text style={styles.kpiLabel} numberOfLines={1}>
-              Matching Jobs
+              {t('home:quickStats.matchingJobs')}
             </Text>
           </TouchableOpacity>
           <View style={styles.kpiDivider} />
@@ -475,7 +478,7 @@ export const HomeScreen: React.FC = () => {
           >
             <Text style={styles.kpiValue}>{pendingOffersCount}</Text>
             <Text style={styles.kpiLabel} numberOfLines={1}>
-              Pending Offers
+              {t('home:quickStats.pendingOffers')}
             </Text>
           </TouchableOpacity>
           <View style={styles.kpiDivider} />
@@ -486,7 +489,7 @@ export const HomeScreen: React.FC = () => {
           >
             <Text style={styles.kpiValue}>{unreadCount}</Text>
             <Text style={styles.kpiLabel} numberOfLines={1}>
-              Unread Alerts
+              {t('home:quickStats.unreadAlerts')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -495,7 +498,7 @@ export const HomeScreen: React.FC = () => {
         {pendingRequests.length > 0 ? (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Pending Direct Requests</Text>
+              <Text style={styles.sectionTitle}>{t('home:quickStats.pendingOffers')}</Text>
             </View>
             <View style={styles.verticalJobs}>
               {pendingRequests.slice(0, 2).map((req, idx) => (
@@ -508,10 +511,10 @@ export const HomeScreen: React.FC = () => {
                   style={styles.pendingReqCard}
                 >
                   <Text style={styles.pendingReqTitle}>
-                    {req.job_title || req.job_profile || 'Direct Job Offer'}
+                    {req.job_title || req.job_profile || t('home:quickStats.pendingOffers')}
                   </Text>
                   <Text style={styles.pendingReqSub} numberOfLines={2}>
-                    {req.company_name || req.message || req.status || 'Tap to view details'}
+                    {req.company_name || req.message || req.status || t('common:actions.viewDetails')}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -522,12 +525,12 @@ export const HomeScreen: React.FC = () => {
         {/* Job Categories Carousel */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t.home.categoriesTitle}</Text>
+            <Text style={styles.sectionTitle}>{t('home:sections.categories')}</Text>
             <TouchableOpacity
               onPress={() => navigation.navigate('JobCategories')}
               style={styles.seeAllBtn}
             >
-              <Text style={styles.seeAllText}>{t.common.seeAll}</Text>
+              <Text style={styles.seeAllText}>{t('home:sections.seeAll')}</Text>
               <ChevronRight size={16} color={colors.primary.DEFAULT} />
             </TouchableOpacity>
           </View>
@@ -545,9 +548,13 @@ export const HomeScreen: React.FC = () => {
               contentContainerStyle={styles.categoriesScroll}
             >
               {tradeCategories.map(item => {
-                const tradeLabel = item.trade_name || item.name;
+                const rawTradeLabel = item.trade_name || item.name;
+                const tradeLabel = translateTradeCode(
+                  item.trade_code || item.name,
+                  rawTradeLabel,
+                );
                 const mappedCat = tradeOptionToCategoryId(
-                  tradeLabel,
+                  rawTradeLabel,
                   item.trade_code,
                 );
                 return (
@@ -583,7 +590,7 @@ export const HomeScreen: React.FC = () => {
         {nearbyJobs.length > 0 ? (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t.home.nearbyTitle}</Text>
+              <Text style={styles.sectionTitle}>{t('home:sections.nearbyJobs')}</Text>
               <TouchableOpacity
                 onPress={() =>
                   navigation.navigate('FindJobsTab', {
@@ -593,7 +600,7 @@ export const HomeScreen: React.FC = () => {
                 }
                 style={styles.seeAllBtn}
               >
-                <Text style={styles.seeAllText}>{t.common.seeAll}</Text>
+                <Text style={styles.seeAllText}>{t('home:sections.seeAll')}</Text>
                 <ChevronRight size={16} color={colors.primary.DEFAULT} />
               </TouchableOpacity>
             </View>
@@ -633,7 +640,7 @@ export const HomeScreen: React.FC = () => {
         {/* Recommended Jobs (PDF 5.2 & 5.5) */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t.home.recommendedTitle}</Text>
+            <Text style={styles.sectionTitle}>{t('home:sections.recommended')}</Text>
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('FindJobsTab', {
@@ -642,7 +649,7 @@ export const HomeScreen: React.FC = () => {
               }
               style={styles.seeAllBtn}
             >
-              <Text style={styles.seeAllText}>{t.common.seeAll}</Text>
+              <Text style={styles.seeAllText}>{t('home:sections.seeAll')}</Text>
               <ChevronRight size={16} color={colors.primary.DEFAULT} />
             </TouchableOpacity>
           </View>
@@ -666,7 +673,7 @@ export const HomeScreen: React.FC = () => {
               />
             ) : (
               <Text style={styles.emptySectionText}>
-                {t.findJobs.emptySub}
+                {t('home:empty.noRecommended')}
               </Text>
             )}
           </View>
@@ -675,7 +682,7 @@ export const HomeScreen: React.FC = () => {
         {/* Recently Posted Jobs (PDF 5.1) */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t.home.recentTitle}</Text>
+            <Text style={styles.sectionTitle}>{t('home:sections.recentJobs')}</Text>
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('FindJobsTab', {
@@ -684,7 +691,7 @@ export const HomeScreen: React.FC = () => {
               }
               style={styles.seeAllBtn}
             >
-              <Text style={styles.seeAllText}>{t.common.seeAll}</Text>
+              <Text style={styles.seeAllText}>{t('home:sections.seeAll')}</Text>
               <ChevronRight size={16} color={colors.primary.DEFAULT} />
             </TouchableOpacity>
           </View>
@@ -702,7 +709,7 @@ export const HomeScreen: React.FC = () => {
               ))
             ) : !jobsLoading ? (
               <Text style={styles.emptySectionText}>
-                {t.findJobs.emptyTitle}
+                {t('jobs:findJobs.emptyTitle')}
               </Text>
             ) : null}
           </View>
@@ -720,7 +727,7 @@ export const HomeScreen: React.FC = () => {
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
-                {t.onboarding.searchCityLabel}
+                {t('onboarding:searchCityLabel')}
               </Text>
               <TouchableOpacity onPress={() => setCityModalOpen(false)}>
                 <X size={20} color={colors.text.primary} />
@@ -743,8 +750,8 @@ export const HomeScreen: React.FC = () => {
                       ]}
                     >
                       {mode === 'Manual City'
-                        ? t.onboarding.manualMode
-                        : t.onboarding.gpsMode}
+                        ? t('onboarding:manualMode')
+                        : t('onboarding:gpsMode')}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -758,9 +765,9 @@ export const HomeScreen: React.FC = () => {
                 onSelect={val => setSelectedCity(val)}
                 onSearchChange={cityDropdown.onSearchChange}
                 loading={cityDropdown.loading}
-                placeholder={t.onboarding.searchCityPh}
-                searchPlaceholder={t.onboarding.searchCityPh}
-                modalTitle={t.onboarding.searchCityLabel}
+                placeholder={t('onboarding:searchCityPh')}
+                searchPlaceholder={t('onboarding:searchCityPh')}
+                modalTitle={t('onboarding:searchCityLabel')}
                 leftIcon={<MapPin size={16} color={colors.primary.DEFAULT} />}
               />
             ) : (
@@ -779,7 +786,7 @@ export const HomeScreen: React.FC = () => {
                     <>
                       <Navigation size={16} color={colors.primary.DEFAULT} />
                       <Text style={styles.gpsDetectText}>
-                        {t.onboarding.detectGpsBtn}
+                        {t('onboarding:detectGpsBtn')}
                       </Text>
                     </>
                   )}
@@ -788,7 +795,7 @@ export const HomeScreen: React.FC = () => {
                   <TextInput
                     value={latitude}
                     onChangeText={setLatitude}
-                    placeholder="Latitude"
+                    placeholder={t('onboarding:latLabel')}
                     placeholderTextColor={colors.text.muted}
                     keyboardType="decimal-pad"
                     style={styles.gpsInput}
@@ -796,7 +803,7 @@ export const HomeScreen: React.FC = () => {
                   <TextInput
                     value={longitude}
                     onChangeText={setLongitude}
-                    placeholder="Longitude"
+                    placeholder={t('onboarding:lngLabel')}
                     placeholderTextColor={colors.text.muted}
                     keyboardType="decimal-pad"
                     style={styles.gpsInput}
@@ -815,9 +822,7 @@ export const HomeScreen: React.FC = () => {
                   parseFloat(longitude),
                 ) ? (
                   <Text style={styles.emulatorHintText}>
-                    Android Emulator virtual GPS defaults to Mountain View, USA.
-                    Test on a physical phone for real GPS, or set Jaipur in
-                    Emulator Extended Controls (...) → Location.
+                    {t('onboarding:gpsEmulatorHint')}
                   </Text>
                 ) : null}
               </View>
@@ -834,7 +839,7 @@ export const HomeScreen: React.FC = () => {
               {savingLocation ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.modalSaveText}>{t.common.saveChanges}</Text>
+                <Text style={styles.modalSaveText}>{t('common:actions.saveChanges')}</Text>
               )}
             </TouchableOpacity>
           </View>

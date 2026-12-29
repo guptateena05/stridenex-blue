@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   Bell,
   ChevronRight,
@@ -22,7 +23,7 @@ import {
 import { MainStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
-import { SUPPORTED_LANGUAGES } from '@/i18n/translations';
+import { LanguageToggle } from '@/components/LanguageToggle';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
 import {
@@ -36,32 +37,38 @@ import { borderRadius, colors, spacing, typography } from '@/theme';
 type Props = NativeStackScreenProps<MainStackParamList, 'Settings'>;
 
 export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
+  const { t } = useTranslation(['settings', 'profile', 'onboarding', 'common']);
   const {
-    language,
-    setLanguage,
-    t,
     userProfile,
     settings,
     updateSettings,
     logout,
   } = useApp();
-  const cityDropdown = useCitySearch(t.common.all);
+  const cityDropdown = useCitySearch(t('common:labels.all'));
   const [emailModalVisible, setEmailModalVisible] = useState(false);
   const [passwordModalVisible, setPasswordModalVisible] = useState(false);
 
   const hasUpdatedEmail = !isUnsetOrDummyEmail(userProfile.userEmail);
 
   const handleLogout = () => {
-    AppAlert.alert(t.profile.logoutConfirmTitle, t.profile.logoutConfirmMsg, [
-      { text: t.common.cancel, style: 'cancel' },
-      { text: t.profile.logout, style: 'destructive', onPress: logout },
-    ]);
+    AppAlert.alert(
+      t('profile:logoutConfirmTitle'),
+      t('profile:logoutConfirmMsg'),
+      [
+        { text: t('common:actions.cancel'), style: 'cancel' },
+        {
+          text: t('profile:menu.logout'),
+          style: 'destructive',
+          onPress: logout,
+        },
+      ],
+    );
   };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={t.settings.title}
+        title={t('settings:title')}
         onBack={() => navigation.goBack()}
       />
 
@@ -74,32 +81,15 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
             <Globe size={20} color={colors.primary.DEFAULT} />
-            <Text style={styles.cardTitle}>{t.settings.languageCard}</Text>
+            <Text style={styles.cardTitle}>
+              {t('settings:languageSection.title')}
+            </Text>
           </View>
-          <Text style={styles.cardDesc}>{t.settings.languageDesc}</Text>
+          <Text style={styles.cardDesc}>
+            {t('settings:languageSection.subtitle')}
+          </Text>
 
-          <View style={styles.chipsWrap}>
-            {SUPPORTED_LANGUAGES.map(opt => {
-              const active = language === opt.code;
-              return (
-                <TouchableOpacity
-                  key={opt.code}
-                  onPress={() => setLanguage(opt.code)}
-                  activeOpacity={0.85}
-                  style={[styles.chip, active && styles.chipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      active && styles.chipTextActive,
-                    ]}
-                  >
-                    {opt.nativeLabel}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <LanguageToggle />
         </View>
 
         {/* Notifications Toggles */}
@@ -107,12 +97,14 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.cardTitleRow}>
             <Bell size={20} color={colors.primary.DEFAULT} />
             <Text style={styles.cardTitle}>
-              {t.settings.notificationsCard}
+              {t('settings:preferences.title')}
             </Text>
           </View>
 
           <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>{t.settings.pushLabel}</Text>
+            <Text style={styles.switchLabel}>
+              {t('settings:preferences.pushTitle')}
+            </Text>
             <Switch
               value={settings.pushNotifications}
               onValueChange={val =>
@@ -128,7 +120,9 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.divider} />
 
           <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>{t.settings.alertsLabel}</Text>
+            <Text style={styles.switchLabel}>
+              {t('settings:preferences.jobAlerts')}
+            </Text>
             <Switch
               value={settings.jobAlerts}
               onValueChange={val => updateSettings({ jobAlerts: val })}
@@ -144,7 +138,9 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
             <MapPin size={20} color={colors.primary.DEFAULT} />
-            <Text style={styles.cardTitle}>{t.settings.cityCard}</Text>
+            <Text style={styles.cardTitle}>
+              {t('settings:preferences.preferredCity')}
+            </Text>
           </View>
 
           <SearchableDropdown
@@ -153,9 +149,9 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
             onSelect={val => updateSettings({ preferredCity: val })}
             onSearchChange={cityDropdown.onSearchChange}
             loading={cityDropdown.loading}
-            placeholder={t.common.all}
-            searchPlaceholder={t.onboarding.searchCityPh}
-            modalTitle={t.settings.cityCard}
+            placeholder={t('common:labels.all')}
+            searchPlaceholder={t('onboarding:searchCityPh')}
+            modalTitle={t('settings:preferences.preferredCity')}
             leftIcon={<MapPin size={16} color={colors.primary.DEFAULT} />}
             allowClear={settings.preferredCity !== 'All'}
             onClear={() => updateSettings({ preferredCity: 'All' })}
@@ -167,7 +163,9 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
             <ShieldCheck size={20} color={colors.primary.DEFAULT} />
-            <Text style={styles.cardTitle}>{t.settings.securityCard}</Text>
+            <Text style={styles.cardTitle}>
+              {t('settings:security.title')}
+            </Text>
           </View>
 
           <TouchableOpacity
@@ -182,7 +180,7 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
               <>
                 <View style={styles.securityBody}>
                   <Text style={styles.securityLabel}>
-                    {t.settings.emailLabel}
+                    {t('settings:security.emailLabel')}
                   </Text>
                   <Text style={styles.securityValue} numberOfLines={1}>
                     {userProfile.userEmail}
@@ -190,7 +188,7 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
                 </View>
                 <View style={styles.securityActionBadge}>
                   <Text style={styles.securityActionText}>
-                    {t.settings.updateEmailBtn}
+                    {t('settings:security.updateEmailBtn')}
                   </Text>
                 </View>
               </>
@@ -198,7 +196,7 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
               <>
                 <View style={styles.securityBody}>
                   <Text style={styles.securityRowTitle}>
-                    {t.settings.updateEmailBtn}
+                    {t('settings:security.updateEmailBtn')}
                   </Text>
                 </View>
                 <ChevronRight size={18} color={colors.text.muted} />
@@ -218,7 +216,7 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
             </View>
             <View style={styles.securityBody}>
               <Text style={styles.securityRowTitle}>
-                {t.settings.changePasswordBtn}
+                {t('settings:security.changePasswordBtn')}
               </Text>
             </View>
             <ChevronRight size={18} color={colors.text.muted} />
@@ -232,10 +230,12 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
           style={styles.logoutBtn}
         >
           <LogOut size={18} color={colors.status.dangerText} />
-          <Text style={styles.logoutText}>{t.profile.logout}</Text>
+          <Text style={styles.logoutText}>{t('profile:menu.logout')}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.versionText}>{t.settings.versionLabel}</Text>
+        <Text style={styles.versionText}>
+          {t('settings:about.versionLabel')} 1.0.0
+        </Text>
       </ScrollView>
 
       <UpdateEmailModal

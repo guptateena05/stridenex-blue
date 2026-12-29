@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "آداب",
+  "greeting": "آداب، {{name}}",
+  "greetingGuest": "خوش آمدید!",
+  "readyToWork": "آج کام تلاش کرنے کے لیے تیار",
+  "subtitle": "اپنے قریب تصدیق شدہ ملازمتیں تلاش کریں",
+  "searchBarPh": "الیکٹریشن، ڈرائیور، ویلڈر کی نوکری تلاش کریں...",
+  "locationBannerGps": "GPS فعال • {{km}} کلومیٹر کے اندر",
+  "locationBannerCity": "{{city}} • {{km}} کلومیٹر کے اندر",
+  "locationUpdate": "بدلیں",
+  "quickStats": {
+    "matchingJobs": "موزوں نوکریاں",
+    "applied": "درخواستیں",
+    "saved": "محفوظ شدہ",
+    "pendingOffers": "زیر التواء پیشکشیں",
+    "unreadAlerts": "غیر پڑھے الرٹس"
+  },
+  "quickActions": {
+    "title": "فوری اختیارات",
+    "findJobs": "نوکریاں تلاش کریں",
+    "savedJobs": "محفوظ نوکریاں",
+    "myApps": "میری درخواستیں",
+    "myWork": "میرا کام",
+    "profile": "میری پروفائل",
+    "help": "مدد و تعاون"
+  },
+  "sections": {
+    "categories": "کام کے شعبے",
+    "seeAll": "سب دیکھیں",
+    "nearbyJobs": "قریبی نوکریاں",
+    "nearbySubtitle": "آپ کے مقام سے {{km}} کلومیٹر کے اندر نوکریاں",
+    "recommended": "آپ کے لیے تجویز کردہ",
+    "recommendedSubtitle": "آپ کے کام اور مہارت کے مطابق",
+    "recentJobs": "تازہ ترین نوکریاں",
+    "recentNotifications": "حالیہ اطلاعات"
+  },
+  "empty": {
+    "noNearby": "{{km}} کلومیٹر کے اندر کوئی نوکری نہیں ملی۔ پروفائل میں فاصلہ بڑھائیں یا تمام نوکریاں دیکھیں۔",
+    "noRecommended": "بہتر تجاویز کے لیے پروفائل میں اپنا کام اور مہارتیں شامل کریں۔",
+    "browseAllBtn": "تمام نوکریاں دیکھیں"
+  },
+  "badges": {
+    "withinKm": "{{km}} کلومیٹر دور",
+    "verifiedEmployer": "تصدیق شدہ"
+  }
+}

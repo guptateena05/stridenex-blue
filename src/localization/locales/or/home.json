@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "ନମସ୍କାର",
+  "greeting": "ନମସ୍କାର, {{name}}",
+  "greetingGuest": "ନମସ୍କାର!",
+  "readyToWork": "ଆଜି କାମ ଖୋଜିବାକୁ ପ୍ରସ୍ତୁତ",
+  "subtitle": "ଆପଣଙ୍କ ନିକଟରେ ଯାଞ୍ଚ ହୋଇଥିବା ଚାକିରି ଖୋଜନ୍ତୁ",
+  "searchBarPh": "ଇଲେକ୍ଟ୍ରିସିଆନ୍, ଡ୍ରାଇଭର୍, ୱେଲ୍ଡର୍ ଚାକିରି ଖୋଜନ୍ତୁ...",
+  "locationBannerGps": "GPS ସକ୍ରିୟ • {{km}} କି.ମି. ମଧ୍ୟରେ",
+  "locationBannerCity": "{{city}} • {{km}} କି.ମି. ମଧ୍ୟରେ",
+  "locationUpdate": "ବଦଳାନ୍ତୁ",
+  "quickStats": {
+    "matchingJobs": "ମେଳ ଖାଉଥିବା ଚାକିରି",
+    "applied": "ଆବେଦନ",
+    "saved": "ସେଭ୍ ହୋଇଥିବା",
+    "pendingOffers": "ବାକି ଅଫର୍",
+    "unreadAlerts": "ଅପଠିତ ସୂଚନା"
+  },
+  "quickActions": {
+    "title": "ଦ୍ରୁତ ବିକଳ୍ପ",
+    "findJobs": "ଚାକିରି ଖୋଜନ୍ତୁ",
+    "savedJobs": "ସେଭ୍ ଚାକିରି",
+    "myApps": "ମୋ ଆବେଦନ",
+    "myWork": "ମୋ କାମ",
+    "profile": "ମୋ ପ୍ରୋଫାଇଲ୍",
+    "help": "ସହାୟତା"
+  },
+  "sections": {
+    "categories": "କାମ ବର୍ଗ",
+    "seeAll": "ସବୁ ଦେଖନ୍ତୁ",
+    "nearbyJobs": "ନିକଟସ୍ଥ ଚାକିରି",
+    "nearbySubtitle": "ଆପଣଙ୍କ ସ୍ଥାନରୁ {{km}} କି.ମି. ମଧ୍ୟରେ ଥିବା ଚାକିରି",
+    "recommended": "ଆପଣଙ୍କ ପାଇଁ ସୁପାରିଶ",
+    "recommendedSubtitle": "ଆପଣଙ୍କ କାମ ଏବଂ ଦକ୍ଷତା ଅନୁଯାୟୀ",
+    "recentJobs": "ନୂଆ ନିଯୁକ୍ତି",
+    "recentNotifications": "ସାମ୍ପ୍ରତିକ ସୂଚନା"
+  },
+  "empty": {
+    "noNearby": "{{km}} କି.ମି. ମଧ୍ୟରେ କୌଣସି ଚାକିରି ମିଳିଲା ନାହିଁ। ପ୍ରୋଫାଇଲ୍‌ରେ ଦୂରତା ବଢ଼ାନ୍ତୁ କିମ୍ବା ସବୁ ଚାକିରି ଦେଖନ୍ତୁ।",
+    "noRecommended": "ଉପଯୁକ୍ତ ସୁପାରିଶ ପାଇଁ ପ୍ରୋଫାଇଲ୍‌ରେ ଆପଣଙ୍କ କାମ ଏବଂ ଦକ୍ଷତା ଯୋଡ଼ନ୍ତୁ।",
+    "browseAllBtn": "ସବୁ ଚାକିରି ଦେଖନ୍ତୁ"
+  },
+  "badges": {
+    "withinKm": "{{km}} କି.ମି. ଦୂର",
+    "verifiedEmployer": "ଯାଞ୍ଚ ହୋଇଛି"
+  }
+}

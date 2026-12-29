@@ -40,6 +40,7 @@ import {
 } from '@/types';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { API_DOMAIN, API_METHOD_BASE } from '@/config/env';
+import i18n, { getActiveLanguage } from '@/localization/i18n';
 
 export { API_DOMAIN, API_METHOD_BASE };
 
@@ -205,8 +206,43 @@ export function resolveFrappeFileUrl(filePath?: string | null): string {
   return `${API_DOMAIN}${encoded.startsWith('/') ? encoded : `/${encoded}`}`;
 }
 
+const LOCALIZED_GET_ROUTES = new Set<string>([
+  BLUE_ENDPOINTS.GET_TRADE_CATEGORIES,
+  BLUE_ENDPOINTS.GET_CITIES,
+  BLUE_ENDPOINTS.GET_PROFILE,
+  BLUE_ENDPOINTS.GET_NOTIFICATIONS,
+  BLUE_ENDPOINTS.LIST_JOBS,
+  BLUE_ENDPOINTS.GET_RECOMMENDED_JOBS,
+  BLUE_ENDPOINTS.GET_JOB_DETAIL,
+  BLUE_ENDPOINTS.GET_DASHBOARD,
+  BLUE_ENDPOINTS.GET_MY_APPLICATIONS,
+  BLUE_ENDPOINTS.GET_APPLICATION_DETAIL,
+  BLUE_ENDPOINTS.GET_DIRECT_REQUESTS,
+  BLUE_ENDPOINTS.GET_REQUEST_MESSAGES,
+  BLUE_ENDPOINTS.GET_MY_TICKETS,
+  BLUE_ENDPOINTS.GET_TICKET_DETAILS,
+]);
+
+export const blueApiClient = api;
+
 api.interceptors.request.use(async config => {
   const url = config.url || '';
+  const activeLang = getActiveLanguage();
+
+  config.headers = config.headers || {};
+  if (!config.headers['Accept-Language']) {
+    config.headers['Accept-Language'] = activeLang;
+  }
+
+  const method = (config.method || 'get').toLowerCase();
+  if (method === 'get' && LOCALIZED_GET_ROUTES.has(url)) {
+    const existingParams =
+      config.params && typeof config.params === 'object' ? config.params : {};
+    if (!('language' in existingParams) || !existingParams.language) {
+      config.params = { ...existingParams, language: activeLang };
+    }
+  }
+
   if (!GUEST_ROUTES.has(url)) {
     const authHeader = await getAuthHeader();
     if (authHeader) {
@@ -371,7 +407,8 @@ export async function getCities(
   limit = 20,
 ): Promise<CityOption[]> {
   const cleanSearch = search.trim();
-  const cacheKey = `${cleanSearch.toLowerCase()}::${limit}`;
+  const lang = getActiveLanguage();
+  const cacheKey = `${lang}::${cleanSearch.toLowerCase()}::${limit}`;
   const cached = citiesCache.get(cacheKey);
   if (cached) {
     return cached;
@@ -996,10 +1033,20 @@ export async function getRecommendedJobs(
 const jobDetailInFlight = new Map<string, Promise<BlueJobDetailItem>>();
 
 // Phase 2 - 5.3 Get Job Detail
+export function clearLocalizedApiCaches(): void {
+  cachedTradeCategories = null;
+  lastTradeFetchAttemptAt = 0;
+  citiesCache.clear();
+  citiesInFlight.clear();
+  jobDetailInFlight.clear();
+}
+
 export async function getJobDetail(
   job_profile: string,
 ): Promise<BlueJobDetailItem> {
-  const existing = jobDetailInFlight.get(job_profile);
+  const lang = getActiveLanguage();
+  const flightKey = `${lang}::${job_profile}`;
+  const existing = jobDetailInFlight.get(flightKey);
   if (existing) {
     return existing;
   }
@@ -1014,11 +1061,11 @@ export async function getJobDetail(
     } catch (err) {
       throw new Error(extractApiError(err));
     } finally {
-      jobDetailInFlight.delete(job_profile);
+      jobDetailInFlight.delete(flightKey);
     }
   })();
 
-  jobDetailInFlight.set(job_profile, req);
+  jobDetailInFlight.set(flightKey, req);
   return req;
 }
 
@@ -1078,7 +1125,10 @@ export function mapApplicationToJobApplication(
     id: item.name,
     jobId: item.job_profile,
     jobTitle: item.job_title || item.job_profile,
-    companyName: item.company_name || item.industry || 'Verified Employer',
+    companyName:
+      item.company_name ||
+      item.industry ||
+      i18n.t('jobs:success.companyFallback'),
     industry: item.industry ?? null,
     jobLocation: item.job_location ?? null,
     appliedAt: item.application_date,

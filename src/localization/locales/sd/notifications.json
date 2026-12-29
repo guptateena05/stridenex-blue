@@ -1,0 +1,21 @@
+{
+  "title": "اطلاع",
+  "markAllRead": "سڀ پڙهيل نشان ڪريو",
+  "markingAll": "اپڊيٽ ٿي رهيو آهي...",
+  "allCaughtUp": "سڀ پڙهي ورتو",
+  "unreadLabel": "اڻ پڙهيل",
+  "filters": {
+    "all": "سڀ",
+    "unread": "اڻ پڙهيل",
+    "jobs": "نوڪريون",
+    "requests": "آڇون ۽ چيٽ"
+  },
+  "emptyTitle": "اڃا ڪو اطلاع ناهي",
+  "emptySubtitle": "نوڪري الرٽ، درخواست اپڊيٽ ۽ سڌيون آڇون هتي نظر اينديون.",
+  "emptyUnread": "ڪوبه اڻ پڙهيل اطلاع ناهي!",
+  "loadMoreBtn": "وڌيڪ اطلاع ڏسو",
+  "justNow": "هاڻي",
+  "minutesAgo": "{{count}} منٽ اڳ",
+  "hoursAgo": "{{count}} ڪلاڪ اڳ",
+  "daysAgo": "{{count}} ڏينهن اڳ"
+}

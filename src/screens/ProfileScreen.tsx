@@ -8,9 +8,13 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
+import {
+  CompositeNavigationProp,
+  useNavigation,
+} from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   Award,
   Bell,
@@ -32,11 +36,14 @@ import {
 import { MainStackParamList, MainTabParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
 import {
-  AVAILABILITY_LABELS,
-  CATEGORY_LABELS,
-  CITY_LABELS,
-  PAY_UNIT_LABELS,
-} from '@/i18n/translations';
+  formatLocalizedNumber,
+  translateAvailability,
+  translateCategory,
+  translateDocType,
+  translateEmploymentStatus,
+  translatePayUnit,
+  translateProficiency,
+} from '@/localization';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { AuthorizedImage } from '@/components/AuthorizedImage';
 import { WorkerDocumentViewerModal } from '@/components/WorkerDocumentViewerModal';
@@ -49,11 +56,7 @@ import { AppAlert } from '@/utils/appAlert';
 import { isUnsetOrDummyEmail } from '@/utils/email';
 import { formatCoordsShort, hasValidGpsCoords } from '@/utils/geolocation';
 import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
-import {
-  CityName,
-  WorkerDocumentRow,
-  WorkerDocumentViewParams,
-} from '@/types';
+import { WorkerDocumentRow, WorkerDocumentViewParams } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type ProfileNavProp = CompositeNavigationProp<
@@ -63,9 +66,8 @@ type ProfileNavProp = CompositeNavigationProp<
 
 export const ProfileScreen: React.FC = () => {
   const navigation = useNavigation<ProfileNavProp>();
+  const { t } = useTranslation(['profile', 'settings', 'common']);
   const {
-    language,
-    t,
     authTokenHeader,
     userProfile,
     applications,
@@ -108,7 +110,6 @@ export const ProfileScreen: React.FC = () => {
 
   const cityDisplay =
     gpsLocationLabel ||
-    CITY_LABELS[language][userProfile.city as CityName] ||
     userProfile.city ||
     '—';
 
@@ -121,38 +122,38 @@ export const ProfileScreen: React.FC = () => {
       : cityDisplay;
 
   const tradeDisplay =
-    userProfile.primaryTrade || CATEGORY_LABELS[language][userProfile.skill];
+    userProfile.primaryTrade || translateCategory(userProfile.skill);
 
   const experienceLabel =
     userProfile.yearsOfExperience > 0
-      ? `${userProfile.yearsOfExperience} ${language === 'hi' ? 'साल' : 'Years'}`
-      : t.editProfile.expFresher;
+      ? t('common:labels.yrs', { count: userProfile.yearsOfExperience })
+      : t('profile:edit.expFresher');
 
   const preferredCityValue =
     settings.preferredCity === 'All'
       ? cityDisplay
-      : CITY_LABELS[language][settings.preferredCity as CityName] ||
-        settings.preferredCity;
+      : settings.preferredCity;
 
   const skillsText = useMemo(() => {
     if (userProfile.skills && userProfile.skills.length > 0) {
       return userProfile.skills
         .map(s =>
-          s.proficiency ? `${s.skill_name} (${s.proficiency})` : s.skill_name,
+          s.proficiency
+            ? `${s.skill_name} (${translateProficiency(s.proficiency)})`
+            : s.skill_name,
         )
         .join(', ');
     }
-    return language === 'hi' ? userProfile.skillsListHi : userProfile.skillsListEn;
+    return userProfile.skillsListEn || userProfile.skillsListHi;
   }, [
-    language,
     userProfile.skills,
     userProfile.skillsListEn,
     userProfile.skillsListHi,
   ]);
 
   const payUnitDisplay =
-    PAY_UNIT_LABELS[language][userProfile.expectedPayUnit] ||
-    t.common.perMonth;
+    translatePayUnit(userProfile.expectedPayUnit) ||
+    t('common:labels.perMonth');
 
   const [viewerDoc, setViewerDoc] = useState<{
     title: string;
@@ -162,7 +163,7 @@ export const ProfileScreen: React.FC = () => {
 
   const formattedExpectedSalary =
     userProfile.expectedSalary > 0
-      ? `₹${userProfile.expectedSalary.toLocaleString('en-IN')} / ${payUnitDisplay}`
+      ? `₹${formatLocalizedNumber(userProfile.expectedSalary)} / ${payUnitDisplay}`
       : '—';
 
   const isAvailable = userProfile.availabilityStatus === 'Available for Work';
@@ -173,8 +174,8 @@ export const ProfileScreen: React.FC = () => {
       await toggleAvailabilityStatus();
     } catch (err) {
       AppAlert.alert(
-        t.profile.availabilityLabel,
-        err instanceof Error ? err.message : 'Could not update status',
+        t('profile:sections.availability'),
+        err instanceof Error ? err.message : t('common:errors.generic'),
       );
     } finally {
       setTogglingAvailability(false);
@@ -182,16 +183,20 @@ export const ProfileScreen: React.FC = () => {
   };
 
   const handleLogout = () => {
-    AppAlert.alert(t.profile.logoutConfirmTitle, t.profile.logoutConfirmMsg, [
-      { text: t.common.cancel, style: 'cancel' },
-      {
-        text: t.profile.logout,
-        style: 'destructive',
-        onPress: () => {
-          logout();
+    AppAlert.alert(
+      t('profile:logoutConfirmTitle'),
+      t('profile:logoutConfirmMsg'),
+      [
+        { text: t('common:actions.cancel'), style: 'cancel' },
+        {
+          text: t('profile:menu.logout'),
+          style: 'destructive',
+          onPress: () => {
+            logout();
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   const pickAndUploadPhoto = async () => {
@@ -202,8 +207,8 @@ export const ProfileScreen: React.FC = () => {
       await saveRemoteProfile({ profilePhotoFile: asset });
     } catch (err) {
       AppAlert.alert(
-        'Profile Photo',
-        err instanceof Error ? err.message : 'Failed uploading profile photo',
+        t('profile:edit.profilePhoto'),
+        err instanceof Error ? err.message : t('profile:edit.errPhotoUpload'),
       );
     } finally {
       setUpdatingPhoto(false);
@@ -216,8 +221,8 @@ export const ProfileScreen: React.FC = () => {
       await saveRemoteProfile({ profile_photo: null });
     } catch (err) {
       AppAlert.alert(
-        'Profile Photo',
-        err instanceof Error ? err.message : 'Failed removing profile photo',
+        t('profile:edit.profilePhoto'),
+        err instanceof Error ? err.message : t('profile:edit.errPhotoRemove'),
       );
     } finally {
       setUpdatingPhoto(false);
@@ -230,36 +235,41 @@ export const ProfileScreen: React.FC = () => {
       pickAndUploadPhoto();
       return;
     }
-    AppAlert.alert('Profile Photo', 'Update or remove your profile photo', [
-      {
-        text: 'View Photo',
-        onPress: () =>
-          setViewerDoc({
-            title: 'Profile Photo',
-            subtitle: `${userProfile.firstName} ${userProfile.lastName}`.trim(),
-            viewParams: { file_type: 'profile_photo' },
-          }),
-      },
-      { text: 'Change Photo', onPress: pickAndUploadPhoto },
-      {
-        text: 'Remove Photo',
-        style: 'destructive',
-        onPress: removeProfilePhoto,
-      },
-      { text: t.common.cancel, style: 'cancel' },
-    ]);
+    AppAlert.alert(
+      t('profile:edit.profilePhoto'),
+      t('profile:edit.photoActionsMsg'),
+      [
+        {
+          text: t('common:actions.view'),
+          onPress: () =>
+            setViewerDoc({
+              title: t('profile:edit.profilePhoto'),
+              subtitle: `${userProfile.firstName} ${userProfile.lastName}`.trim(),
+              viewParams: { file_type: 'profile_photo' },
+            }),
+        },
+        { text: t('profile:edit.changePhoto'), onPress: pickAndUploadPhoto },
+        {
+          text: t('profile:edit.removePhoto'),
+          style: 'destructive',
+          onPress: removeProfilePhoto,
+        },
+        { text: t('common:actions.cancel'), style: 'cancel' },
+      ],
+    );
   };
 
   const handleDeleteDocument = (doc: WorkerDocumentRow) => {
     const docId = doc.name;
     if (!docId) return;
+    const translatedType = translateDocType(doc.document_type);
     AppAlert.alert(
-      'Remove Document',
-      `Remove ${doc.document_type} from your Document Locker?`,
+      t('profile:edit.removeDocTitle'),
+      t('profile:edit.removeDocMsg', { type: translatedType }),
       [
-        { text: t.common.cancel, style: 'cancel' },
+        { text: t('common:actions.cancel'), style: 'cancel' },
         {
-          text: 'Remove',
+          text: t('common:actions.remove'),
           style: 'destructive',
           onPress: async () => {
             setDeletingDocId(docId);
@@ -267,8 +277,8 @@ export const ProfileScreen: React.FC = () => {
               await deleteDocumentFromLocker(docId);
             } catch (err) {
               AppAlert.alert(
-                t.profile.documentsTitle,
-                err instanceof Error ? err.message : 'Failed removing document',
+                t('profile:sections.documentLocker'),
+                err instanceof Error ? err.message : t('common:errors.generic'),
               );
             } finally {
               setDeletingDocId(null);
@@ -283,7 +293,7 @@ export const ProfileScreen: React.FC = () => {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Clean White Top Bar */}
       <View style={styles.topHeader}>
-        <Text style={styles.topHeaderTitle}>{t.profile.title}</Text>
+        <Text style={styles.topHeaderTitle}>{t('profile:title')}</Text>
         <LanguageToggle compactPill />
       </View>
 
@@ -299,7 +309,7 @@ export const ProfileScreen: React.FC = () => {
               disabled={updatingPhoto}
               activeOpacity={0.85}
               style={styles.avatarWrapper}
-              accessibilityLabel="Upload or change profile photo"
+              accessibilityLabel={t('profile:edit.profilePhoto')}
             >
               <View style={styles.avatarSquare}>
                 {updatingPhoto ? (
@@ -339,7 +349,7 @@ export const ProfileScreen: React.FC = () => {
               <View style={styles.verifiedRow}>
                 <Award size={14} color="#FFFFFF" />
                 <Text style={styles.verifiedText}>
-                  {tradeDisplay} • {t.profile.verifiedWorker}
+                  {tradeDisplay} • {t('profile:verifiedWorker')}
                 </Text>
               </View>
             </View>
@@ -364,7 +374,7 @@ export const ProfileScreen: React.FC = () => {
               />
             )}
             <Text style={styles.availabilityText}>
-              {AVAILABILITY_LABELS[language][userProfile.availabilityStatus]}
+              {translateAvailability(userProfile.availabilityStatus)}
             </Text>
           </TouchableOpacity>
 
@@ -377,7 +387,7 @@ export const ProfileScreen: React.FC = () => {
               activeOpacity={0.8}
             >
               <Text style={styles.statNumber}>{applications.length}</Text>
-              <Text style={styles.statLabel}>{t.profile.statApplied}</Text>
+              <Text style={styles.statLabel}>{t('profile:stats.applications')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -386,7 +396,7 @@ export const ProfileScreen: React.FC = () => {
               activeOpacity={0.8}
             >
               <Text style={styles.statNumber}>{savedJobIds.length}</Text>
-              <Text style={styles.statLabel}>{t.profile.statSaved}</Text>
+              <Text style={styles.statLabel}>{t('profile:stats.saved')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -395,7 +405,7 @@ export const ProfileScreen: React.FC = () => {
               activeOpacity={0.8}
             >
               <Text style={styles.statNumber}>{completedWorkCount}</Text>
-              <Text style={styles.statLabel}>{t.profile.statCompleted}</Text>
+              <Text style={styles.statLabel}>{t('profile:stats.completed')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -404,14 +414,14 @@ export const ProfileScreen: React.FC = () => {
         <View style={styles.infoCard}>
           <View style={styles.infoHeaderRow}>
             <Text style={styles.infoCardTitle}>
-              {t.profile.personalInfoTitle}
+              {t('profile:sections.personalInfo')}
             </Text>
             <TouchableOpacity
               onPress={() => navigation.navigate('EditProfile')}
               activeOpacity={0.75}
             >
               <Text style={styles.editLinkText}>
-                {t.profile.menuEditProfile}
+                {t('profile:menu.editProfile')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -420,11 +430,11 @@ export const ProfileScreen: React.FC = () => {
 
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t.profile.firstNameLabel}</Text>
+              <Text style={styles.fieldLabel}>{t('profile:sections.firstName')}</Text>
               <Text style={styles.fieldValue}>{userProfile.firstName}</Text>
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t.profile.lastNameLabel}</Text>
+              <Text style={styles.fieldLabel}>{t('profile:sections.lastName')}</Text>
               <Text style={styles.fieldValue}>
                 {userProfile.lastName || '—'}
               </Text>
@@ -433,11 +443,11 @@ export const ProfileScreen: React.FC = () => {
 
           <View style={[styles.gridRow, styles.gridRowGap]}>
             <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t.profile.mobileLabel}</Text>
+              <Text style={styles.fieldLabel}>{t('profile:sections.mobile')}</Text>
               <Text style={styles.fieldValue}>+91 {userProfile.mobile}</Text>
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t.profile.locationLabel}</Text>
+              <Text style={styles.fieldLabel}>{t('profile:sections.location')}</Text>
               <Text style={styles.fieldValue}>{personalLocationDetail}</Text>
             </View>
           </View>
@@ -448,7 +458,7 @@ export const ProfileScreen: React.FC = () => {
               <View style={styles.emailInfoCol}>
                 <View style={styles.docTitleRow}>
                   <Mail size={14} color={colors.text.muted} />
-                  <Text style={styles.fieldLabel}>{t.settings.emailLabel}</Text>
+                  <Text style={styles.fieldLabel}>{t('settings:security.emailLabel')}</Text>
                 </View>
                 <Text style={styles.fieldValue} numberOfLines={1}>
                   {userProfile.userEmail}
@@ -457,7 +467,7 @@ export const ProfileScreen: React.FC = () => {
             ) : (
               <View style={styles.docTitleRow}>
                 <Mail size={15} color={colors.text.muted} />
-                <Text style={styles.fieldLabel}>{t.settings.emailLabel}</Text>
+                <Text style={styles.fieldLabel}>{t('settings:security.emailLabel')}</Text>
               </View>
             )}
             <TouchableOpacity
@@ -466,7 +476,7 @@ export const ProfileScreen: React.FC = () => {
               style={styles.emailActionBtn}
             >
               <Text style={styles.editLinkText}>
-                {t.settings.updateEmailBtn}
+                {t('settings:security.updateEmailBtn')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -474,19 +484,19 @@ export const ProfileScreen: React.FC = () => {
 
         {/* Work Information Card */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoCardTitle}>{t.profile.workInfoTitle}</Text>
+          <Text style={styles.infoCardTitle}>{t('profile:sections.workInfo')}</Text>
 
           <View style={styles.cardDivider} />
 
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
               <Text style={styles.fieldLabel}>
-                {t.profile.workCategoryLabel}
+                {t('profile:sections.primaryTrade')}
               </Text>
               <Text style={styles.fieldValue}>{tradeDisplay}</Text>
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t.profile.experienceLabel}</Text>
+              <Text style={styles.fieldLabel}>{t('profile:stats.experience')}</Text>
               <Text style={styles.fieldValue}>{experienceLabel}</Text>
             </View>
           </View>
@@ -494,25 +504,27 @@ export const ProfileScreen: React.FC = () => {
           <View style={[styles.gridRow, styles.gridRowGap]}>
             <View style={styles.gridCol}>
               <Text style={styles.fieldLabel}>
-                {t.profile.preferredLocationLabel}
+                {t('profile:sections.preferredLocation')}
               </Text>
               <Text style={styles.fieldValue}>{preferredCityValue}</Text>
             </View>
             <View style={styles.gridCol}>
               <Text style={styles.fieldLabel}>
-                {t.profile.expectedSalaryLabel}
+                {t('profile:stats.expectedPay')}
               </Text>
               <Text style={styles.salaryValue}>{formattedExpectedSalary}</Text>
             </View>
           </View>
 
           <View style={styles.skillsDivider} />
-          <Text style={styles.fieldLabel}>{t.profile.skillsLabel}</Text>
+          <Text style={styles.fieldLabel}>{t('profile:sections.skills')}</Text>
           <Text style={styles.skillsValue}>{skillsText || '—'}</Text>
           {userProfile.secondaryTrades ? (
             <>
               <View style={styles.skillsDivider} />
-              <Text style={styles.fieldLabel}>Secondary Trades</Text>
+              <Text style={styles.fieldLabel}>
+                {t('profile:sections.secondaryTrades')}
+              </Text>
               <Text style={styles.skillsValue}>
                 {userProfile.secondaryTrades}
               </Text>
@@ -521,7 +533,9 @@ export const ProfileScreen: React.FC = () => {
           {userProfile.languagesSpoken ? (
             <>
               <View style={styles.skillsDivider} />
-              <Text style={styles.fieldLabel}>Languages Spoken</Text>
+              <Text style={styles.fieldLabel}>
+                {t('profile:sections.languagesSpoken')}
+              </Text>
               <Text style={styles.skillsValue}>
                 {userProfile.languagesSpoken}
               </Text>
@@ -532,7 +546,7 @@ export const ProfileScreen: React.FC = () => {
               <View style={styles.skillsDivider} />
               <View style={styles.docRow}>
                 <View style={styles.docInfoCol}>
-                  <Text style={styles.fieldLabel}>Resume / CV</Text>
+                  <Text style={styles.fieldLabel}>{t('profile:sections.resume')}</Text>
                   <Text style={styles.docNum} numberOfLines={1}>
                     {userProfile.resumeUrl.split('/').pop() ||
                       userProfile.resumeUrl}
@@ -541,7 +555,7 @@ export const ProfileScreen: React.FC = () => {
                 <TouchableOpacity
                   onPress={() =>
                     setViewerDoc({
-                      title: 'Resume / CV',
+                      title: t('profile:sections.resume'),
                       subtitle: userProfile.resumeUrl?.split('/').pop(),
                       viewParams: { file_type: 'resume' },
                     })
@@ -550,7 +564,7 @@ export const ProfileScreen: React.FC = () => {
                   activeOpacity={0.8}
                 >
                   <Eye size={14} color={colors.primary.DEFAULT} />
-                  <Text style={styles.docViewBtnText}>View</Text>
+                  <Text style={styles.docViewBtnText}>{t('common:actions.view')}</Text>
                 </TouchableOpacity>
               </View>
             </>
@@ -560,14 +574,16 @@ export const ProfileScreen: React.FC = () => {
         {/* Certifications Card (PDF 5.1 / 5.2) */}
         {userProfile.certifications.length > 0 ? (
           <View style={styles.infoCard}>
-            <Text style={styles.infoCardTitle}>Certifications</Text>
+            <Text style={styles.infoCardTitle}>
+              {t('profile:sections.certifications')}
+            </Text>
             <View style={styles.cardDivider} />
             {userProfile.certifications.map((cert, idx) => (
               <View key={`${cert.certificate_name}-${idx}`} style={styles.docRow}>
                 <View style={styles.docInfoCol}>
                   <Text style={styles.docType}>{cert.certificate_name}</Text>
                   <Text style={styles.docNum}>
-                    {cert.issuing_authority || t.common.verified}
+                    {cert.issuing_authority || t('common:labels.verified')}
                   </Text>
                 </View>
                 {cert.name || cert.certificate_file ? (
@@ -587,7 +603,7 @@ export const ProfileScreen: React.FC = () => {
                     activeOpacity={0.8}
                   >
                     <Eye size={14} color={colors.primary.DEFAULT} />
-                    <Text style={styles.docViewBtnText}>View</Text>
+                    <Text style={styles.docViewBtnText}>{t('common:actions.view')}</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -598,7 +614,9 @@ export const ProfileScreen: React.FC = () => {
         {/* Work History Card (PDF 5.1 / 5.2) */}
         {userProfile.workHistory.length > 0 ? (
           <View style={styles.infoCard}>
-            <Text style={styles.infoCardTitle}>Work History</Text>
+            <Text style={styles.infoCardTitle}>
+              {t('profile:sections.workHistory')}
+            </Text>
             <View style={styles.cardDivider} />
             {userProfile.workHistory.map((item, idx) => (
               <View
@@ -611,8 +629,8 @@ export const ProfileScreen: React.FC = () => {
                 <Text style={styles.docNum}>
                   {item.start_date} –{' '}
                   {item.employment_status === 'Currently Working'
-                    ? 'Present'
-                    : item.end_date || 'Past Job'}
+                    ? translateEmploymentStatus('Currently Working')
+                    : item.end_date || translateEmploymentStatus('Past Job')}
                   {item.location ? ` • ${item.location}` : ''}
                 </Text>
               </View>
@@ -626,7 +644,7 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.docTitleRow}>
               <FolderLock size={17} color={colors.primary.DEFAULT} />
               <Text style={styles.infoCardTitle}>
-                {t.profile.documentsTitle}
+                {t('profile:sections.documentLocker')}
               </Text>
             </View>
             <TouchableOpacity
@@ -634,7 +652,7 @@ export const ProfileScreen: React.FC = () => {
               activeOpacity={0.75}
             >
               <Text style={styles.editLinkText}>
-                {t.profile.addDocumentBtn}
+                {t('profile:sections.addDocumentBtn')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -644,14 +662,15 @@ export const ProfileScreen: React.FC = () => {
           {userProfile.documents.length > 0 ? (
             userProfile.documents.map((doc, idx) => {
               const isDeleting = Boolean(doc.name && deletingDocId === doc.name);
+              const translatedDocType = translateDocType(doc.document_type);
               return (
                 <View key={doc.name || idx} style={styles.docRow}>
                   <View style={styles.docInfoCol}>
-                    <Text style={styles.docType}>{doc.document_type}</Text>
+                    <Text style={styles.docType}>{translatedDocType}</Text>
                     <Text style={styles.docNum} numberOfLines={1}>
                       {doc.masked_number ||
                         doc.uploaded_on ||
-                        t.common.verified}
+                        t('common:labels.verified')}
                     </Text>
                   </View>
                   <View style={styles.docActionsRow}>
@@ -659,7 +678,7 @@ export const ProfileScreen: React.FC = () => {
                       <TouchableOpacity
                         onPress={() =>
                           setViewerDoc({
-                            title: doc.document_type,
+                            title: translatedDocType,
                             subtitle:
                               doc.masked_number ||
                               doc.document_file?.split('/').pop(),
@@ -672,7 +691,9 @@ export const ProfileScreen: React.FC = () => {
                         hitSlop={6}
                       >
                         <Eye size={14} color={colors.primary.DEFAULT} />
-                        <Text style={styles.docViewBtnText}>View</Text>
+                        <Text style={styles.docViewBtnText}>
+                          {t('common:actions.view')}
+                        </Text>
                       </TouchableOpacity>
                     ) : null}
                     {doc.name ? (
@@ -697,7 +718,9 @@ export const ProfileScreen: React.FC = () => {
               );
             })
           ) : (
-            <Text style={styles.emptyDocText}>{t.profile.noDocumentsText}</Text>
+            <Text style={styles.emptyDocText}>
+              {t('profile:sections.noDocumentsText')}
+            </Text>
           )}
         </View>
 
@@ -711,7 +734,7 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.menuIconWrap}>
               <Pencil size={18} color={colors.primary.DEFAULT} />
             </View>
-            <Text style={styles.menuTitle}>{t.profile.menuEditProfile}</Text>
+            <Text style={styles.menuTitle}>{t('profile:menu.editProfile')}</Text>
             <ChevronRight size={18} color={colors.text.muted} />
           </TouchableOpacity>
 
@@ -725,7 +748,7 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.menuIconWrap}>
               <Bookmark size={18} color={colors.primary.DEFAULT} />
             </View>
-            <Text style={styles.menuTitle}>{t.profile.menuSavedJobs}</Text>
+            <Text style={styles.menuTitle}>{t('profile:menu.savedJobs')}</Text>
             <Text style={styles.menuCount}>{savedJobIds.length}</Text>
             <ChevronRight size={18} color={colors.text.muted} />
           </TouchableOpacity>
@@ -740,7 +763,7 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.menuIconWrap}>
               <FileText size={18} color={colors.primary.DEFAULT} />
             </View>
-            <Text style={styles.menuTitle}>{t.profile.menuApplications}</Text>
+            <Text style={styles.menuTitle}>{t('profile:menu.applications')}</Text>
             <Text style={styles.menuCount}>{applications.length}</Text>
             <ChevronRight size={18} color={colors.text.muted} />
           </TouchableOpacity>
@@ -755,7 +778,7 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.menuIconWrap}>
               <Bell size={18} color={colors.primary.DEFAULT} />
             </View>
-            <Text style={styles.menuTitle}>{t.profile.menuNotifications}</Text>
+            <Text style={styles.menuTitle}>{t('profile:menu.notifications')}</Text>
             <Text style={styles.menuCount}>{notifications.length}</Text>
             <ChevronRight size={18} color={colors.text.muted} />
           </TouchableOpacity>
@@ -770,7 +793,7 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.menuIconWrap}>
               <Settings size={18} color={colors.primary.DEFAULT} />
             </View>
-            <Text style={styles.menuTitle}>{t.profile.menuSettings}</Text>
+            <Text style={styles.menuTitle}>{t('profile:menu.settings')}</Text>
             <ChevronRight size={18} color={colors.text.muted} />
           </TouchableOpacity>
 
@@ -784,7 +807,7 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.menuIconWrap}>
               <Lock size={18} color={colors.primary.DEFAULT} />
             </View>
-            <Text style={styles.menuTitle}>{t.settings.changePasswordBtn}</Text>
+            <Text style={styles.menuTitle}>{t('profile:menu.changePassword')}</Text>
             <ChevronRight size={18} color={colors.text.muted} />
           </TouchableOpacity>
 
@@ -798,7 +821,7 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.menuIconWrap}>
               <CircleQuestionMark size={18} color={colors.primary.DEFAULT} />
             </View>
-            <Text style={styles.menuTitle}>{t.profile.menuHelp}</Text>
+            <Text style={styles.menuTitle}>{t('profile:menu.help')}</Text>
             <ChevronRight size={18} color={colors.text.muted} />
           </TouchableOpacity>
         </View>
@@ -810,14 +833,14 @@ export const ProfileScreen: React.FC = () => {
           style={styles.logoutBtn}
         >
           <LogOut size={18} color={colors.status.dangerText} />
-          <Text style={styles.logoutText}>{t.profile.logout}</Text>
+          <Text style={styles.logoutText}>{t('profile:menu.logout')}</Text>
         </TouchableOpacity>
       </ScrollView>
 
       <WorkerDocumentViewerModal
         visible={Boolean(viewerDoc)}
         onClose={() => setViewerDoc(null)}
-        title={viewerDoc?.title || 'Document'}
+        title={viewerDoc?.title || t('profile:viewer.defaultTitle')}
         subtitle={viewerDoc?.subtitle}
         viewParams={viewerDoc?.viewParams || null}
       />

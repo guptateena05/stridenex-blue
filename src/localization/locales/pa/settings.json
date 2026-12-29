@@ -1,0 +1,41 @@
+{
+  "title": "ਸੈਟਿੰਗਾਂ",
+  "languageSection": {
+    "title": "ਐਪ ਦੀ ਭਾਸ਼ਾ",
+    "subtitle": "ਸਾਰੇ ਮੀਨੂ ਅਤੇ ਬਟਨ ਤੁਰੰਤ ਬਦਲਦੇ ਹਨ",
+    "currentLabel": "ਚੁਣੀ ਭਾਸ਼ਾ",
+    "changeBtn": "ਭਾਸ਼ਾ ਬਦਲੋ"
+  },
+  "languagePicker": {
+    "badge": "22 ਭਾਰਤੀ ਭਾਸ਼ਾਵਾਂ + ਅੰਗਰੇਜ਼ੀ",
+    "firstLaunchTitle": "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ",
+    "firstLaunchSubtitle": "ਉਹ ਭਾਸ਼ਾ ਚੁਣੋ ਜੋ ਤੁਹਾਡੇ ਲਈ ਪੜ੍ਹਨੀ ਸੌਖੀ ਹੋਵੇ। ਤੁਸੀਂ ਪ੍ਰੋਫ਼ਾਈਲ ਤੋਂ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।",
+    "modalTitle": "ਭਾਸ਼ਾ ਚੁਣੋ",
+    "searchPh": "ਭਾਸ਼ਾ ਖੋਜੋ (ਪੰਜਾਬੀ, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} ਸਮਰਥਿਤ ਭਾਸ਼ਾਵਾਂ",
+    "selectedBadge": "ਚੁਣੀ ਹੋਈ",
+    "continueBtn": "{{language}} ਵਿੱਚ ਜਾਰੀ ਰੱਖੋ",
+    "noteText": "ਸਾਰੀਆਂ 22 ਪ੍ਰਮਾਣਿਤ ਭਾਰਤੀ ਭਾਸ਼ਾਵਾਂ ਅਤੇ ਅੰਗਰੇਜ਼ੀ ਸਮਰਥਿਤ।"
+  },
+  "preferences": {
+    "title": "ਤਰਜੀਹਾਂ ਤੇ ਸੂਚਨਾਵਾਂ",
+    "pushTitle": "ਨੌਕਰੀ ਤੇ ਪੇਸ਼ਕਸ਼ ਸੂਚਨਾਵਾਂ",
+    "pushSubtitle": "ਅਰਜ਼ੀਆਂ ਤੇ ਸਿੱਧੀਆਂ ਪੇਸ਼ਕਸ਼ਾਂ ਉੱਤੇ ਤੁਰੰਤ ਅੱਪਡੇਟ ਪਾਓ",
+    "locationTitle": "ਟਿਕਾਣਾ ਤੇ ਸਫ਼ਰ ਦਾਇਰਾ",
+    "locationSubtitle": "{{mode}} • ਵੱਧ {{km}} ਕਿਮੀ",
+    "manageLocationBtn": "ਪ੍ਰੋਫ਼ਾਈਲ ਵਿੱਚ ਬਦਲੋ",
+    "jobAlerts": "ਤੁਰੰਤ ਸ਼ਿਫਟ ਅਤੇ ਰੋਜ਼ਾਨਾ ਨੌਕਰੀ ਚੇਤਾਵਨੀਆਂ",
+    "preferredCity": "ਪਸੰਦੀਦਾ ਕੰਮ ਦਾ ਸ਼ਹਿਰ"
+  },
+  "security": {
+    "title": "ਖਾਤਾ ਤੇ ਸੁਰੱਖਿਆ",
+    "updateEmailBtn": "ਈਮੇਲ ਪਤਾ ਅੱਪਡੇਟ ਕਰੋ",
+    "emailLabel": "ਈਮੇਲ ਪਤਾ",
+    "changePasswordBtn": "ਪਾਸਵਰਡ ਬਦਲੋ"
+  },
+  "about": {
+    "title": "ਐਪ ਜਾਣਕਾਰੀ",
+    "versionLabel": "ਸੰਸਕਰਣ",
+    "supportBtn": "ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰੋ"
+  }
+}

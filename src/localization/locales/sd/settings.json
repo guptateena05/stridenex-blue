@@ -1,0 +1,41 @@
+{
+  "title": "سيٽنگز",
+  "languageSection": {
+    "title": "ايپ جي ٻولي",
+    "subtitle": "سڀ مينيو ۽ بٽڻ فوراً تبديل ٿي وڃن ٿا",
+    "currentLabel": "چونڊيل ٻولي",
+    "changeBtn": "ٻولي بدلايو"
+  },
+  "languagePicker": {
+    "badge": "22 هندستاني ٻوليون + انگريزي",
+    "firstLaunchTitle": "پنهنجي ٻولي چونڊيو",
+    "firstLaunchSubtitle": "اها ٻولي چونڊيو جيڪا پڙهڻ ۾ آسان هجي. توهان پروفائل مان ڪنهن به وقت بدلائي سگهو ٿا.",
+    "modalTitle": "ٻولي چونڊيو",
+    "searchPh": "ٻولي ڳوليو (سنڌي، हिन्दी، English...)",
+    "allLanguagesCount": "{{count}} سپورٽ ٿيل ٻوليون",
+    "selectedBadge": "چونڊيل",
+    "continueBtn": "{{language}} ۾ جاري رکو",
+    "noteText": "سموريون 22 سرڪاري هندستاني ٻوليون ۽ انگريزي شامل آهن."
+  },
+  "preferences": {
+    "title": "ترجيحون ۽ الرٽ",
+    "pushTitle": "نوڪري ۽ آڇ اطلاع",
+    "pushSubtitle": "درخواستن ۽ سڌي آڇن تي تڪڙا اپڊيٽ حاصل ڪريو",
+    "locationTitle": "هنڌ ۽ سفر جو دائرو",
+    "locationSubtitle": "{{mode}} • وڌ ۾ وڌ {{km}} ڪلوميٽر",
+    "manageLocationBtn": "پروفائل ۾ بدلايو",
+    "jobAlerts": "تڪڙي شفٽ ۽ روزاني نوڪري الرٽ",
+    "preferredCity": "پسنديده ڪم جو شهر"
+  },
+  "security": {
+    "title": "اکائونٽ ۽ سيڪيورٽي",
+    "updateEmailBtn": "اي ميل اپڊيٽ ڪريو",
+    "emailLabel": "اي ميل پتو",
+    "changePasswordBtn": "پاسورڊ بدلايو"
+  },
+  "about": {
+    "title": "ايپ بابت",
+    "versionLabel": "ورزن",
+    "supportBtn": "مدد سان رابطو ڪريو"
+  }
+}

@@ -6,6 +6,7 @@ import {
   types,
 } from '@react-native-documents/picker';
 import { isAllowedProfileFileExtension } from '@/api/blueApi';
+import i18n from '@/localization/i18n';
 import { FileUploadAsset } from '@/types';
 
 const MIME_TO_EXT: Record<string, string> = {
@@ -50,8 +51,8 @@ export async function pickUploadAsset(
     if (!isAllowedProfileFileExtension(name)) {
       throw new Error(
         kind === 'image'
-          ? 'Please select a .jpg, .jpeg, or .png image.'
-          : 'Unsupported file format. Allowed: .pdf, .jpg, .jpeg, .png, .doc, .docx',
+          ? i18n.t('common:errors.unsupportedImage')
+          : i18n.t('common:errors.unsupportedFile'),
       );
     }
 

@@ -9,9 +9,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
+import { translateTradeCode } from '@/localization';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -20,13 +22,14 @@ import { borderRadius, colors, spacing, typography } from '@/theme';
 type Props = NativeStackScreenProps<MainStackParamList, 'JobCategories'>;
 
 export const JobCategoriesScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, tradeCategories, tradeCategoriesLoading } = useApp();
+  const { tradeCategories, tradeCategoriesLoading } = useApp();
+  const { t } = useTranslation(['jobs', 'common']);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={t.categoriesScreen.title}
-        subtitle={t.categoriesScreen.subtitle}
+        title={t('jobs:categories.title')}
+        subtitle={t('jobs:categories.subtitle')}
         onBack={() => navigation.goBack()}
       />
 
@@ -42,9 +45,13 @@ export const JobCategoriesScreen: React.FC<Props> = ({ navigation }) => {
         ) : (
           <View style={styles.grid}>
             {tradeCategories.map(item => {
-              const tradeLabel = item.trade_name || item.name;
+              const rawTradeLabel = item.trade_name || item.name;
+              const tradeLabel = translateTradeCode(
+                item.trade_code || item.name,
+                rawTradeLabel,
+              );
               const mappedCat = tradeOptionToCategoryId(
-                tradeLabel,
+                rawTradeLabel,
                 item.trade_code,
               );
               return (

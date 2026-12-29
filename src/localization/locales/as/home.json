@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "নমস্কাৰ",
+  "greeting": "নমস্কাৰ, {{name}}",
+  "greetingGuest": "নমস্কাৰ!",
+  "readyToWork": "আজি কাম বিচাৰিবলৈ সাজু",
+  "subtitle": "আপোনাৰ ওচৰৰ সত্যাপিত ব্লু-কলাৰ চাকৰি বিচাৰক",
+  "searchBarPh": "ইলেক্ট্ৰিচিয়ান, ড্ৰাইভাৰ, ৱেল্ডাৰ চাকৰি বিচাৰক...",
+  "locationBannerGps": "GPS সক্ৰিয় • {{km}} কি.মি.ৰ ভিতৰত",
+  "locationBannerCity": "{{city}} • {{km}} কি.মি.ৰ ভিতৰত",
+  "locationUpdate": "সলাওক",
+  "quickStats": {
+    "matchingJobs": "মিল থকা চাকৰি",
+    "applied": "আবেদন",
+    "saved": "সংৰক্ষিত",
+    "pendingOffers": "বাকী অফাৰ",
+    "unreadAlerts": "নপঢ়া জাননী"
+  },
+  "quickActions": {
+    "title": "দ্ৰুত বিকল্প",
+    "findJobs": "চাকৰি বিচাৰক",
+    "savedJobs": "সংৰক্ষিত চাকৰি",
+    "myApps": "মোৰ আবেদন",
+    "myWork": "মোৰ কাম",
+    "profile": "মোৰ প্ৰফাইল",
+    "help": "সহায়"
+  },
+  "sections": {
+    "categories": "কামৰ শ্ৰেণীসমূহ",
+    "seeAll": "সকলো চাওক",
+    "nearbyJobs": "ওচৰৰ চাকৰি",
+    "nearbySubtitle": "আপোনাৰ অৱস্থানৰ পৰা {{km}} কি.মি.ৰ ভিতৰত চাকৰি",
+    "recommended": "আপোনাৰ বাবে পৰামৰ্শ",
+    "recommendedSubtitle": "আপোনাৰ কাম আৰু দক্ষতা অনুসৰি",
+    "recentJobs": "শেহতীয়া চাকৰি",
+    "recentNotifications": "শেহতীয়া জাননী"
+  },
+  "empty": {
+    "noNearby": "{{km}} কি.মি.ৰ ভিতৰত কোনো চাকৰি পোৱা নগ’ল। প্ৰফাইলত দূৰত্ব বঢ়াওক বা সকলো চাকৰি চাওক।",
+    "noRecommended": "উপযুক্ত পৰামৰ্শ পাবলৈ প্ৰফাইলত আপোনাৰ কাম আৰু দক্ষতা যোগ কৰক।",
+    "browseAllBtn": "সকলো চাকৰি চাওক"
+  },
+  "badges": {
+    "withinKm": "{{km}} কি.মি. দূৰৈত",
+    "verifiedEmployer": "সত্যাপিত"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "नमस्ते",
+  "greeting": "नमस्ते, {{name}}",
+  "greetingGuest": "नमस्ते!",
+  "readyToWork": "आज काम खोजने के लिए तैयार",
+  "subtitle": "अपने पास सत्यापित ब्लू-कॉलर नौकरियां खोजें",
+  "searchBarPh": "इलेक्ट्रीशियन, ड्राइवर, वेल्डर की नौकरी खोजें...",
+  "locationBannerGps": "GPS सक्रिय • {{km}} किमी के भीतर",
+  "locationBannerCity": "{{city}} • {{km}} किमी के भीतर",
+  "locationUpdate": "बदलें",
+  "quickStats": {
+    "matchingJobs": "मिलती नौकरियां",
+    "applied": "आवेदन",
+    "saved": "सहेजी गई",
+    "pendingOffers": "लंबित ऑफ़र",
+    "unreadAlerts": "अपठित अलर्ट"
+  },
+  "quickActions": {
+    "title": "त्वरित विकल्प",
+    "findJobs": "नौकरियां खोजें",
+    "savedJobs": "सहेजी नौकरियां",
+    "myApps": "मेरे आवेदन",
+    "myWork": "मेरा काम",
+    "profile": "मेरी प्रोफ़ाइल",
+    "help": "सहायता"
+  },
+  "sections": {
+    "categories": "कार्य श्रेणियाँ",
+    "seeAll": "सभी देखें",
+    "nearbyJobs": "आस-पास की नौकरियां",
+    "nearbySubtitle": "आपके स्थान से {{km}} किमी के भीतर की नौकरियां",
+    "recommended": "आपके लिए अनुशंसित",
+    "recommendedSubtitle": "आपके कार्य और कौशल के अनुसार",
+    "recentJobs": "ताज़ा भर्तियां",
+    "recentNotifications": "हाल के अलर्ट"
+  },
+  "empty": {
+    "noNearby": "{{km}} किमी के भीतर कोई नौकरी नहीं मिली। प्रोफ़ाइल में दूरी बढ़ाएं या सभी नौकरियां देखें।",
+    "noRecommended": "बेहतर सुझाव पाने के लिए प्रोफ़ाइल में अपना कार्य और कौशल जोड़ें।",
+    "browseAllBtn": "सभी नौकरियां देखें"
+  },
+  "badges": {
+    "withinKm": "{{km}} किमी दूर",
+    "verifiedEmployer": "सत्यापित"
+  }
+}

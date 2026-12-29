@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "الیکٹریشن",
+    "plumber": "پلمبر",
+    "driver": "ڈرائیور",
+    "construction": "تعمیراتی مزدور",
+    "delivery": "ڈیلیوری اور لاجسٹکس",
+    "security": "سیکیورٹی گارڈ",
+    "factory": "فیکٹری اور CNC",
+    "housekeeping": "ہاؤس کیپنگ",
+    "painter": "پینٹر",
+    "helper": "ہیلپر",
+    "welder": "ویلڈر",
+    "carpenter": "بڑھئی",
+    "fitter": "فٹر اور اسمبلی",
+    "hvac": "HVAC ٹیکنیشن",
+    "maintenance": "مینٹیننس ٹیکنیشن",
+    "warehouse": "گودام اور پیکنگ",
+    "quality": "کوالٹی انسپکٹر",
+    "crane": "کرین اور ہیوی آپریٹر"
+  },
+  "tradeCodes": {
+    "CIVL": "سول اور بڑھئی",
+    "DRVR": "کمرشل ڈرائیور",
+    "CRNE": "کرین آپریٹر",
+    "ELEC": "الیکٹریشن",
+    "FITR": "فٹر اور اسمبلی",
+    "HELP": "سائٹ ہیلپر",
+    "HVAC": "HVAC ٹیکنیشن",
+    "LOGI": "ڈیلیوری اور لاجسٹکس",
+    "MNTN": "مینٹیننس ٹیکنیشن",
+    "CNC": "CNC اور فیکٹری آپریٹر",
+    "PLMB": "پلمبر",
+    "QUAL": "کوالٹی انسپکٹر",
+    "SAFE": "سیکیورٹی اور سیفٹی",
+    "WHSE": "ویئرہاؤس اور پیکنگ",
+    "WELD": "ویلڈر"
+  },
+  "statuses": {
+    "Applied": "درخواست دی گئی",
+    "Submitted": "جمع شدہ",
+    "Under Review": "زیر جائزہ",
+    "Shortlisted": "شارٹ لسٹ",
+    "Interview": "انٹرویو",
+    "Interview Scheduled": "انٹرویو طے ہے",
+    "Selected": "منتخب شدہ",
+    "Hired": "ملازمت ملی",
+    "Offered": "پیشکش ملی",
+    "Rejected": "مسترد",
+    "Withdrawn": "واپس لی گئی",
+    "Pending": "زیر التواء",
+    "Accepted": "منظور شدہ",
+    "Declined": "انکار شدہ",
+    "Site Trial / Call": "سائٹ ٹرائل / کال",
+    "Offer": "پیشکش"
+  },
+  "directRequestStatuses": {
+    "Sent": "نئی پیشکش",
+    "Pending": "زیر التواء",
+    "Accepted": "قبول شدہ",
+    "Declined": "مسترد",
+    "Expired": "میعاد ختم",
+    "Cancelled": "منسوخ",
+    "Completed": "مکمل"
+  },
+  "workStages": {
+    "Applied": "درخواست دی",
+    "Shortlisted": "شارٹ لسٹ",
+    "Selected": "منتخب",
+    "Offered": "پیشکش",
+    "Accepted": "منظور",
+    "Working": "کام جاری",
+    "Completed": "مکمل"
+  },
+  "shifts": {
+    "Day Shift": "دن کی شفٹ",
+    "Night Shift": "رات کی شفٹ",
+    "Rotational Shift": "گردشی شفٹ",
+    "day": "دن کی شفٹ",
+    "night": "رات کی شفٹ",
+    "rotational": "گردشی شفٹ",
+    "flexible": "لچکدار شفٹ"
+  },
+  "availability": {
+    "Immediately Available": "فوری دستیاب",
+    "Within 7 Days": "7 دنوں میں",
+    "Within 15 Days": "15 دنوں میں",
+    "Within 30 Days": "30 دنوں میں",
+    "Not Available": "دستیاب نہیں"
+  },
+  "payUnits": {
+    "Per Month": "فی ماہ",
+    "Per Day": "فی دن",
+    "Per Hour": "فی گھنٹہ",
+    "Per Week": "فی ہفتہ"
+  },
+  "docVerification": {
+    "Unverified": "غیر تصدیق شدہ",
+    "Pending": "زیر التواء",
+    "Pending Review": "زیر جائزہ",
+    "Verified": "تصدیق شدہ",
+    "Rejected": "مسترد"
+  },
+  "docTypes": {
+    "ID Proof": "شناختی کارڈ (ID)",
+    "ITI Certificate": "ITI سرٹیفکیٹ",
+    "Police Verification": "پولیس تصدیق",
+    "Driving / Forklift License": "ڈرائیونگ / فورک لفٹ لائسنس",
+    "Other": "دیگر"
+  },
+  "proficiency": {
+    "Beginner": "ابتدائی",
+    "Intermediate": "درمیانی",
+    "Expert": "ماہر"
+  },
+  "employmentStatus": {
+    "Currently Working": "فی الحال برسر روزگار",
+    "Past Job": "سابقہ ملازمت"
+  },
+  "ticketPriority": {
+    "Low": "کم",
+    "Medium": "درمیانی",
+    "High": "زیادہ",
+    "Urgent": "فوری"
+  },
+  "ticketStatus": {
+    "Open": "کھلا",
+    "In Progress": "جاری",
+    "Resolved": "حل شدہ",
+    "Closed": "بند"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "सूचना",
+  "markAllRead": "सगळ्यो वाचिल्ल्यो करात",
+  "markingAll": "अपडेट जाता...",
+  "allCaughtUp": "सगळें वाचलें",
+  "unreadLabel": "वाचुंक ना",
+  "filters": {
+    "all": "सगळ्यो",
+    "unread": "वाचुंक ना",
+    "jobs": "नोकऱ्यो",
+    "requests": "ऑफर्स आनी चाट"
+  },
+  "emptyTitle": "अजून खंयचीच सूचना ना",
+  "emptySubtitle": "नोकरी शिटकावण्यो, अर्ज अपडेट्स आनी थेट ऑफर्स हांगा दिसतल्यो.",
+  "emptyUnread": "वाचुंक नाशिल्ल्यो सूचना नात!",
+  "loadMoreBtn": "आनीक सूचना पळयात",
+  "justNow": "आतांच",
+  "minutesAgo": "{{count}} मि. पयलीं",
+  "hoursAgo": "{{count}} व. पयलीं",
+  "daysAgo": "{{count}} दि. पयलीं"
+}

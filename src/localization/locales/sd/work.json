@@ -1,0 +1,53 @@
+{
+  "title": "منهنجو ڪم",
+  "subtitle": "سڌيون آڇون، هلندڙ ڪم ۽ تاريخ",
+  "tabs": {
+    "offers": "سڌيون آڇون",
+    "current": "هلندڙ ڪم",
+    "history": "ڪم جي تاريخ",
+    "upcoming": "ايندڙ"
+  },
+  "offers": {
+    "emptyTitle": "اڃا ڪابه سڌي آڇ ناهي",
+    "emptySubtitle": "جيڪي مالڪ توهان جي پروفائل پسند ڪن ٿا اهي هتي سڌي آڇ موڪلي سگهن ٿا.",
+    "workSite": "ڪم جي جاءِ",
+    "reportingInfo": "رپورٽنگ تفصيل",
+    "supervisorNote": "مالڪ جو پيغام",
+    "offeredPay": "پيش ڪيل پگهار",
+    "receivedOn": "مليل: {{date}}",
+    "startDate": "شروع تاريخ",
+    "expiresOn": "ختم: {{date}}",
+    "acceptBtn": "آڇ قبول ڪريو",
+    "declineBtn": "انڪار ڪريو",
+    "messagesBtn": "مالڪ سان چيٽ",
+    "callBtn": "ڪال ڪريو",
+    "acceptConfirmTitle": "آڇ قبول ڪريو؟",
+    "acceptConfirmMsg": "{{company}} ۾ {{title}} قبول ڪرڻ جي تصديق ڪريو.",
+    "declineConfirmTitle": "آڇ انڪار ڪريو؟",
+    "declineConfirmMsg": "ڇا توهان {{company}} جي هي آڇ رد ڪرڻ چاهيو ٿا؟",
+    "acceptedMsg": "نوڪري جي آڇ قبول ٿي وئي!",
+    "declinedMsg": "نوڪري جي آڇ رد ڪئي وئي.",
+    "actionFailed": "حالت اپڊيٽ نه ٿي سگهي. ٻيهر ڪوشش ڪريو.",
+    "loadMoreBtn": "وڌيڪ آڇون ڏسو"
+  },
+  "current": {
+    "emptyTitle": "ڪوبه فعال ڪم ناهي",
+    "emptySubtitle": "قبول ڪيل آڇون ۽ مليل نوڪريون هتي نظر اينديون.",
+    "emptyStage": "هن مرحلي ۾ ڪابه نوڪري ناهي.",
+    "payRate": "پگهار شرح",
+    "shiftTime": "شفٽ وقت",
+    "supervisor": "سپروائزر",
+    "completedBadge": "مڪمل",
+    "startedLabel": "شروع: {{date}}",
+    "startsLabel": "شروع ٿيندو: {{date}}",
+    "regularShift": "معمول جي شفٽ",
+    "employerContact": "سائيٽ رابطو",
+    "viewDetails": "تفصيل",
+    "messagesBtn": "پيغام",
+    "callBtn": "ڪال"
+  },
+  "history": {
+    "emptyTitle": "اڃا ڪو مڪمل ڪم رڪارڊ ناهي",
+    "emptySubtitle": "مڪمل ڪيل ڪم هتي محفوظ رهندا."
+  }
+}

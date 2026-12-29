@@ -8,6 +8,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { FileText, Paperclip, X } from 'lucide-react-native';
 import { borderRadius, colors, typography } from '@/theme';
 
@@ -25,13 +26,15 @@ interface FilePickerFieldProps {
 export const FilePickerField: React.FC<FilePickerFieldProps> = ({
   label,
   fileName,
-  placeholder = 'Choose file (.pdf, .jpg, .png, .doc, .docx)',
+  placeholder,
   helperText,
   loading = false,
   onPick,
   onClear,
   containerStyle,
 }) => {
+  const { t } = useTranslation('common');
+  const resolvedPlaceholder = placeholder || t('labels.chooseFile');
   const displayName = fileName?.trim()
     ? fileName.trim().split('/').pop() || fileName.trim()
     : '';
@@ -59,12 +62,12 @@ export const FilePickerField: React.FC<FilePickerFieldProps> = ({
             style={[styles.btnText, !displayName && styles.placeholderText]}
             numberOfLines={1}
           >
-            {loading ? 'Uploading...' : displayName || placeholder}
+            {loading ? t('actions.uploading') : displayName || resolvedPlaceholder}
           </Text>
 
           <View style={styles.browsePill}>
             <Text style={styles.browsePillText}>
-              {displayName ? 'Change' : 'Browse'}
+              {displayName ? t('actions.change') : t('actions.browse')}
             </Text>
           </View>
         </TouchableOpacity>

@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "ಎಲೆಕ್ಟ್ರಿಷಿಯನ್",
+    "plumber": "ಪ್ಲಂಬರ್",
+    "driver": "ಡ್ರೈವರ್",
+    "construction": "ನಿರ್ಮಾಣ ಕಾರ್ಮಿಕ",
+    "delivery": "ಡೆಲಿವರಿ & ಲಾಜಿಸ್ಟಿಕ್ಸ್",
+    "security": "ಸೆಕ್ಯುರಿಟಿ ಗಾರ್ಡ್",
+    "factory": "ಫ್ಯಾಕ್ಟರಿ & CNC",
+    "housekeeping": "ಹೌಸ್‌ಕೀಪಿಂಗ್",
+    "painter": "ಪೇಂಟರ್",
+    "helper": "ಹೆಲ್ಪರ್",
+    "welder": "ವೆಲ್ಡರ್",
+    "carpenter": "ಬಡಗಿ",
+    "fitter": "ಫಿಟ್ಟರ್ & ಅಸೆಂಬ್ಲಿ",
+    "hvac": "HVAC ತಂತ್ರಜ್ಞ",
+    "maintenance": "ನಿರ್ವಹಣಾ ತಂತ್ರಜ್ಞ",
+    "warehouse": "ಗೋದಾಮು & ಪ್ಯಾಕಿಂಗ್",
+    "quality": "ಗುಣಮಟ್ಟ ನಿರೀಕ್ಷಕ",
+    "crane": "ಕ್ರೇನ್ & ಹೆವಿ ಆಪರೇಟರ್"
+  },
+  "tradeCodes": {
+    "CIVL": "ಸಿವಿಲ್ & ಬಡಗಿ",
+    "DRVR": "ವಾಣಿಜ್ಯ ಚಾಲಕ",
+    "CRNE": "ಕ್ರೇನ್ ಆಪರೇಟರ್",
+    "ELEC": "ಎಲೆಕ್ಟ್ರಿಷಿಯನ್",
+    "FITR": "ಫಿಟ್ಟರ್ & ಅಸೆಂಬ್ಲಿ",
+    "HELP": "ಸೈಟ್ ಹೆಲ್ಪರ್",
+    "HVAC": "HVAC ತಂತ್ರಜ್ಞ",
+    "LOGI": "ಡೆಲಿವರಿ & ಲಾಜಿಸ್ಟಿಕ್ಸ್",
+    "MNTN": "ನಿರ್ವಹಣಾ ತಂತ್ರಜ್ಞ",
+    "CNC": "CNC & ಫ್ಯಾಕ್ಟರಿ ಆಪರೇಟರ್",
+    "PLMB": "ಪ್ಲಂಬರ್",
+    "QUAL": "ಗುಣಮಟ್ಟ ನಿರೀಕ್ಷಕ",
+    "SAFE": "ಸುರಕ್ಷತೆ & ಸೆಕ್ಯುರಿಟಿ",
+    "WHSE": "ವೇರ್‌ಹೌಸ್ & ಪ್ಯಾಕಿಂಗ್",
+    "WELD": "ವೆಲ್ಡರ್"
+  },
+  "statuses": {
+    "Applied": "ಅರ್ಜಿ ಸಲ್ಲಿಸಿದೆ",
+    "Submitted": "ಸಲ್ಲಿಸಲಾಗಿದೆ",
+    "Under Review": "ಪರಿಶೀಲನೆಯಲ್ಲಿ",
+    "Shortlisted": "ಶಾರ್ಟ್‌ಲಿಸ್ಟ್",
+    "Interview": "ಸಂದರ್ಶನ",
+    "Interview Scheduled": "ಸಂದರ್ಶನ ನಿಗದಿಯಾಗಿದೆ",
+    "Selected": "ಆಯ್ಕೆಯಾಗಿದೆ",
+    "Hired": "ನೇಮಕಗೊಂಡಿದೆ",
+    "Offered": "ಆಫರ್ ಬಂದಿದೆ",
+    "Rejected": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+    "Withdrawn": "ಹಿಂಪಡೆಯಲಾಗಿದೆ",
+    "Pending": "ಬಾಕಿ ಇದೆ",
+    "Accepted": "ಒಪ್ಪಿಕೊಳ್ಳಲಾಗಿದೆ",
+    "Declined": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+    "Site Trial / Call": "ಸೈಟ್ ಟ್ರಯಲ್ / ಕರೆ",
+    "Offer": "ಆಫರ್"
+  },
+  "directRequestStatuses": {
+    "Sent": "ಹೊಸ ಆಫರ್",
+    "Pending": "ಬಾಕಿ",
+    "Accepted": "ಒಪ್ಪಿದೆ",
+    "Declined": "ತಿರಸ್ಕರಿಸಿದೆ",
+    "Expired": "ಅವಧಿ ಮುಗಿದಿದೆ",
+    "Cancelled": "ರದ್ದು",
+    "Completed": "ಪೂರ್ಣ"
+  },
+  "workStages": {
+    "Applied": "ಅರ್ಜಿ ಸಲ್ಲಿಸಿದೆ",
+    "Shortlisted": "ಶಾರ್ಟ್‌ಲಿಸ್ಟ್",
+    "Selected": "ಆಯ್ಕೆ",
+    "Offered": "ಆಫರ್",
+    "Accepted": "ಒಪ್ಪಿದೆ",
+    "Working": "ಕೆಲಸದಲ್ಲಿ",
+    "Completed": "ಪೂರ್ಣ"
+  },
+  "shifts": {
+    "Day Shift": "ಹಗಲು ಶಿಫ್ಟ್",
+    "Night Shift": "ರಾತ್ರಿ ಶಿಫ್ಟ್",
+    "Rotational Shift": "ರೊಟೇಷನಲ್ ಶಿಫ್ಟ್",
+    "day": "ಹಗಲು ಶಿಫ್ಟ್",
+    "night": "ರಾತ್ರಿ ಶಿಫ್ಟ್",
+    "rotational": "ರೊಟೇಷನಲ್ ಶಿಫ್ಟ್",
+    "flexible": "ಫ್ಲೆಕ್ಸಿಬಲ್ ಶಿಫ್ಟ್"
+  },
+  "availability": {
+    "Immediately Available": "ತಕ್ಷಣ ಸಿದ್ಧ",
+    "Within 7 Days": "7 ದಿನಗಳಲ್ಲಿ",
+    "Within 15 Days": "15 ದಿನಗಳಲ್ಲಿ",
+    "Within 30 Days": "30 ದಿನಗಳಲ್ಲಿ",
+    "Not Available": "ಲಭ್ಯವಿಲ್ಲ"
+  },
+  "payUnits": {
+    "Per Month": "ಪ್ರತಿ ತಿಂಗಳು",
+    "Per Day": "ಪ್ರತಿ ದಿನ",
+    "Per Hour": "ಪ್ರತಿ ಗಂಟೆ",
+    "Per Week": "ಪ್ರತಿ ವಾರ"
+  },
+  "docVerification": {
+    "Unverified": "ಪರಿಶೀಲಿಸಿಲ್ಲ",
+    "Pending": "ಬಾಕಿ ಇದೆ",
+    "Pending Review": "ಪರಿಶೀಲನೆಯಲ್ಲಿ",
+    "Verified": "ಪರಿಶೀಲಿತ",
+    "Rejected": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ"
+  },
+  "docTypes": {
+    "ID Proof": "ಗುರುತಿನ ಚೀಟಿ (ID)",
+    "ITI Certificate": "ITI ಪ್ರಮಾಣಪತ್ರ",
+    "Police Verification": "ಪೊಲೀಸ್ ಪರಿಶೀಲನೆ",
+    "Driving / Forklift License": "ಡ್ರೈವಿಂಗ್ / ಫೋರ್ಕ್‌ಲಿಫ್ಟ್ ಪರವಾನಗಿ",
+    "Other": "ಇತರೆ"
+  },
+  "proficiency": {
+    "Beginner": "ಆರಂಭಿಕ",
+    "Intermediate": "ಮಧ್ಯಮ",
+    "Expert": "ಪರಿಣತ"
+  },
+  "employmentStatus": {
+    "Currently Working": "ಪ್ರಸ್ತುತ ಕಾರ್ಯನಿರತ",
+    "Past Job": "ಹಿಂದಿನ ಕೆಲಸ"
+  },
+  "ticketPriority": {
+    "Low": "ಕಡಿಮೆ",
+    "Medium": "ಮಧ್ಯಮ",
+    "High": "ಹೆಚ್ಚು",
+    "Urgent": "ತುರ್ತು"
+  },
+  "ticketStatus": {
+    "Open": "ತೆರೆದಿದೆ",
+    "In Progress": "ಪ್ರಗತಿಯಲ್ಲಿದೆ",
+    "Resolved": "ಪರಿಹರಿಸಲಾಗಿದೆ",
+    "Closed": "ಮುಚ್ಚಲಾಗಿದೆ"
+  }
+}

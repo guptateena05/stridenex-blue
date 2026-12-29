@@ -12,9 +12,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { CircleCheck, Eye, EyeOff, KeyRound, Phone } from 'lucide-react-native';
 import { AuthStackParamList } from '@/navigation/types';
-import { useApp } from '@/context/AppContext';
 import {
   forgotPasswordSendOtpApi,
   forgotPasswordVerifyOtpApi,
@@ -32,7 +32,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
   navigation,
   route,
 }) => {
-  const { t } = useApp();
+  const { t } = useTranslation(['auth', 'common']);
   const initialMobile = (route.params?.initialMobile || '').replace(/\D/g, '');
 
   const [mobile, setMobile] = useState(
@@ -66,7 +66,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
     setErrorMsg(null);
     setInfoMsg(null);
     if (!isMobileValid) {
-      setErrorMsg(t.auth.errMobile);
+      setErrorMsg(t('auth:signup.errMobile'));
       return;
     }
 
@@ -77,9 +77,9 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
       setResetToken('');
       setOtp('');
       setOtpCooldown(60);
-      setInfoMsg(res.message || t.auth.otpSentInfo);
+      setInfoMsg(res.message || t('auth:signup.otpSentInfo'));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to send OTP');
+      setErrorMsg(err instanceof Error ? err.message : t('common:errors.generic'));
     } finally {
       setSendingOtp(false);
     }
@@ -89,11 +89,11 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
     setErrorMsg(null);
     setInfoMsg(null);
     if (!isMobileValid) {
-      setErrorMsg(t.auth.errMobile);
+      setErrorMsg(t('auth:signup.errMobile'));
       return;
     }
     if (otp.trim().length !== 6) {
-      setErrorMsg(t.auth.errOtpLength);
+      setErrorMsg(t('auth:signup.errOtp'));
       return;
     }
 
@@ -102,9 +102,9 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
       const res = await forgotPasswordVerifyOtpApi(cleanMobile, otp.trim());
       setResetToken(res.verified_token);
       setOtpCooldown(0);
-      setInfoMsg(res.message || t.auth.otpVerifiedInfo);
+      setInfoMsg(res.message || t('auth:signup.otpVerifiedInfo'));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Invalid OTP');
+      setErrorMsg(err instanceof Error ? err.message : t('auth:signup.errOtp'));
     } finally {
       setVerifyingOtp(false);
     }
@@ -114,15 +114,15 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
     setErrorMsg(null);
     setInfoMsg(null);
     if (!resetToken) {
-      setErrorMsg(t.auth.errOtpSendFirst);
+      setErrorMsg(t('auth:signup.errOtpSendFirst'));
       return;
     }
     if (newPassword.length < 8) {
-      setErrorMsg(t.auth.errPasswordLen);
+      setErrorMsg(t('auth:forgot.errPasswordLen'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setErrorMsg(t.auth.errPasswordMatch);
+      setErrorMsg(t('auth:forgot.errPasswordMatch'));
       return;
     }
 
@@ -135,11 +135,11 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
         confirm_password: confirmPassword,
       });
       AppAlert.alert(
-        t.auth.resetSuccessTitle,
-        msg || t.auth.resetSuccessMsg,
+        t('auth:forgot.successTitle'),
+        msg || t('auth:forgot.successMessage'),
         [
           {
-            text: t.common.ok,
+            text: t('common:actions.ok'),
             onPress: () => navigation.navigate('Login'),
           },
         ],
@@ -147,7 +147,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
       );
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to reset password',
+        err instanceof Error ? err.message : t('common:errors.generic'),
       );
     } finally {
       setResetting(false);
@@ -157,7 +157,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={t.auth.forgotTitle}
+        title={t('auth:forgot.title')}
         onBack={() => navigation.goBack()}
       />
 
@@ -175,8 +175,8 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
               <KeyRound size={22} color={colors.primary.DEFAULT} />
             </View>
             <View style={styles.heroBody}>
-              <Text style={styles.heroTitle}>{t.auth.forgotTitle}</Text>
-              <Text style={styles.heroSub}>{t.auth.forgotSubtitle}</Text>
+              <Text style={styles.heroTitle}>{t('auth:forgot.title')}</Text>
+              <Text style={styles.heroSub}>{t('auth:forgot.subtitle')}</Text>
             </View>
           </View>
 
@@ -194,7 +194,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
             ) : null}
 
             {/* Step 1: Registered Mobile Number + Send OTP */}
-            <Text style={styles.label}>{t.auth.mobile}</Text>
+            <Text style={styles.label}>{t('auth:signup.mobileLabel')}</Text>
             <View style={styles.rowGap}>
               <View style={styles.mobilePrefixBox}>
                 <Phone size={15} color={colors.primary.DEFAULT} />
@@ -212,7 +212,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                   setErrorMsg(null);
                   setInfoMsg(null);
                 }}
-                placeholder={t.auth.mobilePh}
+                placeholder={t('auth:signup.mobilePh')}
                 placeholderTextColor={colors.text.muted}
                 keyboardType="phone-pad"
                 maxLength={10}
@@ -235,8 +235,8 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                   ) : (
                     <Text style={styles.otpBtnText}>
                       {otpCooldown > 0
-                        ? `${t.auth.resendIn} ${otpCooldown}s`
-                        : t.auth.sendOtp}
+                        ? t('auth:signup.resendIn', { seconds: otpCooldown })
+                        : t('auth:signup.sendOtpBtn')}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -246,7 +246,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
             {/* Step 2: Verify 6-digit OTP */}
             {otpSent || resetToken ? (
               <>
-                <Text style={styles.label}>{t.auth.otpLabel}</Text>
+                <Text style={styles.label}>{t('auth:forgot.otpLabel')}</Text>
                 <View style={styles.rowGap}>
                   <TextInput
                     value={otp}
@@ -254,7 +254,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                       setOtp(val.replace(/\D/g, '').slice(0, 6));
                       setErrorMsg(null);
                     }}
-                    placeholder={t.auth.otpPh}
+                    placeholder={t('auth:signup.otpPh')}
                     placeholderTextColor={colors.text.muted}
                     keyboardType="number-pad"
                     maxLength={6}
@@ -268,7 +268,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                         color={colors.status.successText}
                       />
                       <Text style={styles.verifiedPillText}>
-                        {t.auth.otpVerifiedBadge}
+                        {t('auth:signup.otpVerifiedBadge')}
                       </Text>
                     </View>
                   ) : (
@@ -289,7 +289,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                         />
                       ) : (
                         <Text style={styles.verifyBtnText}>
-                          {t.auth.verifyOtp}
+                          {t('auth:signup.verifyOtpBtn')}
                         </Text>
                       )}
                     </TouchableOpacity>
@@ -301,7 +301,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
             {/* Step 3: Set New Password (visible after OTP verified) */}
             {resetToken ? (
               <>
-                <Text style={styles.label}>{t.auth.newPasswordLabel}</Text>
+                <Text style={styles.label}>{t('auth:forgot.newPasswordLabel')}</Text>
                 <View style={styles.passwordWrap}>
                   <TextInput
                     value={newPassword}
@@ -309,7 +309,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                       setNewPassword(v);
                       setErrorMsg(null);
                     }}
-                    placeholder={t.auth.passwordPh}
+                    placeholder={t('auth:forgot.newPasswordPh')}
                     placeholderTextColor={colors.text.muted}
                     secureTextEntry={!showNewPassword}
                     multiline={false}
@@ -328,7 +328,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                   </TouchableOpacity>
                 </View>
 
-                <Text style={styles.label}>{t.auth.confirmNewPasswordLabel}</Text>
+                <Text style={styles.label}>{t('auth:forgot.confirmPasswordLabel')}</Text>
                 <View style={styles.passwordWrap}>
                   <TextInput
                     value={confirmPassword}
@@ -336,7 +336,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                       setConfirmPassword(v);
                       setErrorMsg(null);
                     }}
-                    placeholder={t.auth.confirmPasswordPh}
+                    placeholder={t('auth:forgot.confirmPasswordPh')}
                     placeholderTextColor={colors.text.muted}
                     secureTextEntry={!showConfirmPassword}
                     multiline={false}
@@ -365,7 +365,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
                     <Text style={styles.primaryBtnText}>
-                      {t.auth.resetPasswordBtn}
+                      {t('auth:forgot.resetBtn')}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -376,7 +376,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
               onPress={() => navigation.navigate('Login')}
               style={styles.backToLoginBtn}
             >
-              <Text style={styles.backToLoginText}>{t.auth.goToLogin}</Text>
+              <Text style={styles.backToLoginText}>{t('auth:signup.goToLogin')}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

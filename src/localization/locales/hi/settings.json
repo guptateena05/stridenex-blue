@@ -1,0 +1,41 @@
+{
+  "title": "सेटिंग्स",
+  "languageSection": {
+    "title": "ऐप की भाषा",
+    "subtitle": "सभी मेनू और बटन तुरंत बदल जाते हैं",
+    "currentLabel": "चयनित भाषा",
+    "changeBtn": "भाषा बदलें"
+  },
+  "languagePicker": {
+    "badge": "22 भारतीय भाषाएं + अंग्रेज़ी",
+    "firstLaunchTitle": "अपनी भाषा चुनें",
+    "firstLaunchSubtitle": "वह भाषा चुनें जिसे पढ़ना आपके लिए आसान हो। आप इसे प्रोफ़ाइल से कभी भी बदल सकते हैं।",
+    "modalTitle": "भाषा चुनें",
+    "searchPh": "भाषा खोजें (हिन्दी, मराठी, English...)",
+    "allLanguagesCount": "{{count}} समर्थित भाषाएं",
+    "selectedBadge": "चयनित",
+    "continueBtn": "{{language}} में जारी रखें",
+    "noteText": "सभी 22 अनुसूचित भारतीय भाषाओं और अंग्रेज़ी का समर्थन।"
+  },
+  "preferences": {
+    "title": "प्राथमिकताएं और अलर्ट",
+    "pushTitle": "नौकरी और ऑफ़र सूचनाएं",
+    "pushSubtitle": "आवेदन और सीधे ऑफ़र पर तुरंत अपडेट पाएं",
+    "locationTitle": "स्थान और यात्रा दायरा",
+    "locationSubtitle": "{{mode}} • अधिकतम {{km}} किमी",
+    "manageLocationBtn": "प्रोफ़ाइल में बदलें",
+    "jobAlerts": "तत्काल शिफ्ट और दैनिक नौकरी अलर्ट",
+    "preferredCity": "पसंदीदा कार्य शहर"
+  },
+  "security": {
+    "title": "खाता और सुरक्षा",
+    "updateEmailBtn": "ईमेल पता अपडेट करें",
+    "emailLabel": "ईमेल पता",
+    "changePasswordBtn": "पासवर्ड बदलें"
+  },
+  "about": {
+    "title": "ऐप जानकारी",
+    "versionLabel": "संस्करण",
+    "supportBtn": "सहायता से संपर्क करें"
+  }
+}

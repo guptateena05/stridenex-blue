@@ -10,19 +10,38 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { Bell, Briefcase, Check, FileText } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
 import { AppNotification } from '@/types';
 import { useApp } from '@/context/AppContext';
+import { formatLocalizedDate } from '@/localization';
+import i18n from '@/localization/i18n';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'Notifications'>;
 
+function formatNotificationTime(raw?: string | null): string {
+  const clean = (raw || '').trim();
+  if (!clean) return '';
+  const iso = clean.includes('T') ? clean : clean.replace(' ', 'T');
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return clean;
+  const diffMs = Date.now() - dt.getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return i18n.t('notifications:justNow');
+  if (mins < 60) return i18n.t('notifications:minutesAgo', { count: mins });
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return i18n.t('notifications:hoursAgo', { count: hrs });
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return i18n.t('notifications:daysAgo', { count: days });
+  return formatLocalizedDate(dt);
+}
+
 export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
+  const { t } = useTranslation(['notifications', 'common']);
   const {
-    language,
-    t,
     notifications,
     notificationsLoading,
     unreadCount,
@@ -87,11 +106,11 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={t.notifications.title}
+        title={t('notifications:title')}
         subtitle={
           unreadCount > 0
-            ? `${unreadCount} ${t.notifications.unreadLabel}`
-            : t.notifications.allCaughtUp
+            ? `${unreadCount} ${t('notifications:unreadLabel')}`
+            : t('notifications:allCaughtUp')
         }
         onBack={() => navigation.goBack()}
         rightSlot={
@@ -102,7 +121,7 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
             >
               <Check size={14} color={colors.primary.DEFAULT} />
               <Text style={styles.markAllText}>
-                {t.notifications.markAllRead}
+                {t('notifications:markAllRead')}
               </Text>
             </TouchableOpacity>
           ) : null
@@ -120,7 +139,7 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
               !unreadOnly && styles.filterPillTextActive,
             ]}
           >
-            {t.common.all}
+            {t('common:labels.all')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -133,7 +152,7 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
               unreadOnly && styles.filterPillTextActive,
             ]}
           >
-            {t.notifications.unreadLabel} ({unreadCount})
+            {t('notifications:unreadLabel')} ({unreadCount})
           </Text>
         </TouchableOpacity>
       </View>
@@ -157,9 +176,9 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         ) : notifications.length > 0 ? (
           <>
             {notifications.map(item => {
-              const title = language === 'hi' ? item.titleHi : item.titleEn;
-              const body = language === 'hi' ? item.bodyHi : item.bodyEn;
-              const time = language === 'hi' ? item.timeHi : item.timeEn;
+              const title = item.titleEn || item.titleHi;
+              const body = item.bodyEn || item.bodyHi;
+              const time = formatNotificationTime(item.timeEn || item.timeHi);
 
               const IconComponent =
                 item.type === 'application'
@@ -203,7 +222,7 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
                     color={colors.primary.DEFAULT}
                   />
                 ) : (
-                  <Text style={styles.loadMoreBtnText}>Load More</Text>
+                  <Text style={styles.loadMoreBtnText}>{t('notifications:loadMoreBtn')}</Text>
                 )}
               </TouchableOpacity>
             ) : null}
@@ -211,8 +230,8 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         ) : (
           <View style={styles.emptyBox}>
             <Bell size={34} color={colors.text.muted} />
-            <Text style={styles.emptyTitle}>{t.notifications.emptyTitle}</Text>
-            <Text style={styles.emptySub}>{t.notifications.emptySub}</Text>
+            <Text style={styles.emptyTitle}>{t('notifications:emptyTitle')}</Text>
+            <Text style={styles.emptySub}>{t('notifications:emptySubtitle')}</Text>
           </View>
         )}
       </ScrollView>

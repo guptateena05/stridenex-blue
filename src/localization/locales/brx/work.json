@@ -1,0 +1,53 @@
+{
+  "title": "आंनि खामानि",
+  "subtitle": "थोंजों अफर, सोलिगासिनो खामानि आरो जारिमिन",
+  "tabs": {
+    "offers": "थोंजों अफर",
+    "current": "सोलिगासिनो खामानि",
+    "history": "खामानि जारिमिन",
+    "upcoming": "फैगौ"
+  },
+  "offers": {
+    "emptyTitle": "दासिम थोंजों अफर गैया",
+    "emptySubtitle": "नोंथांनि प्रफाइल पसन खालामग्रा मालिका बेयाव थोंजों अफर हरनो हागौ।",
+    "workSite": "खामानि जायगा",
+    "reportingInfo": "रिपर्तिं गुवारै",
+    "supervisorNote": "मालिकनि खौरां",
+    "offeredPay": "होनाय दाननाय",
+    "receivedOn": "मोनबाय: {{date}}",
+    "startDate": "जागाय अक्ट’",
+    "expiresOn": "जोबनाय: {{date}}",
+    "acceptBtn": "अफर आजाव",
+    "declineBtn": "नेवसि",
+    "messagesBtn": "मालिकजों सात खालाम",
+    "callBtn": "फन खालाम",
+    "acceptConfirmTitle": "अफर आजावगोन नामा?",
+    "acceptConfirmMsg": "{{company}} आव {{title}} आजावनो रोखा खालाम।",
+    "declineConfirmTitle": "अफर नेवसिगोन नामा?",
+    "declineConfirmMsg": "नोंथाङा {{company}} नि बे अफरखौ नेवसिनो सानो नामा?",
+    "acceptedMsg": "साख्रि अफर आजावबाय!",
+    "declinedMsg": "साख्रि अफर नेवसिबाय।",
+    "actionFailed": "थाथाइ आपदेत जायाखिसै। फिन नाजा।",
+    "loadMoreBtn": "गोबां अफर नाय"
+  },
+  "current": {
+    "emptyTitle": "सोलिगासिनो खामानि गैया",
+    "emptySubtitle": "आजावनाय अफर आरो मोननाय साख्रि बेयाव नुगोन।",
+    "emptyStage": "बे खोन्दोआव जेबो साख्रि गैया।",
+    "payRate": "दाननाय हार",
+    "shiftTime": "सिफ्ट सम",
+    "supervisor": "सुपारभाइजार",
+    "completedBadge": "जोबबाय",
+    "startedLabel": "जागायबाय: {{date}}",
+    "startsLabel": "जागायगोन: {{date}}",
+    "regularShift": "नेम बादि सिफ्ट",
+    "employerContact": "जायगा सोमोन्दो",
+    "viewDetails": "गुवारै",
+    "messagesBtn": "खौरां",
+    "callBtn": "फन"
+  },
+  "history": {
+    "emptyTitle": "दासिम फोजोबनाय खामानि जारिमिन गैया",
+    "emptySubtitle": "फोजोबनाय खामानिफोरा बेयाव थिसन जागोन।"
+  }
+}

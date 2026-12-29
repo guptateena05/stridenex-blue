@@ -37,9 +37,19 @@ import {
   hasValidGpsCoords,
   reverseGeocodeCoordinates,
 } from '@/utils/geolocation';
-import { TRANSLATIONS, TranslationShape } from '@/i18n/translations';
+import {
+  changeAppLanguage,
+  i18n,
+  initI18n,
+  isRtlLanguage,
+  isValidLanguage,
+  normalizeLanguage,
+  translateEmploymentStatus,
+  translateStatus,
+} from '@/localization';
 import { AppAlert } from '@/utils/appAlert';
 import {
+  clearLocalizedApiCaches,
   CREDENTIAL_KEYS,
   ListJobsParams,
   RegisterPayload,
@@ -97,21 +107,6 @@ const STORAGE_KEYS = {
   FCM_TOKEN: '@stridenex_blue_fcm_token',
 } as const;
 
-const VALID_LANGUAGES: readonly Language[] = [
-  'en',
-  'hi',
-  'mr',
-  'ta',
-  'gu',
-  'te',
-  'kn',
-  'bn',
-  'ml',
-  'ur',
-  'pa',
-  'bho',
-];
-
 export interface SaveProfileInput extends UpdateProfilePayload {
   profilePhotoFile?: FileUploadAsset;
   resumeFile?: FileUploadAsset;
@@ -124,7 +119,7 @@ interface AppContextValue {
   authTokenHeader: string | null;
   needsOnboarding: boolean;
   language: Language;
-  t: TranslationShape;
+  isRTL: boolean;
   userProfile: UserProfile;
   tradeCategories: TradeCategoryOption[];
   tradeCategoriesLoading: boolean;
@@ -321,34 +316,36 @@ function buildWorkItemsFromApi(
       (req.offered_pay_amount
         ? `₹${Math.round(Number(req.offered_pay_amount)).toLocaleString('en-IN')} ${req.pay_unit || ''}`.trim()
         : '—');
+    const shiftText = req.duration_text || i18n.t('work:current.regularShift');
+    const dateText =
+      prev?.stage === 'completed'
+        ? prev.dateLabelEn
+        : req.start_date
+        ? i18n.t(
+            isUpcoming
+              ? 'work:current.startsLabel'
+              : 'work:current.startedLabel',
+            { date: req.start_date },
+          )
+        : req.request_kind;
     derived.push({
       id,
       titleEn: req.role_title,
       titleHi: req.role_title,
-      companyEn: req.company_name || req.industry || 'Employer',
-      companyHi: req.company_name || req.industry || 'Employer',
+      companyEn: req.company_name || req.industry || i18n.t('jobs:success.companyFallback'),
+      companyHi: req.company_name || req.industry || i18n.t('jobs:success.companyFallback'),
       city: req.industry_city || '',
       areaEn: req.work_site || '',
       areaHi: req.work_site || '',
       category: 'helper',
       stage,
-      shiftTimeEn: req.duration_text || 'Regular Shift',
-      shiftTimeHi: req.duration_text || 'नियमित शिफ्ट',
-      dateLabelEn:
-        prev?.stage === 'completed'
-          ? prev.dateLabelEn
-          : req.start_date
-          ? `${isUpcoming ? 'Starts' : 'Started'} ${req.start_date}`
-          : req.request_kind,
-      dateLabelHi:
-        prev?.stage === 'completed'
-          ? prev.dateLabelHi
-          : req.start_date
-          ? `${isUpcoming ? 'शुरू' : 'प्रारंभ'}: ${req.start_date}`
-          : req.request_kind,
+      shiftTimeEn: shiftText,
+      shiftTimeHi: shiftText,
+      dateLabelEn: dateText,
+      dateLabelHi: dateText,
       payLabelEn: payDisplay,
       payLabelHi: payDisplay,
-      supervisorName: req.sent_by_name || req.company_name || 'Supervisor',
+      supervisorName: req.sent_by_name || req.company_name || i18n.t('work:current.supervisor'),
       supervisorPhone: '',
       checkedInToday: prev?.checkedInToday ?? false,
     });
@@ -368,6 +365,14 @@ function buildWorkItemsFromApi(
     const payLabel = app.expectedPay
       ? `₹${Math.round(app.expectedPay).toLocaleString('en-IN')}`
       : '—';
+    const hiredLabel = translateStatus('Hired');
+    const shiftText = i18n.t('work:current.regularShift');
+    const dateText =
+      prev?.stage === 'completed'
+        ? prev.dateLabelEn
+        : app.availableFrom
+        ? `${isUpcoming ? i18n.t('work:current.startsLabel', { date: app.availableFrom }) : `${hiredLabel} • ${app.availableFrom}`}`
+        : hiredLabel;
     derived.push({
       id,
       titleEn: app.jobTitle,
@@ -379,20 +384,10 @@ function buildWorkItemsFromApi(
       areaHi: app.jobLocation || '',
       category: 'helper',
       stage,
-      shiftTimeEn: 'Regular Shift',
-      shiftTimeHi: 'नियमित शिफ्ट',
-      dateLabelEn:
-        prev?.stage === 'completed'
-          ? prev.dateLabelEn
-          : app.availableFrom
-          ? `${isUpcoming ? 'Starts' : 'Hired'} • ${app.availableFrom}`
-          : 'Hired',
-      dateLabelHi:
-        prev?.stage === 'completed'
-          ? prev.dateLabelHi
-          : app.availableFrom
-          ? `${app.availableFrom}`
-          : 'चयनित',
+      shiftTimeEn: shiftText,
+      shiftTimeHi: shiftText,
+      dateLabelEn: dateText,
+      dateLabelHi: dateText,
       payLabelEn: payLabel,
       payLabelHi: payLabel,
       supervisorName: app.companyName,
@@ -411,6 +406,9 @@ function buildWorkItemsFromApi(
         : hist.employment_status === 'Currently Working'
         ? 'current'
         : 'completed';
+    const localizedEmploymentStatus = translateEmploymentStatus(
+      hist.employment_status,
+    );
     derived.push({
       id,
       titleEn: hist.role_title,
@@ -422,8 +420,8 @@ function buildWorkItemsFromApi(
       areaHi: hist.location || '',
       category: 'helper',
       stage,
-      shiftTimeEn: hist.employment_status,
-      shiftTimeHi: hist.employment_status,
+      shiftTimeEn: localizedEmploymentStatus,
+      shiftTimeHi: localizedEmploymentStatus,
       dateLabelEn: `${hist.start_date}${hist.end_date ? ` - ${hist.end_date}` : ''}`,
       dateLabelHi: `${hist.start_date}${hist.end_date ? ` - ${hist.end_date}` : ''}`,
       payLabelEn: hist.work_summary || '—',
@@ -605,12 +603,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         ]);
         const map = new Map<string, string | null>(pairs);
 
-        const storedLang = map.get(STORAGE_KEYS.LANGUAGE) as Language | null;
-        if (storedLang && VALID_LANGUAGES.includes(storedLang)) {
-          setLanguageState(storedLang);
-        }
+        const [{ language: initialLang, hasSelectedLanguage: langSelected }] =
+          await Promise.all([
+            initI18n(),
+          ]);
 
-        if (map.get(STORAGE_KEYS.LANG_SELECTED) === 'true') {
+        const storedLang = map.get(STORAGE_KEYS.LANGUAGE);
+        const resolvedLang = storedLang
+          ? normalizeLanguage(storedLang)
+          : initialLang;
+        setLanguageState(resolvedLang);
+
+        if (
+          map.get(STORAGE_KEYS.LANG_SELECTED) === 'true' ||
+          langSelected
+        ) {
           setHasSelectedLanguage(true);
         }
 
@@ -720,30 +727,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       .finally(() => setCitiesLoading(false));
   }, [loadTradeCategories]);
 
+  const refreshAfterLangChangeRef = useRef<() => void>(() => {});
+
   const setLanguage = useCallback(
     (lang: Language) => {
-      setLanguageState(lang);
-      persistItem(STORAGE_KEYS.LANGUAGE, lang);
+      const normalized = normalizeLanguage(lang);
+      setLanguageState(normalized);
+      changeAppLanguage(normalized)
+        .then(() => {
+          clearLocalizedApiCaches();
+          loadTradeCategories().catch(() => {});
+          getCities('', 20)
+            .then(list => setCities(list))
+            .catch(() => {});
+          if (isAuthenticated) {
+            refreshAfterLangChangeRef.current();
+          }
+        })
+        .catch(err => console.warn('Language switch error:', err));
       if (isAuthenticated) {
-        updateWorkerLanguage(lang).catch(err =>
+        updateWorkerLanguage(normalized).catch(err =>
           console.warn('Remote language sync skipped:', err),
         );
       }
     },
-    [isAuthenticated, persistItem],
+    [isAuthenticated, loadTradeCategories],
   );
 
   const confirmInitialLanguage = useCallback(
     (lang: Language) => {
-      setLanguageState(lang);
+      const normalized = normalizeLanguage(lang);
+      setLanguageState(normalized);
       setHasSelectedLanguage(true);
-      persistItem(STORAGE_KEYS.LANGUAGE, lang);
-      persistItem(STORAGE_KEYS.LANG_SELECTED, 'true');
+      changeAppLanguage(normalized, { persist: true, markSelected: true })
+        .then(() => {
+          clearLocalizedApiCaches();
+        })
+        .catch(err => console.warn('Initial language confirm error:', err));
       if (isAuthenticated) {
-        updateWorkerLanguage(lang).catch(() => {});
+        updateWorkerLanguage(normalized).catch(() => {});
       }
     },
-    [isAuthenticated, persistItem],
+    [isAuthenticated],
   );
 
   const openLanguagePicker = useCallback(() => {
@@ -811,9 +836,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setUserProfile(initialProfile);
       persistItem(STORAGE_KEYS.PROFILE, initialProfile);
 
-      if (auth.preferred_language && VALID_LANGUAGES.includes(auth.preferred_language)) {
-        setLanguageState(auth.preferred_language);
-        persistItem(STORAGE_KEYS.LANGUAGE, auth.preferred_language);
+      if (auth.preferred_language && isValidLanguage(auth.preferred_language)) {
+        const normalized = normalizeLanguage(auth.preferred_language);
+        setLanguageState(normalized);
+        changeAppLanguage(normalized, { persist: true, markSelected: true }).catch(
+          () => {},
+        );
       }
 
       setNeedsOnboarding(false);
@@ -964,6 +992,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     },
     [syncSavedIdsFromListings],
   );
+
+  refreshAfterLangChangeRef.current = () => {
+    refreshDashboard().catch(() => {});
+    refreshJobs({ limit: 20, offset: 0 }).catch(() => {});
+    refreshRecommendedJobs().catch(() => {});
+  };
 
   const refreshSavedJobs = useCallback(
     async (options?: {
@@ -1211,6 +1245,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [
     hydrated,
     isAuthenticated,
+    language,
     directRequests,
     applications,
     userProfile.workHistory,
@@ -1418,14 +1453,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         applySavedState(prevSaved);
         console.warn('Could not toggle saved job:', err);
         AppAlert.alert(
-          TRANSLATIONS[language].savedJobs.title,
+          i18n.t('jobs:savedJobs.title'),
           err instanceof Error
             ? err.message
-            : 'Could not update saved job. Please try again.',
+            : i18n.t('jobs:savedJobs.saveFailed'),
         );
       }
     },
-    [jobs, language, persistItem, recommendedJobs, savedJobIds],
+    [jobs, persistItem, recommendedJobs, savedJobIds],
   );
 
   const isJobSaved = useCallback(
@@ -1754,7 +1789,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       authTokenHeader,
       needsOnboarding,
       language,
-      t: TRANSLATIONS[language] || TRANSLATIONS.en,
+      isRTL: isRtlLanguage(language),
       userProfile,
       tradeCategories,
       tradeCategoriesLoading,

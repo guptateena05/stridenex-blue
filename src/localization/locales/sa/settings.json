@@ -1,0 +1,41 @@
+{
+  "title": "व्यवस्था",
+  "languageSection": {
+    "title": "ऐपभाषा",
+    "subtitle": "सर्वे विकल्पाः बटन् च तत्क्षणं परिवर्तन्ते",
+    "currentLabel": "चिता भाषा",
+    "changeBtn": "भाषां परिवर्तयत"
+  },
+  "languagePicker": {
+    "badge": "२२ भारतीयाः भाषाः + आङ्ग्लम्",
+    "firstLaunchTitle": "स्वकीयां भाषां चिनुत",
+    "firstLaunchSubtitle": "पठितुं सुलभां भाषां चिनुत। परिचयात् कदापि परिवर्तयितुं शक्यते।",
+    "modalTitle": "भाषां चिनुत",
+    "searchPh": "भाषाम् अन्विष्यत (संस्कृतम्, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} समर्थिताः भाषाः",
+    "selectedBadge": "चिता",
+    "continueBtn": "{{language}} भाषायां गच्छत",
+    "noteText": "सर्वाः २२ मान्यताप्राप्ताः भारतीयाः भाषाः आङ्ग्लं च समर्थितम्।"
+  },
+  "preferences": {
+    "title": "रुचयः सूचनाश्च",
+    "pushTitle": "वृत्तिप्रस्तावसूचनाः",
+    "pushSubtitle": "आवेदनेषु प्रत्यक्षप्रस्तावेषु च तत्क्षणसूचनां लभत",
+    "locationTitle": "स्थानं यात्रासीमा च",
+    "locationSubtitle": "{{mode}} • अधिकतमं {{km}} कि.मी.",
+    "manageLocationBtn": "परिचये परिवर्तयत",
+    "jobAlerts": "सत्वरपालिः दैनिककार्यसूचनाश्च",
+    "preferredCity": "इष्टं कार्यनगरम्"
+  },
+  "security": {
+    "title": "लेखा सुरक्षा च",
+    "updateEmailBtn": "ईमेल नवीकुरुत",
+    "emailLabel": "ईमेलसंकेतः",
+    "changePasswordBtn": "कूटशब्दं परिवर्तयत"
+  },
+  "about": {
+    "title": "ऐपसूचना",
+    "versionLabel": "संस्करणम्",
+    "supportBtn": "सहाय्येन सम्पर्कं कुरुत"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "Electrician",
+    "plumber": "Plumber",
+    "driver": "Driver",
+    "construction": "Construction",
+    "delivery": "Delivery & Logistics",
+    "security": "Security & Safety",
+    "factory": "Factory & CNC",
+    "housekeeping": "Housekeeping",
+    "painter": "Painter",
+    "helper": "Helper",
+    "welder": "Welder",
+    "carpenter": "Carpenter",
+    "fitter": "Fitter & Assembly",
+    "hvac": "HVAC Technician",
+    "maintenance": "Maintenance",
+    "warehouse": "Warehouse & Packing",
+    "quality": "Quality Inspector",
+    "crane": "Crane & Heavy Operator"
+  },
+  "tradeCodes": {
+    "CIVL": "Civil & Carpenter",
+    "DRVR": "Commercial Driver",
+    "CRNE": "Crane & Heavy Operator",
+    "ELEC": "Electrician",
+    "FITR": "Fitter & Assembly",
+    "HELP": "Site Helper",
+    "HVAC": "HVAC Technician",
+    "LOGI": "Delivery & Logistics",
+    "MNTN": "Maintenance Technician",
+    "CNC": "CNC & Factory Operator",
+    "PLMB": "Plumber",
+    "QUAL": "Quality Inspector",
+    "SAFE": "Safety & Security",
+    "WHSE": "Warehouse & Packing",
+    "WELD": "Welder"
+  },
+  "statuses": {
+    "Applied": "Applied",
+    "Submitted": "Submitted",
+    "Under Review": "Under Review",
+    "Shortlisted": "Shortlisted",
+    "Interview": "Interview",
+    "Interview Scheduled": "Interview Scheduled",
+    "Selected": "Selected",
+    "Hired": "Hired",
+    "Offered": "Offered",
+    "Rejected": "Rejected",
+    "Withdrawn": "Withdrawn",
+    "Pending": "Pending",
+    "Accepted": "Accepted",
+    "Declined": "Declined",
+    "Site Trial / Call": "Site Trial / Call",
+    "Offer": "Offer"
+  },
+  "directRequestStatuses": {
+    "Sent": "New Offer",
+    "Pending": "Pending",
+    "Accepted": "Accepted",
+    "Declined": "Declined",
+    "Expired": "Expired",
+    "Cancelled": "Cancelled",
+    "Completed": "Completed"
+  },
+  "workStages": {
+    "Applied": "Applied",
+    "Shortlisted": "Shortlisted",
+    "Selected": "Selected",
+    "Offered": "Offered",
+    "Accepted": "Accepted",
+    "Working": "Working",
+    "Completed": "Completed"
+  },
+  "shifts": {
+    "Day Shift": "Day Shift",
+    "Night Shift": "Night Shift",
+    "Rotational Shift": "Rotational Shift",
+    "day": "Day Shift",
+    "night": "Night Shift",
+    "rotational": "Rotational Shift",
+    "flexible": "Flexible Shift"
+  },
+  "availability": {
+    "Immediately Available": "Immediately Available",
+    "Within 7 Days": "Within 7 Days",
+    "Within 15 Days": "Within 15 Days",
+    "Within 30 Days": "Within 30 Days",
+    "Not Available": "Not Available"
+  },
+  "payUnits": {
+    "Per Month": "Per Month",
+    "Per Day": "Per Day",
+    "Per Hour": "Per Hour",
+    "Per Week": "Per Week"
+  },
+  "docVerification": {
+    "Unverified": "Unverified",
+    "Pending": "Pending",
+    "Pending Review": "Pending Review",
+    "Verified": "Verified",
+    "Rejected": "Rejected"
+  },
+  "docTypes": {
+    "ID Proof": "ID Proof",
+    "ITI Certificate": "ITI Certificate",
+    "Police Verification": "Police Verification",
+    "Driving / Forklift License": "Driving / Forklift License",
+    "Other": "Other"
+  },
+  "proficiency": {
+    "Beginner": "Beginner",
+    "Intermediate": "Intermediate",
+    "Expert": "Expert"
+  },
+  "employmentStatus": {
+    "Currently Working": "Currently Working",
+    "Past Job": "Past Job"
+  },
+  "ticketPriority": {
+    "Low": "Low",
+    "Medium": "Medium",
+    "High": "High",
+    "Urgent": "Urgent"
+  },
+  "ticketStatus": {
+    "Open": "Open",
+    "In Progress": "In Progress",
+    "Resolved": "Resolved",
+    "Closed": "Closed"
+  }
+}

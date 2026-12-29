@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "ইলেকট্রিশিয়ান",
+    "plumber": "প্লাম্বার",
+    "driver": "ড্রাইভার",
+    "construction": "নির্মাণ কর্মী",
+    "delivery": "ডেলিভারি ও লজিস্টিক্স",
+    "security": "নিরাপত্তা কর্মী",
+    "factory": "ফ্যাক্টরি ও CNC",
+    "housekeeping": "হাউসকিপিং",
+    "painter": "পেইন্টার",
+    "helper": "হেল্পার",
+    "welder": "ওয়েল্ডার",
+    "carpenter": "কাঠমিস্ত্রি",
+    "fitter": "ফিটার ও অ্যাসেম্বলি",
+    "hvac": "HVAC টেকনিশিয়ান",
+    "maintenance": "রক্ষণাবেক্ষণ কর্মী",
+    "warehouse": "গুদাম ও প্যাকিং",
+    "quality": "কোয়ালিটি ইন্সপেক্টর",
+    "crane": "ক্রেন ও হেভি অপারেটর"
+  },
+  "tradeCodes": {
+    "CIVL": "সিভিল ও কাঠমিস্ত্রি",
+    "DRVR": "বাণিজ্যিক ড্রাইভার",
+    "CRNE": "ক্রেন ও হেভি অপারেটর",
+    "ELEC": "ইলেকট্রিশিয়ান",
+    "FITR": "ফিটার ও অ্যাসেম্বলি",
+    "HELP": "সাইট হেল্পার",
+    "HVAC": "HVAC টেকনিশিয়ান",
+    "LOGI": "ডেলিভারি ও লজিস্টিক্স",
+    "MNTN": "মেইনটেন্যান্স টেকনিশিয়ান",
+    "CNC": "CNC ও ফ্যাক্টরি অপারেটর",
+    "PLMB": "প্লাম্বার",
+    "QUAL": "কোয়ালিটি ইন্সপেক্টর",
+    "SAFE": "নিরাপত্তা ও সেফটি",
+    "WHSE": "ওয়্যারহাউস ও প্যাকিং",
+    "WELD": "ওয়েল্ডার"
+  },
+  "statuses": {
+    "Applied": "আবেদিত",
+    "Submitted": "জমা দেওয়া",
+    "Under Review": "পর্যালোচনাধীন",
+    "Shortlisted": "শর্টলিস্টেড",
+    "Interview": "ইন্টারভিউ",
+    "Interview Scheduled": "ইন্টারভিউ নির্ধারিত",
+    "Selected": "নির্বাচিত",
+    "Hired": "নিয়োগপ্রাপ্ত",
+    "Offered": "অফার প্রাপ্ত",
+    "Rejected": "প্রত্যাখ্যাত",
+    "Withdrawn": "প্রত্যাহৃত",
+    "Pending": "অপেক্ষমাণ",
+    "Accepted": "গৃহীত",
+    "Declined": "প্রত্যাখ্যাত",
+    "Site Trial / Call": "সাইট ট্রায়াল / কল",
+    "Offer": "অফার"
+  },
+  "directRequestStatuses": {
+    "Sent": "নতুন অফার",
+    "Pending": "অপেক্ষমাণ",
+    "Accepted": "গৃহীত",
+    "Declined": "প্রত্যাখ্যাত",
+    "Expired": "মেয়াদোত্তীর্ণ",
+    "Cancelled": "বাতিল",
+    "Completed": "সম্পন্ন"
+  },
+  "workStages": {
+    "Applied": "আবেদিত",
+    "Shortlisted": "শর্টলিস্টেড",
+    "Selected": "নির্বাচিত",
+    "Offered": "অফার প্রাপ্ত",
+    "Accepted": "গৃহীত",
+    "Working": "কর্মরত",
+    "Completed": "সম্পন্ন"
+  },
+  "shifts": {
+    "Day Shift": "দিনের শিফট",
+    "Night Shift": "রাতের শিফট",
+    "Rotational Shift": "রোটেশনাল শিফট",
+    "day": "দিনের শিফট",
+    "night": "রাতের শিফট",
+    "rotational": "রোটেশনাল শিফট",
+    "flexible": "নমনীয় শিফট"
+  },
+  "availability": {
+    "Immediately Available": "এখনই উপলব্ধ",
+    "Within 7 Days": "৭ দিনের মধ্যে",
+    "Within 15 Days": "১৫ দিনের মধ্যে",
+    "Within 30 Days": "৩০ দিনের মধ্যে",
+    "Not Available": "উপলব্ধ নয়"
+  },
+  "payUnits": {
+    "Per Month": "প্রতি মাস",
+    "Per Day": "প্রতি দিন",
+    "Per Hour": "প্রতি ঘণ্টা",
+    "Per Week": "প্রতি সপ্তাহ"
+  },
+  "docVerification": {
+    "Unverified": "অযাচাইকৃত",
+    "Pending": "অপেক্ষমাণ",
+    "Pending Review": "পর্যালোচনাধীন",
+    "Verified": "যাচাইকৃত",
+    "Rejected": "প্রত্যাখ্যাত"
+  },
+  "docTypes": {
+    "ID Proof": "পরিচয়পত্র (ID)",
+    "ITI Certificate": "ITI সনদপত্র",
+    "Police Verification": "পুলিশ ভেরিফিকেশন",
+    "Driving / Forklift License": "ড্রাইভিং / ফর্কলিফ্ট লাইসেন্স",
+    "Other": "অন্যান্য"
+  },
+  "proficiency": {
+    "Beginner": "প্রাথমিক",
+    "Intermediate": "মাঝারি",
+    "Expert": "দক্ষ"
+  },
+  "employmentStatus": {
+    "Currently Working": "বর্তমানে কর্মরত",
+    "Past Job": "পূর্ববর্তী চাকরি"
+  },
+  "ticketPriority": {
+    "Low": "কম",
+    "Medium": "মাঝারি",
+    "High": "উচ্চ",
+    "Urgent": "জরুরি"
+  },
+  "ticketStatus": {
+    "Open": "খোলা",
+    "In Progress": "চলমান",
+    "Resolved": "সমাধানকৃত",
+    "Closed": "বন্ধ"
+  }
+}

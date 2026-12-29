@@ -1,0 +1,53 @@
+{
+  "title": "मेरो काम",
+  "subtitle": "प्रत्यक्ष अफर, चलिरहेको काम र इतिहास",
+  "tabs": {
+    "offers": "प्रत्यक्ष अफर",
+    "current": "हालको काम",
+    "history": "कामको इतिहास",
+    "upcoming": "आगामी"
+  },
+  "offers": {
+    "emptyTitle": "अझै प्रत्यक्ष अफर छैन",
+    "emptySubtitle": "तपाईंको प्रोफाइल मन पराउने रोजगारदाताले यहाँ प्रत्यक्ष कामको अफर पठाउन सक्छन्।",
+    "workSite": "कार्यस्थल",
+    "reportingInfo": "रिपोर्टिङ विवरण",
+    "supervisorNote": "रोजगारदाताको सन्देश",
+    "offeredPay": "प्रस्तावित तलब",
+    "receivedOn": "प्राप्त: {{date}}",
+    "startDate": "सुरु मिति",
+    "expiresOn": "म्याद: {{date}}",
+    "acceptBtn": "अफर स्वीकार गर्नुहोस्",
+    "declineBtn": "अस्वीकार गर्नुहोस्",
+    "messagesBtn": "रोजगारदातासँग च्याट",
+    "callBtn": "कल गर्नुहोस्",
+    "acceptConfirmTitle": "अफर स्वीकार गर्ने?",
+    "acceptConfirmMsg": "{{company}} मा {{title}} स्वीकार गर्न पुष्टि गर्नुहोस्।",
+    "declineConfirmTitle": "अफर अस्वीकार गर्ने?",
+    "declineConfirmMsg": "के तपाईं {{company}} को यो अफर अस्वीकार गर्न चाहनुहुन्छ?",
+    "acceptedMsg": "कामको अफर स्वीकार गरियो!",
+    "declinedMsg": "कामको अफर अस्वीकार गरियो।",
+    "actionFailed": "स्थिति अपडेट हुन सकेन। पुनः प्रयास गर्नुहोस्।",
+    "loadMoreBtn": "थप अफर हेर्नुहोस्"
+  },
+  "current": {
+    "emptyTitle": "कुनै सक्रिय काम छैन",
+    "emptySubtitle": "स्वीकृत अफर र पाएका कामहरू यहाँ देखिनेछन्।",
+    "emptyStage": "यस चरणमा कुनै काम छैन।",
+    "payRate": "तलब दर",
+    "shiftTime": "सिफ्ट समय",
+    "supervisor": "सुपरभाइजर",
+    "completedBadge": "पूरा भयो",
+    "startedLabel": "सुरु: {{date}}",
+    "startsLabel": "सुरु हुनेछ: {{date}}",
+    "regularShift": "नियमित सिफ्ट",
+    "employerContact": "साइट सम्पर्क",
+    "viewDetails": "विवरण",
+    "messagesBtn": "सन्देश",
+    "callBtn": "कल"
+  },
+  "history": {
+    "emptyTitle": "अहिलेसम्म पूरा भएको कामको इतिहास छैन",
+    "emptySubtitle": "पूरा भएका कामहरू यहाँ राखिनेछन्।"
+  }
+}

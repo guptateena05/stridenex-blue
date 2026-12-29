@@ -1,0 +1,41 @@
+{
+  "title": "ᱥᱮᱴᱤᱝ",
+  "languageSection": {
+    "title": "ᱮᱯ ᱯᱟᱹᱨᱥᱤ",
+    "subtitle": "ᱡᱚᱛᱚ ᱢᱮᱱᱩ ᱟᱨ ᱵᱚᱴᱚᱱ ᱞᱚᱜᱚᱱ ᱵᱚᱫᱚᱞᱚᱜᱼᱟ",
+    "currentLabel": "ᱵᱟᱪᱷᱟᱣ ᱯᱟᱹᱨᱥᱤ",
+    "changeBtn": "ᱯᱟᱹᱨᱥᱤ ᱵᱚᱫᱚᱞ ᱢᱮ"
+  },
+  "languagePicker": {
+    "badge": "᱒᱒ ᱥᱤᱧᱚᱛᱤᱭᱟᱹ ᱯᱟᱹᱨᱥᱤ + ᱤᱝᱞᱤᱥ",
+    "firstLaunchTitle": "ᱟᱢᱟᱜ ᱯᱟᱹᱨᱥᱤ ᱵᱟᱪᱷᱟᱣ ᱢᱮ",
+    "firstLaunchSubtitle": "ᱯᱟᱲᱦᱟᱣ ᱨᱮ ᱟᱞᱜᱟ ᱵᱩᱡᱷᱟᱹᱣᱜ ᱯᱟᱹᱨᱥᱤ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾ ᱯᱨᱳᱯᱷᱟᱭᱤᱞ ᱠᱷᱚᱱ ᱡᱟᱦᱟᱸ ᱛᱤᱥ ᱜᱮ ᱵᱚᱫᱚᱞ ᱫᱟᱲᱮᱭᱟᱢᱟ᱾",
+    "modalTitle": "ᱯᱟᱹᱨᱥᱤ ᱵᱟᱪᱷᱟᱣ ᱢᱮ",
+    "searchPh": "ᱯᱟᱹᱨᱥᱤ ᱥᱮᱸᱫᱽᱨᱟᱭ ᱢᱮ (ᱥᱟᱱᱛᱟᱲᱤ, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} ᱥᱟᱯᱳᱨᱴ ᱯᱟᱹᱨᱥᱤ",
+    "selectedBadge": "ᱵᱟᱪᱷᱟᱣ ᱮᱱᱟ",
+    "continueBtn": "{{language}} ᱛᱮ ᱞᱟᱦᱟᱜ ᱢᱮ",
+    "noteText": "ᱡᱚᱛᱚ ᱒᱒ ᱢᱟᱹᱱ ᱟᱠᱟᱱ ᱥᱤᱧᱚᱛᱤᱭᱟᱹ ᱯᱟᱹᱨᱥᱤ ᱟᱨ ᱤᱝᱞᱤᱥ ᱥᱟᱯᱳᱨᱴ ᱢᱮᱱᱟᱜᱼᱟ᱾"
+  },
+  "preferences": {
+    "title": "ᱠᱩᱥᱤ ᱟᱨ ᱮᱞᱟᱨᱴ",
+    "pushTitle": "ᱠᱟᱹᱢᱤ ᱟᱨ ᱚᱯᱷᱟᱨ ᱠᱷᱚᱵᱚᱨ",
+    "pushSubtitle": "ᱟᱨᱡᱤ ᱟᱨ ᱥᱚᱡᱷᱮ ᱚᱯᱷᱟᱨ ᱨᱮ ᱞᱚᱜᱚᱱ ᱟᱯᱰᱮᱴ ᱧᱟᱢ ᱢᱮ",
+    "locationTitle": "ᱴᱷᱟᱶ ᱟᱨ ᱥᱮᱱᱚᱜ ᱥᱟᱺᱜᱤᱧ",
+    "locationSubtitle": "{{mode}} • ᱡᱟᱹᱥᱛᱤ {{km}} ᱠᱤ.ᱢᱤ.",
+    "manageLocationBtn": "ᱯᱨᱳᱯᱷᱟᱭᱤᱞ ᱨᱮ ᱵᱚᱫᱚᱞ ᱢᱮ",
+    "jobAlerts": "ᱞᱚᱜᱚᱱ ᱥᱤᱯᱷᱴ ᱟᱨ ᱫᱤᱱᱟᱹᱢ ᱠᱟᱹᱢᱤ ᱥᱚᱸᱵᱟᱫᱽ",
+    "preferredCity": "ᱠᱩᱥᱤᱭᱟᱜ ᱠᱟᱹᱢᱤ ᱥᱚᱦᱚᱨ"
+  },
+  "security": {
+    "title": "ᱮᱠᱟᱣᱩᱱᱴ ᱟᱨ ᱥᱩᱨᱟᱹᱠᱷᱟᱹ",
+    "updateEmailBtn": "ᱤᱢᱮᱞ ᱟᱯᱰᱮᱴ ᱢᱮ",
+    "emailLabel": "ᱤᱢᱮᱞ ᱴᱷᱤᱠᱟᱹᱱᱟ",
+    "changePasswordBtn": "ᱯᱟᱥᱣᱟᱨᱰ ᱵᱚᱫᱚᱞ ᱢᱮ"
+  },
+  "about": {
+    "title": "ᱮᱯ ᱠᱷᱚᱵᱚᱨ",
+    "versionLabel": "ᱵᱷᱟᱨᱥᱚᱱ",
+    "supportBtn": "ᱜᱚᱲᱚ ᱥᱟᱶ ᱥᱟᱹᱜᱟᱹᱭ ᱢᱮ"
+  }
+}

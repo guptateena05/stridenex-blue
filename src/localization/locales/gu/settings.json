@@ -1,0 +1,41 @@
+{
+  "title": "સેટિંગ્સ",
+  "languageSection": {
+    "title": "ઍપની ભાષા",
+    "subtitle": "બધા મેનૂ અને બટનો તરત બદલાય છે",
+    "currentLabel": "પસંદ કરેલી ભાષા",
+    "changeBtn": "ભાષા બદલો"
+  },
+  "languagePicker": {
+    "badge": "૨૨ ભારતીય ભાષાઓ + અંગ્રેજી",
+    "firstLaunchTitle": "તમારી ભાષા પસંદ કરો",
+    "firstLaunchSubtitle": "તમને વાંચવામાં સરળ લાગે તે ભાષા પસંદ કરો. તમે પ્રોફાઇલમાંથી ગમે ત્યારે બદલી શકો છો.",
+    "modalTitle": "ભાષા પસંદ કરો",
+    "searchPh": "ભાષા શોધો (ગુજરાતી, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} સમર્થિત ભાષાઓ",
+    "selectedBadge": "પસંદ કરેલ",
+    "continueBtn": "{{language}} માં આગળ વધો",
+    "noteText": "બધી ૨૨ માન્ય ભારતીય ભાષાઓ અને અંગ્રેજી સમર્થિત."
+  },
+  "preferences": {
+    "title": "પસંદગીઓ અને સૂચનાઓ",
+    "pushTitle": "નોકરી અને ઓફર સૂચનાઓ",
+    "pushSubtitle": "અરજીઓ અને સીધી ઓફર્સ પર તરત અપડેટ મેળવો",
+    "locationTitle": "સ્થળ અને મુસાફરી અંતર",
+    "locationSubtitle": "{{mode}} • મહત્તમ {{km}} કિમી",
+    "manageLocationBtn": "પ્રોફાઇલમાં બદલો",
+    "jobAlerts": "તાત્કાલિક શિફ્ટ અને દૈનિક નોકરી એલર્ટ",
+    "preferredCity": "પસંદગીનું કાર્ય શહેર"
+  },
+  "security": {
+    "title": "ખાતું અને સુરક્ષા",
+    "updateEmailBtn": "ઇમેઇલ સરનામું અપડેટ કરો",
+    "emailLabel": "ઇમેઇલ સરનામું",
+    "changePasswordBtn": "પાસવર્ડ બદલો"
+  },
+  "about": {
+    "title": "ઍપ માહિતી",
+    "versionLabel": "સંસ્કરણ",
+    "supportBtn": "સહાય સંપર્ક"
+  }
+}

@@ -1,5 +1,6 @@
 import Geolocation from '@react-native-community/geolocation';
 import { PermissionsAndroid, Platform } from 'react-native';
+import i18n from '@/localization/i18n';
 
 export interface DetectedCoords {
   latitude: number;
@@ -58,7 +59,12 @@ function getPositionPromise(enableHighAccuracy: boolean): Promise<DetectedCoords
         });
       },
       err => {
-        reject(new Error(err?.message || 'Unable to detect GPS location.'));
+        const msg = err?.message || '';
+        if (err?.code === 3 || msg.toLowerCase().includes('timeout')) {
+          reject(new Error(i18n.t('common:errors.locationTimeout')));
+          return;
+        }
+        reject(new Error(msg || i18n.t('common:errors.locationUnavailable')));
       },
       {
         enableHighAccuracy,
@@ -72,9 +78,7 @@ function getPositionPromise(enableHighAccuracy: boolean): Promise<DetectedCoords
 export async function detectCurrentCoordinates(): Promise<DetectedCoords> {
   const granted = await ensureLocationPermission();
   if (!granted) {
-    throw new Error(
-      'Location permission denied. Please enable location access in Settings or select city manually.',
-    );
+    throw new Error(i18n.t('common:errors.locationPermissionDenied'));
   }
 
   if (Platform.OS === 'android') {
@@ -108,13 +112,11 @@ export async function detectCurrentCoordinates(): Promise<DetectedCoords> {
         (fallbackErr instanceof Error ? fallbackErr.message : '') ||
         (primaryErr instanceof Error ? primaryErr.message : '');
       if (rawMsg.toLowerCase().includes('no location provider available')) {
-        throw new Error(
-          'Please turn on Location (GPS) in your phone settings and try again.',
-        );
+        throw new Error(i18n.t('common:errors.locationUnavailable'));
       }
       throw fallbackErr instanceof Error
         ? fallbackErr
-        : new Error(rawMsg || 'Could not detect location.');
+        : new Error(rawMsg || i18n.t('common:errors.locationUnavailable'));
     }
   }
 }

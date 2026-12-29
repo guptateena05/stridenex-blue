@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "नमस्कार",
+  "greeting": "नमस्कार, {{name}}",
+  "greetingGuest": "नमस्कार!",
+  "readyToWork": "अज्ज कम्म तुप्पने लेई तैयार",
+  "subtitle": "अपने नेड़ै तसदीकशुदा ब्लू-कॉलर नौकरियां तुप्पो",
+  "searchBarPh": "इलेक्ट्रिशियन, ड्राइवर, वेल्डर नौकरियां तुप्पो...",
+  "locationBannerGps": "GPS सक्रिय • {{km}} कि.मी. दे अंदर",
+  "locationBannerCity": "{{city}} • {{km}} कि.मी. दे अंदर",
+  "locationUpdate": "बदलो",
+  "quickStats": {
+    "matchingJobs": "मिलदियां नौकरियां",
+    "applied": "अरजियां",
+    "saved": "सहेजियां",
+    "pendingOffers": "बकाया ऑफर",
+    "unreadAlerts": "अनपढ़े अलर्ट"
+  },
+  "quickActions": {
+    "title": "तुरंत विकल्प",
+    "findJobs": "नौकरियां तुप्पो",
+    "savedJobs": "सहेजियां नौकरियां",
+    "myApps": "मेरियां अरजियां",
+    "myWork": "मेरा कम्म",
+    "profile": "मेरी प्रोफाइल",
+    "help": "मदत"
+  },
+  "sections": {
+    "categories": "कम्म दियां श्रेणियां",
+    "seeAll": "सब दिक्खो",
+    "nearbyJobs": "नेड़ै दियां नौकरियां",
+    "nearbySubtitle": "तुंदे थ्हार शा {{km}} कि.मी. अंदर नौकरियां",
+    "recommended": "तुंदे लेई सिफ़ारश",
+    "recommendedSubtitle": "तुंदे कम्म ते हुनर मताबक",
+    "recentJobs": "नवियां भरतियां",
+    "recentNotifications": "हाल दियां सूचनां"
+  },
+  "empty": {
+    "noNearby": "{{km}} कि.मी. अंदर कोई नौकरी नेईं मिली। प्रोफाइल च दूरी बधाओ जां सब नौकरियां दिक्खो।",
+    "noRecommended": "ठीक सुझावां लेई प्रोफाइल च अपना कम्म ते हुनर जोड़ो।",
+    "browseAllBtn": "सब नौकरियां दिक्खो"
+  },
+  "badges": {
+    "withinKm": "{{km}} कि.मी. दूर",
+    "verifiedEmployer": "तसदीकशुदा"
+  }
+}

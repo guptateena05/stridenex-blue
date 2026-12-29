@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft } from 'lucide-react-native';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { colors, spacing, typography } from '@/theme';
@@ -21,6 +22,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   showLanguageToggle = true,
   variant = 'white',
 }) => {
+  const { t } = useTranslation('common');
   const isBlue = variant === 'blue';
 
   return (
@@ -34,7 +36,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
               isBlue ? styles.backBtnBlue : styles.backBtnWhite,
             ]}
             activeOpacity={0.75}
-            accessibilityLabel="Back"
+            accessibilityLabel={t('actions.back')}
           >
             <ChevronLeft
               size={22}

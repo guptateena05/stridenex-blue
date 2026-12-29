@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "ఎలక్ట్రీషియన్",
+    "plumber": "ప్లంబర్",
+    "driver": "డ్రైవర్",
+    "construction": "నిర్మాణ కార్మికుడు",
+    "delivery": "డెలివరీ & లాజిస్టిక్స్",
+    "security": "సెక్యూరిటీ గార్డ్",
+    "factory": "ఫ్యాక్టరీ & CNC",
+    "housekeeping": "హౌస్‌కీపింగ్",
+    "painter": "పెయింటర్",
+    "helper": "హెల్పర్",
+    "welder": "వెల్డర్",
+    "carpenter": "వడ్రంగి",
+    "fitter": "ఫిట్టర్ & అసెంబ్లీ",
+    "hvac": "HVAC టెక్నీషియన్",
+    "maintenance": "నిర్వహణ కార్మికుడు",
+    "warehouse": "గోదాము & ప్యాకింగ్",
+    "quality": "క్వాలిటీ ఇన్‌స్పెక్టర్",
+    "crane": "క్రేన్ & హెవీ ఆపరేటర్"
+  },
+  "tradeCodes": {
+    "CIVL": "సివిల్ & వడ్రంగి",
+    "DRVR": "కమర్షియల్ డ్రైవర్",
+    "CRNE": "క్రేన్ ఆపరేటర్",
+    "ELEC": "ఎలక్ట్రీషియన్",
+    "FITR": "ఫిట్టర్ & అసెంబ్లీ",
+    "HELP": "సైట్ హెల్పర్",
+    "HVAC": "HVAC టెక్నీషియన్",
+    "LOGI": "డెలివరీ & లాజిస్టిక్స్",
+    "MNTN": "మెయింటెనెన్స్ టెక్నీషియన్",
+    "CNC": "CNC & ఫ్యాక్టరీ ఆపరేటర్",
+    "PLMB": "ప్లంబర్",
+    "QUAL": "క్వాలిటీ ఇన్‌స్పెక్టర్",
+    "SAFE": "సెక్యూరిటీ & సేఫ్టీ",
+    "WHSE": "వేర్‌హౌస్ & ప్యాకింగ్",
+    "WELD": "వెల్డర్"
+  },
+  "statuses": {
+    "Applied": "దరఖాస్తు చేసింది",
+    "Submitted": "సమర్పించింది",
+    "Under Review": "పరిశీలనలో",
+    "Shortlisted": "షార్ట్‌లిస్ట్",
+    "Interview": "ఇంటర్వ్యూ",
+    "Interview Scheduled": "ఇంటర్వ్యూ ఖరారైంది",
+    "Selected": "ఎంపికైంది",
+    "Hired": "నియమితులయ్యారు",
+    "Offered": "ఆఫర్ వచ్చింది",
+    "Rejected": "తిరస్కరించబడింది",
+    "Withdrawn": "ఉపసంహరించబడింది",
+    "Pending": "పెండింగ్",
+    "Accepted": "అంగీకరించబడింది",
+    "Declined": "నిరాకరించబడింది",
+    "Site Trial / Call": "సైట్ ట్రయల్ / కాల్",
+    "Offer": "ఆఫర్"
+  },
+  "directRequestStatuses": {
+    "Sent": "కొత్త ఆఫర్",
+    "Pending": "పెండింగ్",
+    "Accepted": "అంగీకరించింది",
+    "Declined": "తిరస్కరించింది",
+    "Expired": "గడువు ముగిసింది",
+    "Cancelled": "రద్దు",
+    "Completed": "పూర్తయింది"
+  },
+  "workStages": {
+    "Applied": "దరఖాస్తు",
+    "Shortlisted": "షార్ట్‌లిస్ట్",
+    "Selected": "ఎంపిక",
+    "Offered": "ఆఫర్",
+    "Accepted": "అంగీకారం",
+    "Working": "పనిలో",
+    "Completed": "పూర్తయింది"
+  },
+  "shifts": {
+    "Day Shift": "పగటి షిఫ్ట్",
+    "Night Shift": "రాత్రి షిఫ్ట్",
+    "Rotational Shift": "రొటేషనల్ షిఫ్ట్",
+    "day": "పగటి షిఫ్ట్",
+    "night": "రాత్రి షిఫ్ట్",
+    "rotational": "రొటేషనల్ షిఫ్ట్",
+    "flexible": "ఫ్లెక్సిబుల్ షిఫ్ట్"
+  },
+  "availability": {
+    "Immediately Available": "వెంటనే సిద్ధం",
+    "Within 7 Days": "7 రోజుల్లో",
+    "Within 15 Days": "15 రోజుల్లో",
+    "Within 30 Days": "30 రోజుల్లో",
+    "Not Available": "అందుబాటులో లేదు"
+  },
+  "payUnits": {
+    "Per Month": "నెలకు",
+    "Per Day": "రోజుకు",
+    "Per Hour": "గంటకు",
+    "Per Week": "వారానికి"
+  },
+  "docVerification": {
+    "Unverified": "ధృవీకరించబడలేదు",
+    "Pending": "పెండింగ్",
+    "Pending Review": "పరిశీలనలో",
+    "Verified": "ధృవీకరించబడింది",
+    "Rejected": "తిరస్కరించబడింది"
+  },
+  "docTypes": {
+    "ID Proof": "గుర్తింపు కార్డు (ID)",
+    "ITI Certificate": "ITI సర్టిఫికేట్",
+    "Police Verification": "పోలీసు ధృవీకరణ",
+    "Driving / Forklift License": "డ్రైవింగ్ / ఫోర్క్‌లిఫ్ట్ లైసెన్స్",
+    "Other": "ఇతరం"
+  },
+  "proficiency": {
+    "Beginner": "ప్రారంభ స్థాయి",
+    "Intermediate": "మధ్యస్థం",
+    "Expert": "నిపుణుడు"
+  },
+  "employmentStatus": {
+    "Currently Working": "ప్రస్తుతం పనిచేస్తున్నారు",
+    "Past Job": "గత ఉద్యోగం"
+  },
+  "ticketPriority": {
+    "Low": "తక్కువ",
+    "Medium": "మధ్యస్థం",
+    "High": "ఎక్కువ",
+    "Urgent": "అత్యవసరం"
+  },
+  "ticketStatus": {
+    "Open": "తెరిచి ఉంది",
+    "In Progress": "ప్రగతిలో ఉంది",
+    "Resolved": "పరిష్కరించబడింది",
+    "Closed": "మూసివేయబడింది"
+  }
+}

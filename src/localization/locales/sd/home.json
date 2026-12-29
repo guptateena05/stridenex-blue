@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "سلام",
+  "greeting": "سلام، {{name}}",
+  "greetingGuest": "ڀلي ڪري آيا!",
+  "readyToWork": "اڄ ڪم ڳولڻ لاءِ تيار",
+  "subtitle": "پنهنجي ويجهو تصديق ٿيل نوڪريون ڳوليو",
+  "searchBarPh": "اليڪٽريشن، ڊرائيور، ويلڊر نوڪريون ڳوليو...",
+  "locationBannerGps": "GPS فعال • {{km}} ڪلوميٽر اندر",
+  "locationBannerCity": "{{city}} • {{km}} ڪلوميٽر اندر",
+  "locationUpdate": "بدلايو",
+  "quickStats": {
+    "matchingJobs": "موزون نوڪريون",
+    "applied": "درخواستون",
+    "saved": "محفوظ",
+    "pendingOffers": "باقي آڇون",
+    "unreadAlerts": "اڻ پڙهيل الرٽ"
+  },
+  "quickActions": {
+    "title": "تڪڙا اختيار",
+    "findJobs": "نوڪريون ڳوليو",
+    "savedJobs": "محفوظ نوڪريون",
+    "myApps": "منهنجون درخواستون",
+    "myWork": "منهنجو ڪم",
+    "profile": "منهنجو پروفائل",
+    "help": "مدد"
+  },
+  "sections": {
+    "categories": "ڪم جا شعبا",
+    "seeAll": "سڀ ڏسو",
+    "nearbyJobs": "ويجهيون نوڪريون",
+    "nearbySubtitle": "توهان جي هنڌ کان {{km}} ڪلوميٽر اندر نوڪريون",
+    "recommended": "توهان لاءِ تجويز",
+    "recommendedSubtitle": "توهان جي ڪم ۽ مهارت موجب",
+    "recentJobs": "تازيون نوڪريون",
+    "recentNotifications": "تازا اطلاع"
+  },
+  "empty": {
+    "noNearby": "{{km}} ڪلوميٽر اندر ڪا نوڪري نه ملي. پروفائل ۾ فاصلو وڌايو يا سڀ نوڪريون ڏسو.",
+    "noRecommended": "بهتر تجويزن لاءِ پروفائل ۾ پنهنجو ڪم ۽ مهارتون شامل ڪريو.",
+    "browseAllBtn": "سڀ نوڪريون ڏسو"
+  },
+  "badges": {
+    "withinKm": "{{km}} ڪلوميٽر پري",
+    "verifiedEmployer": "تصديق ٿيل"
+  }
+}

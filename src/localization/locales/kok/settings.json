@@ -1,0 +1,41 @@
+{
+  "title": "सेटिंगां",
+  "languageSection": {
+    "title": "ॲप भास",
+    "subtitle": "सगळे मेनू आनी बटणां रोखडींच बदलतात",
+    "currentLabel": "वेंचिल्ली भास",
+    "changeBtn": "भास बदलात"
+  },
+  "languagePicker": {
+    "badge": "२२ भारतीय भासो + इंग्लीश",
+    "firstLaunchTitle": "तुमची भास वेंचयात",
+    "firstLaunchSubtitle": "वाचपाक सोंपी पडटा ती भास वेंचयात. तुमी प्रोफायलांतल्यान ती केन्नाय बदलूंक शकतात.",
+    "modalTitle": "भास वेंचयात",
+    "searchPh": "भास सोदात (कोंकणी, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} आदारिल्ल्यो भासो",
+    "selectedBadge": "वेंचिल्ली",
+    "continueBtn": "{{language}} मदीं फुडें वचात",
+    "noteText": "सगळ्यो २२ अधिकृत भारतीय भासो आनी इंग्लीश आदारिल्ल्यो."
+  },
+  "preferences": {
+    "title": "पसंती आनी सूचना",
+    "pushTitle": "नोकरी आनी ऑफर सूचना",
+    "pushSubtitle": "अर्ज आनी थेट ऑफरांचेर रोखडेच अपडेट्स मेळयात",
+    "locationTitle": "सुवात आनी प्रवास मर्यादा",
+    "locationSubtitle": "{{mode}} • चडांत चड {{km}} किमी",
+    "manageLocationBtn": "प्रोफायलांत बदलात",
+    "jobAlerts": "तात्काळ शिफ्ट आनी दीसपट्ट्यो नोकरी शिटकावण्यो",
+    "preferredCity": "आवडीचें कामाचें शार"
+  },
+  "security": {
+    "title": "खातें आनी सुरक्षा",
+    "updateEmailBtn": "ईमेल पत्तो अपडेट करात",
+    "emailLabel": "ईमेल पत्तो",
+    "changePasswordBtn": "पासवर्ड बदलात"
+  },
+  "about": {
+    "title": "ॲप म्हायती",
+    "versionLabel": "आवृत्ती",
+    "supportBtn": "मदती कडेन संपर्क करात"
+  }
+}

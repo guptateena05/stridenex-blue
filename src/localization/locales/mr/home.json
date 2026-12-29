@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "नमस्कार",
+  "greeting": "नमस्कार, {{name}}",
+  "greetingGuest": "नमस्कार!",
+  "readyToWork": "आज काम शोधण्यासाठी सज्ज",
+  "subtitle": "तुमच्या जवळच्या सत्यापित ब्लू-कॉलर नोकऱ्या शोधा",
+  "searchBarPh": "इलेक्ट्रिशियन, ड्रायव्हर, वेल्डर नोकऱ्या शोधा...",
+  "locationBannerGps": "GPS सक्रिय • {{km}} किमी आत",
+  "locationBannerCity": "{{city}} • {{km}} किमी आत",
+  "locationUpdate": "बदला",
+  "quickStats": {
+    "matchingJobs": "जुळणाऱ्या नोकऱ्या",
+    "applied": "अर्ज",
+    "saved": "जतन नोकऱ्या",
+    "pendingOffers": "प्रलंबित ऑफर्स",
+    "unreadAlerts": "न वाचलेल्या सूचना"
+  },
+  "quickActions": {
+    "title": "झटपट पर्याय",
+    "findJobs": "नोकऱ्या शोधा",
+    "savedJobs": "जतन नोकऱ्या",
+    "myApps": "माझे अर्ज",
+    "myWork": "माझे काम",
+    "profile": "माझे प्रोफाइल",
+    "help": "मदत व सहाय्य"
+  },
+  "sections": {
+    "categories": "कामाच्या श्रेण्या",
+    "seeAll": "सर्व पहा",
+    "nearbyJobs": "जवळपासच्या नोकऱ्या",
+    "nearbySubtitle": "तुमच्या ठिकाणापासून {{km}} किमी आतील नोकऱ्या",
+    "recommended": "तुमच्यासाठी शिफारस केलेल्या",
+    "recommendedSubtitle": "तुमच्या काम आणि कौशल्यानुसार",
+    "recentJobs": "ताज्या नोकऱ्या",
+    "recentNotifications": "अलीकडील सूचना"
+  },
+  "empty": {
+    "noNearby": "{{km}} किमी आत नोकरी सापडली नाही. प्रोफाइलमध्ये अंतर वाढवा किंवा सर्व नोकऱ्या पहा.",
+    "noRecommended": "योग्य नोकऱ्या पाहण्यासाठी प्रोफाइलमध्ये तुमचे काम व कौशल्ये पूर्ण करा.",
+    "browseAllBtn": "सर्व नोकऱ्या पहा"
+  },
+  "badges": {
+    "withinKm": "{{km}} किमी दूर",
+    "verifiedEmployer": "सत्यापित"
+  }
+}

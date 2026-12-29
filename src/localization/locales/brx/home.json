@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "खुलुमबाय",
+  "greeting": "खुलुमबाय, {{name}}",
+  "greetingGuest": "खुलुमबाय!",
+  "readyToWork": "दिनै खामानि नागिरनो थियारि",
+  "subtitle": "नोंथांनि खाथियाव थार नायखांबाय साख्रि नागिर",
+  "searchBarPh": "इलेकट्रिसियान, द्राइभार, वेल्डार साख्रि नागिर...",
+  "locationBannerGps": "GPS सोलिगासिनो • {{km}} कि.मि. गेजेराव",
+  "locationBannerCity": "{{city}} • {{km}} कि.मि. गेजेराव",
+  "locationUpdate": "सोलाय",
+  "quickStats": {
+    "matchingJobs": "गोरोबनाय साख्रि",
+    "applied": "आरज",
+    "saved": "दोन्थुमनाय",
+    "pendingOffers": "नेनाय अफर",
+    "unreadAlerts": "फरायै खौरां"
+  },
+  "quickActions": {
+    "title": "गोख्रै राहा",
+    "findJobs": "साख्रि नागिर",
+    "savedJobs": "दोन्थुम साख्रि",
+    "myApps": "आंनि आरज",
+    "myWork": "आंनि खामानि",
+    "profile": "आंनि प्रफाइल",
+    "help": "मदद"
+  },
+  "sections": {
+    "categories": "खामानि बाहागोफोर",
+    "seeAll": "गासैबो नाय",
+    "nearbyJobs": "खाथिनि साख्रि",
+    "nearbySubtitle": "नोंथांनि जायगानिफ्राय {{km}} कि.मि. गेजेराव साख्रि",
+    "recommended": "नोंथांनि थाखाय बोसोन",
+    "recommendedSubtitle": "नोंथांनि खामानि आरो रोंगौथि बादियै",
+    "recentJobs": "गोदान मासि",
+    "recentNotifications": "दानोनि खौरां"
+  },
+  "empty": {
+    "noNearby": "{{km}} कि.मि. गेजेराव जेबो साख्रि मोनाखिसै। प्रफाइलाव गोजान बांहो एबा गासै साख्रि नाय।",
+    "noRecommended": "मोजां बोसोन मोननो प्रफाइलाव नोंथांनि खामानि आरो रोंगौथि दाजाबदेर।",
+    "browseAllBtn": "गासै साख्रि नाय"
+  },
+  "badges": {
+    "withinKm": "{{km}} कि.मि. गोजान",
+    "verifiedEmployer": "थार नायबाय"
+  }
+}

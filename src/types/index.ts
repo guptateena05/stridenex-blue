@@ -1,16 +1,27 @@
 export type Language =
   | 'en'
   | 'hi'
+  | 'bn'
   | 'mr'
-  | 'ta'
   | 'gu'
+  | 'pa'
+  | 'ta'
   | 'te'
   | 'kn'
-  | 'bn'
   | 'ml'
+  | 'or'
+  | 'as'
   | 'ur'
-  | 'pa'
-  | 'bho';
+  | 'sa'
+  | 'ks'
+  | 'kok'
+  | 'mni'
+  | 'ne'
+  | 'sd'
+  | 'brx'
+  | 'doi'
+  | 'mai'
+  | 'sat';
 
 export type JobCategoryId =
   | 'electrician'

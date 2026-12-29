@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
   CheckSquare,
@@ -23,13 +24,15 @@ import {
 import { MainStackParamList } from '@/navigation/types';
 import {
   ApplyToJobDocumentInput,
-  CityName,
   FileUploadAsset,
   WorkerDocumentRow,
 } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { useResolvedGpsLabel } from '@/hooks/useResolvedGpsLabel';
-import { CATEGORY_LABELS, CITY_LABELS } from '@/i18n/translations';
+import {
+  translateCategory,
+  translateDocType,
+} from '@/localization';
 import { pickUploadAsset } from '@/utils/filePicker';
 import { AppAlert } from '@/utils/appAlert';
 import { CategoryIcon } from '@/components/CategoryIcon';
@@ -61,9 +64,8 @@ function addDaysIso(days: number): string {
 }
 
 export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
+  const { t } = useTranslation(['jobs', 'profile', 'common']);
   const {
-    language,
-    t,
     jobs,
     recommendedJobs,
     savedJobs,
@@ -95,7 +97,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
     () => Boolean(requestedJobId) && !cachedJob,
   );
   const [jobError, setJobError] = useState<string | null>(() =>
-    requestedJobId ? null : 'Missing job reference. Please select a job again.',
+    requestedJobId ? null : t('jobs:apply.jobNotFound'),
   );
 
   const job = cachedJob || fetchedJob;
@@ -103,7 +105,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
   useEffect(() => {
     if (!requestedJobId) {
       setLoadingJob(false);
-      setJobError('Missing job reference. Please select a job again.');
+      setJobError(t('jobs:apply.jobNotFound'));
       return;
     }
     if (cachedJob) {
@@ -125,7 +127,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
           setJobError(
             err instanceof Error
               ? err.message
-              : 'Could not load job details. Please go back and try again.',
+              : t('jobs:details.notFound'),
           );
         }
       })
@@ -135,7 +137,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
     return () => {
       active = false;
     };
-  }, [cachedJob, fetchJobDetail, requestedJobId]);
+  }, [cachedJob, fetchJobDetail, requestedJobId, t]);
 
   const [availability, setAvailability] =
     useState<AvailabilityPreset>('immediate');
@@ -165,7 +167,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <ScreenHeader
-          title={t.applyJob.title}
+          title={t('jobs:apply.title')}
           onBack={() => navigation.goBack()}
         />
         <View style={styles.centerBox}>
@@ -179,28 +181,28 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <ScreenHeader
-          title={t.applyJob.title}
+          title={t('jobs:apply.title')}
           onBack={() => navigation.goBack()}
         />
         <View style={styles.centerBox}>
           <AlertCircle size={36} color={colors.text.muted} />
           <Text style={[styles.emptyDocText, styles.errorTextCenter]}>
-            {jobError || 'Job not found.'}
+            {jobError || t('jobs:apply.jobNotFound')}
           </Text>
           <TouchableOpacity
             onPress={() => navigation.goBack()}
             style={styles.goBackBtn}
             activeOpacity={0.85}
           >
-            <Text style={styles.goBackBtnText}>Go Back</Text>
+            <Text style={styles.goBackBtnText}>{t('common:actions.goBack')}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
   }
 
-  const jobTitle = language === 'hi' ? job.titleHi : job.titleEn;
-  const company = language === 'hi' ? job.companyHi : job.companyEn;
+  const jobTitle = job.titleEn || job.titleHi;
+  const company = job.companyEn || job.companyHi;
   const lockerDocs = userProfile.documents || [];
 
   const handleSelectAvailability = (preset: AvailabilityPreset) => {
@@ -222,8 +224,8 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
       if (asset) setExtraDocAsset(asset);
     } catch (err) {
       AppAlert.alert(
-        t.applyJob.extraDocsTitle,
-        err instanceof Error ? err.message : 'Could not select document',
+        t('jobs:apply.extraDocsTitle'),
+        err instanceof Error ? err.message : t('profile:edit.errDocPick'),
       );
     }
   };
@@ -266,8 +268,8 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
       });
     } catch (err) {
       AppAlert.alert(
-        t.applyJob.title,
-        err instanceof Error ? err.message : 'Failed submitting application',
+        t('jobs:apply.title'),
+        err instanceof Error ? err.message : t('jobs:apply.errSubmitFailed'),
       );
     } finally {
       setSubmitting(false);
@@ -279,20 +281,20 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
     const trimmedDate = availableFrom.trim();
     if (trimmedDate && !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDate)) {
       AppAlert.alert(
-        t.applyJob.title,
-        'Please enter Earliest Start Date in YYYY-MM-DD format.',
+        t('jobs:apply.title'),
+        t('jobs:apply.errDateFormat'),
       );
       return;
     }
 
     if (selectedLockerIds.length === 0 && !extraDocAsset) {
       AppAlert.alert(
-        t.applyJob.noDocsConfirmTitle,
-        t.applyJob.noDocsConfirmBody,
+        t('jobs:apply.noDocsConfirmTitle'),
+        t('jobs:apply.noDocsConfirmMsg'),
         [
-          { text: t.common.cancel, style: 'cancel' },
+          { text: t('common:actions.cancel'), style: 'cancel' },
           {
-            text: t.applyJob.submitAnywayBtn,
+            text: t('jobs:apply.submitWithoutDocs'),
             onPress: () => {
               performSubmit().catch(() => {});
             },
@@ -308,7 +310,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={t.applyJob.title}
+        title={t('jobs:apply.title')}
         onBack={() => navigation.goBack()}
       />
 
@@ -333,54 +335,54 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.company}>{company}</Text>
               <Text style={styles.title}>{jobTitle}</Text>
               <Text style={styles.salary}>
-                {formatSalaryRange(job, t.common.perMonth, t.common.perDay)}
+                {formatSalaryRange(
+                  job,
+                  t('common:labels.perMonth'),
+                  t('common:labels.perDay'),
+                )}
               </Text>
             </View>
           </View>
 
           {/* Pre-filled Worker Details */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t.applyJob.applicantCard}</Text>
+            <Text style={styles.cardTitle}>{t('jobs:apply.workerHeader')}</Text>
 
             <View style={styles.detailLine}>
-              <Text style={styles.detailLabel}>{t.applyJob.fullName}</Text>
+              <Text style={styles.detailLabel}>{t('jobs:apply.fullNameLabel')}</Text>
               <Text style={styles.detailVal}>
                 {userProfile.firstName} {userProfile.lastName}
               </Text>
             </View>
 
             <View style={styles.detailLine}>
-              <Text style={styles.detailLabel}>{t.applyJob.mobile}</Text>
+              <Text style={styles.detailLabel}>{t('jobs:apply.phoneLabel')}</Text>
               <Text style={styles.detailVal}>+91 {userProfile.mobile}</Text>
             </View>
 
             <View style={styles.detailLine}>
-              <Text style={styles.detailLabel}>{t.applyJob.city}</Text>
+              <Text style={styles.detailLabel}>{t('jobs:apply.cityLabel')}</Text>
               <Text style={styles.detailVal}>
-                {gpsLocationLabel ||
-                  CITY_LABELS[language][userProfile.city as CityName] ||
-                  userProfile.city ||
-                  '—'}
+                {gpsLocationLabel || userProfile.city || '—'}
               </Text>
             </View>
 
             <View style={[styles.detailLine, styles.detailLineLast]}>
-              <Text style={styles.detailLabel}>{t.applyJob.skill}</Text>
+              <Text style={styles.detailLabel}>{t('jobs:apply.tradeLabel')}</Text>
               <Text style={styles.detailVal}>
-                {userProfile.primaryTrade ||
-                  CATEGORY_LABELS[language][userProfile.skill]}
+                {userProfile.primaryTrade || translateCategory(userProfile.skill)}
               </Text>
             </View>
           </View>
 
           {/* Pay & Start Date */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t.applyJob.availabilityTitle}</Text>
+            <Text style={styles.cardTitle}>{t('jobs:apply.availabilityTitle')}</Text>
             {(
               [
-                { id: 'immediate', label: t.applyJob.availImmediate },
-                { id: 'threeDays', label: t.applyJob.availThreeDays },
-                { id: 'nextWeek', label: t.applyJob.availNextWeek },
+                { id: 'immediate', label: t('jobs:apply.availImmediate') },
+                { id: 'threeDays', label: t('jobs:apply.availThreeDays') },
+                { id: 'nextWeek', label: t('jobs:apply.availNextWeek') },
               ] as const
             ).map(option => {
               const selected = availability === option.id;
@@ -413,7 +415,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
             })}
 
             <Text style={styles.fieldLabel}>
-              {t.applyJob.availableFromLabel}
+              {t('jobs:apply.availableFromLabel')}
             </Text>
             <TextInput
               value={availableFrom}
@@ -423,11 +425,11 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
               style={styles.textInput}
             />
 
-            <Text style={styles.fieldLabel}>{t.applyJob.expectedPayLabel}</Text>
+            <Text style={styles.fieldLabel}>{t('jobs:apply.expectedPayLabel')}</Text>
             <TextInput
               value={expectedPay}
               onChangeText={setExpectedPay}
-              placeholder="e.g. 28000"
+              placeholder="28000"
               placeholderTextColor={colors.text.muted}
               keyboardType="numeric"
               style={styles.textInput}
@@ -438,7 +440,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
           <View style={styles.card}>
             <View style={styles.lockerHeaderRow}>
               <Text style={[styles.cardTitle, styles.lockerTitleFlex]}>
-                {t.applyJob.lockerDocsTitle}
+                {t('jobs:apply.docsSectionTitle')}
               </Text>
               {lockerDocs.length > 0 ? (
                 <View style={styles.lockerBulkActions}>
@@ -453,7 +455,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
                     style={styles.lockerBulkBtn}
                   >
                     <Text style={styles.lockerBulkBtnText}>
-                      {t.applyJob.selectAllDocs}
+                      {t('jobs:apply.selectAllDocs')}
                     </Text>
                   </TouchableOpacity>
                   {selectedLockerIds.length > 0 ? (
@@ -462,14 +464,14 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
                       style={styles.lockerBulkBtn}
                     >
                       <Text style={styles.lockerBulkBtnTextMuted}>
-                        {t.applyJob.clearAllDocs}
+                        {t('jobs:apply.clearAllDocs')}
                       </Text>
                     </TouchableOpacity>
                   ) : null}
                 </View>
               ) : null}
             </View>
-            <Text style={styles.cardSub}>{t.applyJob.lockerDocsSub}</Text>
+            <Text style={styles.cardSub}>{t('jobs:apply.docsSectionHint')}</Text>
             {lockerDocs.length > 0 ? (
               lockerDocs.map((doc, idx) => {
                 const docId = doc.name;
@@ -492,7 +494,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
                     <FileText size={17} color={colors.primary.DEFAULT} />
                     <View style={styles.docTextCol}>
                       <Text style={styles.docTypeText}>
-                        {doc.document_type}
+                        {translateDocType(doc.document_type)}
                       </Text>
                       {doc.masked_number ? (
                         <Text style={styles.docNumText}>
@@ -504,13 +506,13 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
                 );
               })
             ) : (
-              <Text style={styles.emptyDocText}>{t.applyJob.noLockerDocs}</Text>
+              <Text style={styles.emptyDocText}>{t('jobs:apply.noDocsInLocker')}</Text>
             )}
           </View>
 
           {/* Optional Extra Document Attachment */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t.applyJob.extraDocsTitle}</Text>
+            <Text style={styles.cardTitle}>{t('jobs:apply.extraDocsTitle')}</Text>
 
             <View style={styles.chipWrap}>
               {DOC_TYPES.map(dt => {
@@ -528,7 +530,7 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
                         active && styles.chipTextActive,
                       ]}
                     >
-                      {dt}
+                      {translateDocType(dt)}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -538,14 +540,14 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
             <TextInput
               value={extraDocNumber}
               onChangeText={setExtraDocNumber}
-              placeholder="Document / Masked Number (e.g. XXXX-1234)"
+              placeholder={t('profile:edit.docNumberPh')}
               placeholderTextColor={colors.text.muted}
               style={styles.textInput}
             />
 
             <FilePickerField
               fileName={extraDocAsset?.name}
-              placeholder={t.applyJob.addExtraDocBtn}
+              placeholder={t('jobs:apply.addExtraDocBtn')}
               onPick={handlePickExtraDoc}
               onClear={() => setExtraDocAsset(null)}
               containerStyle={styles.pickerWrap}
@@ -564,7 +566,9 @@ export const ApplyJobScreen: React.FC<Props> = ({ navigation, route }) => {
               <Send size={19} color={colors.text.inverse} />
             )}
             <Text style={styles.submitBtnText}>
-              {submitting ? t.applyJob.submittingBtn : t.applyJob.submitBtn}
+              {submitting
+                ? t('jobs:apply.submittingBtn')
+                : t('jobs:apply.submitBtn')}
             </Text>
           </TouchableOpacity>
         </ScrollView>

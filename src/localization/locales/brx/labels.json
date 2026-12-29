@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "इलेकट्रिसियान",
+    "plumber": "प्लाम्बार",
+    "driver": "द्राइभार",
+    "construction": "लुफुंग्रा खामानि",
+    "delivery": "देलिभारि आरो लजिस्टिक्स",
+    "security": "रैखाथि गार्ड",
+    "factory": "फेक्तरी आरो CNC",
+    "housekeeping": "हाउसकिपिंग",
+    "painter": "पेइन्टार",
+    "helper": "हेल्पार",
+    "welder": "वेल्डार",
+    "carpenter": "दंफां मिस्त्रि",
+    "fitter": "फिटार आरो एसेम्ब्ली",
+    "hvac": "HVAC टेकनिसियान",
+    "maintenance": "नायफामग्रा खामानि",
+    "warehouse": "गुदाम आरो पेकिंग",
+    "quality": "क्वालिति इनस्पेक्टर",
+    "crane": "क्रेन आरो हेभी अपारेटर"
+  },
+  "tradeCodes": {
+    "CIVL": "सिभिल आरो दंफां मिस्त्रि",
+    "DRVR": "कमार्सियेल द्राइभार",
+    "CRNE": "क्रेन अपारेटर",
+    "ELEC": "इलेकट्रिसियान",
+    "FITR": "फिटार आरो एसेम्ब्ली",
+    "HELP": "साइत हेल्पार",
+    "HVAC": "HVAC टेकनिसियान",
+    "LOGI": "देलिभारि आरो लजिस्टिक्स",
+    "MNTN": "मेन्तेनेन्स टेकनिसियान",
+    "CNC": "CNC आरो फेक्तरी अपारेटर",
+    "PLMB": "प्लाम्बार",
+    "QUAL": "क्वालिति इनस्पेक्टर",
+    "SAFE": "रैखाथि आरो सेफ्टि",
+    "WHSE": "वेयरहाउस आरो पेकिंग",
+    "WELD": "वेल्डार"
+  },
+  "statuses": {
+    "Applied": "आरज गाबबाय",
+    "Submitted": "जमा होबाय",
+    "Under Review": "नायगासिनो",
+    "Shortlisted": "सर्टलिस्त",
+    "Interview": "इन्तार्भिउ",
+    "Interview Scheduled": "इन्तार्भिउ थि जाबाय",
+    "Selected": "सायखजाबाय",
+    "Hired": "साख्रि मोनबाय",
+    "Offered": "अफर मोनबाय",
+    "Rejected": "नेवसिजाबाय",
+    "Withdrawn": "फिन लाबाय",
+    "Pending": "नेनानै दं",
+    "Accepted": "आजावबाय",
+    "Declined": "नेवसिबाय",
+    "Site Trial / Call": "साइत ट्रायल / कल",
+    "Offer": "अफर"
+  },
+  "directRequestStatuses": {
+    "Sent": "गोदान अफर",
+    "Pending": "नेनानै दं",
+    "Accepted": "आजावबाय",
+    "Declined": "नेवसिबाय",
+    "Expired": "सम जोबबाय",
+    "Cancelled": "दानखोना",
+    "Completed": "जोबबाय"
+  },
+  "workStages": {
+    "Applied": "आरज गाबबाय",
+    "Shortlisted": "सर्टलिस्त",
+    "Selected": "सायखबाय",
+    "Offered": "अफर",
+    "Accepted": "आजावबाय",
+    "Working": "खामानि सोलिगासिनो",
+    "Completed": "जोबबाय"
+  },
+  "shifts": {
+    "Day Shift": "साननि सिफ्ट",
+    "Night Shift": "होरनि सिफ्ट",
+    "Rotational Shift": "सोलायनाय सिफ्ट",
+    "day": "साननि सिफ्ट",
+    "night": "होरनि सिफ्ट",
+    "rotational": "सोलायनाय सिफ्ट",
+    "flexible": "गोरलै सिफ्ट"
+  },
+  "availability": {
+    "Immediately Available": "खामखामैनो मोनगोन",
+    "Within 7 Days": "७ साननि गेजेराव",
+    "Within 15 Days": "१५ साननि गेजेराव",
+    "Within 30 Days": "३० साननि गेजेराव",
+    "Not Available": "मोननो गैया"
+  },
+  "payUnits": {
+    "Per Month": "दानफ्रोमबो",
+    "Per Day": "सानफ्रोमबो",
+    "Per Hour": "घन्टाफ्रोमबो",
+    "Per Week": "सप्ताफ्रोमबो"
+  },
+  "docVerification": {
+    "Unverified": "थार नायाखै",
+    "Pending": "नेनानै दं",
+    "Pending Review": "नायगासिनो",
+    "Verified": "थार नायखांबाय",
+    "Rejected": "नेवसिजाबाय"
+  },
+  "docTypes": {
+    "ID Proof": "सिनाय बिलाइ (ID)",
+    "ITI Certificate": "ITI सर्टिफिकेट",
+    "Police Verification": "पुलिस थार नायनाय",
+    "Driving / Forklift License": "द्राइभिंग / फर्कलिफ्ट लाइसेन्स",
+    "Other": "गुबुन"
+  },
+  "proficiency": {
+    "Beginner": "जागायनाय",
+    "Intermediate": "गेजेरनि",
+    "Expert": "गोरों"
+  },
+  "employmentStatus": {
+    "Currently Working": "दानो खामानि मावगासिनो",
+    "Past Job": "सिगांनि साख्रि"
+  },
+  "ticketPriority": {
+    "Low": "खम",
+    "Medium": "गेजेर",
+    "High": "बांसिन",
+    "Urgent": "गोख्रै"
+  },
+  "ticketStatus": {
+    "Open": "गेवलां",
+    "In Progress": "सोलिगासिनो",
+    "Resolved": "सुस्रांबाय",
+    "Closed": "बन्द"
+  }
+}

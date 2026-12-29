@@ -1,0 +1,53 @@
+{
+  "title": "हमर काज",
+  "subtitle": "सोझ ऑफर, चालू काज आ काजक इतिहास",
+  "tabs": {
+    "offers": "सोझ ऑफर",
+    "current": "चालू काज",
+    "history": "काजक इतिहास",
+    "upcoming": "आगामी"
+  },
+  "offers": {
+    "emptyTitle": "एखन कोनो सोझ ऑफर नहि अछि",
+    "emptySubtitle": "जे नियोक्ता अहाँक प्रोफाइल पसंद करैत छथि, से एतय सोझ ऑफर पठा सकैत छथि।",
+    "workSite": "काजक ठाम",
+    "reportingInfo": "रिपोर्टिंग विवरण",
+    "supervisorNote": "नियोक्ताक संदेश",
+    "offeredPay": "प्रस्तावित वेतन",
+    "receivedOn": "भेटल: {{date}}",
+    "startDate": "शुरू करबाक तिथि",
+    "expiresOn": "समाप्ति: {{date}}",
+    "acceptBtn": "ऑफर स्वीकार करू",
+    "declineBtn": "अस्वीकार करू",
+    "messagesBtn": "नियोक्ता सँ चैट करू",
+    "callBtn": "कॉल करू",
+    "acceptConfirmTitle": "ऑफर स्वीकार करब?",
+    "acceptConfirmMsg": "{{company}} मे {{title}} स्वीकार करबाक पुष्टि करू।",
+    "declineConfirmTitle": "ऑफर अस्वीकार करब?",
+    "declineConfirmMsg": "की अहाँ {{company}} केँ ई ऑफर अस्वीकार करब?",
+    "acceptedMsg": "नौकरी ऑफर स्वीकार कएल गेल!",
+    "declinedMsg": "नौकरी ऑफर अस्वीकार कएल गेल।",
+    "actionFailed": "स्थिति अपडेट नहि भऽ सकल। फेर प्रयास करू।",
+    "loadMoreBtn": "और ऑफर देखू"
+  },
+  "current": {
+    "emptyTitle": "कोनो सक्रिय काज नहि अछि",
+    "emptySubtitle": "स्वीकृत ऑफर आ भेटल नौकरी एतय देखाय देत।",
+    "emptyStage": "एहि चरण मे कोनो काज नहि अछि।",
+    "payRate": "वेतन दर",
+    "shiftTime": "शिफ्ट समय",
+    "supervisor": "सुपरवाइजर",
+    "completedBadge": "पूर्ण",
+    "startedLabel": "शुरू: {{date}}",
+    "startsLabel": "शुरू होयत: {{date}}",
+    "regularShift": "नियमित शिफ्ट",
+    "employerContact": "साइट संपर्क",
+    "viewDetails": "विवरण",
+    "messagesBtn": "संदेश",
+    "callBtn": "कॉल"
+  },
+  "history": {
+    "emptyTitle": "एखन कोनो पूरा काजक इतिहास नहि अछि",
+    "emptySubtitle": "पूरा कएल काज एतय दर्ज रहत।"
+  }
+}

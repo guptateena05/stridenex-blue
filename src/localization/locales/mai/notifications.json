@@ -1,0 +1,21 @@
+{
+  "title": "सूचना",
+  "markAllRead": "सब पढ़ल चिह्नित करू",
+  "markingAll": "अपडेट भऽ रहल अछि...",
+  "allCaughtUp": "सब पढ़ि लेल गेल",
+  "unreadLabel": "अनपढ़ल",
+  "filters": {
+    "all": "सब",
+    "unread": "अनपढ़ल",
+    "jobs": "नौकरी",
+    "requests": "ऑफर आ चैट"
+  },
+  "emptyTitle": "एखन कोनो सूचना नहि अछि",
+  "emptySubtitle": "नौकरी अलर्ट, आबेदन अपडेट आ सोझ ऑफर एतय देखाय देत।",
+  "emptyUnread": "कोनो अनपढ़ल सूचना नहि अछि!",
+  "loadMoreBtn": "और सूचना देखू",
+  "justNow": "आबे",
+  "minutesAgo": "{{count}} मि. पहिने",
+  "hoursAgo": "{{count}} घं. पहिने",
+  "daysAgo": "{{count}} दि. पहिने"
+}

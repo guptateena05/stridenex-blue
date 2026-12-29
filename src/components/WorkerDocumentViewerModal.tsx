@@ -10,12 +10,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { Dirs, FileSystem } from 'react-native-file-access';
 import { AlertCircle, Download, FileText, RefreshCw, X } from 'lucide-react-native';
 import { WorkerDocumentViewParams } from '@/types';
 import { buildWorkerDocumentUrl, getAuthHeader } from '@/api/blueApi';
+import i18n from '@/localization/i18n';
 import { AppAlert } from '@/utils/appAlert';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
@@ -50,11 +52,11 @@ function blobToDataUri(blob: Blob): Promise<string> {
 
 function friendlyStatusError(status: number, fallbackMsg?: string): string {
   if (fallbackMsg) return fallbackMsg;
-  if (status === 400) return 'Missing document identifier parameter.';
-  if (status === 401) return 'Session unauthorized. Please log in again.';
-  if (status === 403) return 'You do not have permission to access this file.';
-  if (status === 404) return 'Document or file not found on server.';
-  return `Unable to load file (HTTP ${status}).`;
+  if (status === 400) return i18n.t('profile:viewer.errMissingId');
+  if (status === 401) return i18n.t('profile:viewer.errUnauthorized');
+  if (status === 403) return i18n.t('profile:viewer.errForbidden');
+  if (status === 404) return i18n.t('profile:viewer.errNotFound');
+  return i18n.t('profile:viewer.errHttp', { status });
 }
 
 function parseContentDispositionFileName(header: string | null): string {
@@ -86,8 +88,9 @@ function sniffPdfFromBase64(b64: string): boolean {
   return b64.startsWith('JVBERi0');
 }
 
-function buildPdfHtml(base64Pdf: string): string {
+function buildPdfHtml(base64Pdf: string, renderingLabel: string): string {
   const safeB64 = base64Pdf.replace(/[^A-Za-z0-9+/=]/g, '');
+  const escapedMsg = renderingLabel.replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -100,7 +103,7 @@ function buildPdfHtml(base64Pdf: string): string {
 </style>
 </head>
 <body>
-<div id="msg">Rendering PDF...</div>
+<div id="msg">${escapedMsg}</div>
 <div id="pdf-container"></div>
 <script>
   try {
@@ -144,6 +147,7 @@ function buildPdfHtml(base64Pdf: string): string {
 export const WorkerDocumentViewerModal: React.FC<
   WorkerDocumentViewerModalProps
 > = ({ visible, onClose, title, subtitle, viewParams, inline = false }) => {
+  const { t } = useTranslation(['profile', 'common']);
   const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -188,7 +192,7 @@ export const WorkerDocumentViewerModal: React.FC<
       if (contentType.includes('application/json')) {
         const json = await res.json();
         const serverMsg = json?.message?.message || json?.message;
-        throw new Error(serverMsg || 'Unexpected JSON response instead of file');
+        throw new Error(serverMsg || t('profile:viewer.errUnexpectedJson'));
       }
 
       const dispName = parseContentDispositionFileName(
@@ -200,7 +204,7 @@ export const WorkerDocumentViewerModal: React.FC<
 
       const blob = await res.blob();
       if (!blob || blob.size === 0) {
-        throw new Error('File is empty.');
+        throw new Error(t('common:errors.emptyFile'));
       }
 
       const rawUri = await blobToDataUri(blob);
@@ -227,7 +231,7 @@ export const WorkerDocumentViewerModal: React.FC<
       } else if (isPdfKind(effectiveMime, fileHint) || sniffedPdf) {
         const pdfUri = `data:application/pdf;base64,${b64}`;
         setKind('pdf');
-        setPdfHtml(buildPdfHtml(b64));
+        setPdfHtml(buildPdfHtml(b64, t('profile:viewer.renderingPdf')));
         setDataUri(pdfUri);
       } else {
         setKind('other');
@@ -235,12 +239,12 @@ export const WorkerDocumentViewerModal: React.FC<
       }
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Could not open document',
+        err instanceof Error ? err.message : t('common:errors.generic'),
       );
     } finally {
       setLoading(false);
     }
-  }, [subtitle, viewParams]);
+  }, [subtitle, t, viewParams]);
 
   useEffect(() => {
     if (visible && viewParams) {
@@ -276,7 +280,10 @@ export const WorkerDocumentViewerModal: React.FC<
 
       if (Platform.OS === 'android') {
         await FileSystem.cpExternal(localPath, safeName, 'downloads');
-        AppAlert.alert(title, `Saved ${safeName} to Downloads.`);
+        AppAlert.alert(
+          title,
+          t('profile:viewer.savedToDownloads', { name: safeName }),
+        );
       } else {
         await Share.share({
           title: safeName,
@@ -286,7 +293,9 @@ export const WorkerDocumentViewerModal: React.FC<
     } catch (err) {
       AppAlert.alert(
         title,
-        err instanceof Error ? err.message : 'Download failed',
+        err instanceof Error
+          ? err.message
+          : t('profile:viewer.downloadFailed'),
       );
     } finally {
       setDownloading(false);
@@ -329,7 +338,9 @@ export const WorkerDocumentViewerModal: React.FC<
         {loading ? (
           <View style={styles.centerBox}>
             <ActivityIndicator size="large" color="#FFFFFF" />
-            <Text style={styles.loadingText}>Loading document...</Text>
+            <Text style={styles.loadingText}>
+              {t('profile:viewer.loadingDoc')}
+            </Text>
           </View>
         ) : errorMsg ? (
           <View style={styles.centerBox}>
@@ -339,7 +350,9 @@ export const WorkerDocumentViewerModal: React.FC<
               onPress={() => loadDocument()}
               style={styles.retryBtn}
             >
-              <Text style={styles.retryBtnText}>Retry</Text>
+              <Text style={styles.retryBtnText}>
+                {t('common:actions.retry')}
+              </Text>
             </TouchableOpacity>
           </View>
         ) : kind === 'image' && dataUri ? (
@@ -348,9 +361,7 @@ export const WorkerDocumentViewerModal: React.FC<
             style={styles.fullImage}
             resizeMode="contain"
             onError={() =>
-              setErrorMsg(
-                'Unable to display image preview. You can still download the file below.',
-              )
+              setErrorMsg(t('profile:viewer.imagePreviewFailed'))
             }
           />
         ) : kind === 'pdf' && (Platform.OS === 'android' ? pdfHtml : dataUri) ? (
@@ -369,9 +380,7 @@ export const WorkerDocumentViewerModal: React.FC<
                 allowUniversalAccessFromFileURLs
                 mixedContentMode="always"
                 onError={() =>
-                  setErrorMsg(
-                    'Unable to render PDF preview. You can download the file below.',
-                  )
+                  setErrorMsg(t('profile:viewer.pdfPreviewFailed'))
                 }
                 style={styles.webView}
               />
@@ -393,9 +402,7 @@ export const WorkerDocumentViewerModal: React.FC<
               }}
               javaScriptEnabled
               onError={() =>
-                setErrorMsg(
-                  'Preview is not available for this file type. Use Download below to open it.',
-                )
+                setErrorMsg(t('profile:viewer.otherPreviewFailed'))
               }
               style={styles.webView}
               startInLoadingState
@@ -421,14 +428,16 @@ export const WorkerDocumentViewerModal: React.FC<
             <Download size={17} color={colors.text.inverse} />
           )}
           <Text style={styles.downloadBtnText}>
-            {downloading ? 'Downloading...' : 'Download'}
+            {downloading
+              ? t('common:labels.loading')
+              : t('common:actions.download')}
           </Text>
         </TouchableOpacity>
         {kind === 'other' && !loading && !errorMsg ? (
           <View style={styles.hintRow}>
             <FileText size={13} color={colors.text.muted} />
             <Text style={styles.hintText}>
-              Document ready for download / share
+              {t('profile:viewer.readyToDownload')}
             </Text>
           </View>
         ) : null}

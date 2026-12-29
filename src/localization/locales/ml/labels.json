@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "ഇലക്ട്രീഷ്യൻ",
+    "plumber": "പ്ലംബർ",
+    "driver": "ഡ്രൈവർ",
+    "construction": "നിർമ്മാണ തൊഴിലാളി",
+    "delivery": "ഡെലിവറി & ലോജിസ്റ്റിക്സ്",
+    "security": "സെക്യൂരിറ്റി ഗാർഡ്",
+    "factory": "ഫാക്ടറി & CNC",
+    "housekeeping": "ഹൗസ് കീപ്പിംഗ്",
+    "painter": "പെയിന്റർ",
+    "helper": "ഹെൽപ്പർ",
+    "welder": "വെൽഡർ",
+    "carpenter": "ആശാരി",
+    "fitter": "ഫിറ്റർ & അസംബ്ലി",
+    "hvac": "HVAC ടെക്നീഷ്യൻ",
+    "maintenance": "മെയിന്റനൻസ് ടെക്നീഷ്യൻ",
+    "warehouse": "വെയർഹൗസ് & പാക്കിംഗ്",
+    "quality": "ക്വാളിറ്റി ഇൻസ്പെക്ടർ",
+    "crane": "ക്രെയ്ൻ & ഹെവി ഓപ്പറേറ്റർ"
+  },
+  "tradeCodes": {
+    "CIVL": "സിവിൽ & ആശാരി",
+    "DRVR": "കൊമേഴ്‌സ്യൽ ഡ്രൈവർ",
+    "CRNE": "ക്രെയ്ൻ ഓപ്പറേറ്റർ",
+    "ELEC": "ഇലക്ട്രീഷ്യൻ",
+    "FITR": "ഫിറ്റർ & അസംബ്ലി",
+    "HELP": "സൈറ്റ് ഹെൽപ്പർ",
+    "HVAC": "HVAC ടെക്നീഷ്യൻ",
+    "LOGI": "ഡെലിവറി & ലോജിസ്റ്റിക്സ്",
+    "MNTN": "മെയിന്റനൻസ് ടെക്നീഷ്യൻ",
+    "CNC": "CNC & ഫാക്ടറി ഓപ്പറേറ്റർ",
+    "PLMB": "പ്ലംബർ",
+    "QUAL": "ക്വാളിറ്റി ഇൻസ്പെക്ടർ",
+    "SAFE": "സേഫ്റ്റി & സെക്യൂരിറ്റി",
+    "WHSE": "വെയർഹൗസ് & പാക്കിംഗ്",
+    "WELD": "വെൽഡർ"
+  },
+  "statuses": {
+    "Applied": "അപേക്ഷിച്ചു",
+    "Submitted": "സമർപ്പിച്ചു",
+    "Under Review": "പരിശോധനയിൽ",
+    "Shortlisted": "ഷോർട്ട്‌ലിസ്റ്റ്",
+    "Interview": "അഭിമുഖം",
+    "Interview Scheduled": "അഭിമുഖം നിശ്ചയിച്ചു",
+    "Selected": "തിരഞ്ഞെടുത്തു",
+    "Hired": "നിയമിച്ചു",
+    "Offered": "ഓഫർ ലഭിച്ചു",
+    "Rejected": "നിരസിച്ചു",
+    "Withdrawn": "പിൻവലിച്ചു",
+    "Pending": "തീർപ്പാക്കാനുണ്ട്",
+    "Accepted": "സ്വീകരിച്ചു",
+    "Declined": "നിരസിച്ചു",
+    "Site Trial / Call": "സൈറ്റ് ട്രയൽ / കോൾ",
+    "Offer": "ഓഫർ"
+  },
+  "directRequestStatuses": {
+    "Sent": "പുതിയ ഓഫർ",
+    "Pending": "തീർപ്പാക്കാനുണ്ട്",
+    "Accepted": "സ്വീകരിച്ചു",
+    "Declined": "നിരസിച്ചു",
+    "Expired": "കാലഹരണപ്പെട്ടു",
+    "Cancelled": "റദ്ദാക്കി",
+    "Completed": "പൂർത്തിയായി"
+  },
+  "workStages": {
+    "Applied": "അപേക്ഷിച്ചു",
+    "Shortlisted": "ഷോർട്ട്‌ലിസ്റ്റ്",
+    "Selected": "തിരഞ്ഞെടുത്തു",
+    "Offered": "ഓഫർ",
+    "Accepted": "സ്വീകരിച്ചു",
+    "Working": "ജോലിയിൽ",
+    "Completed": "പൂർത്തിയായി"
+  },
+  "shifts": {
+    "Day Shift": "പകൽ ഷിഫ്റ്റ്",
+    "Night Shift": "രാത്രി ഷിഫ്റ്റ്",
+    "Rotational Shift": "റൊട്ടേഷണൽ ഷിഫ്റ്റ്",
+    "day": "പകൽ ഷിഫ്റ്റ്",
+    "night": "രാത്രി ഷിഫ്റ്റ്",
+    "rotational": "റൊട്ടേഷണൽ ഷിഫ്റ്റ്",
+    "flexible": "ഫ്ലെക്സിബിൾ ഷിഫ്റ്റ്"
+  },
+  "availability": {
+    "Immediately Available": "ഉടൻ തയ്യാറാണ്",
+    "Within 7 Days": "7 ദിവസത്തിനുള്ളിൽ",
+    "Within 15 Days": "15 ദിവസത്തിനുള്ളിൽ",
+    "Within 30 Days": "30 ദിവസത്തിനുള്ളിൽ",
+    "Not Available": "ലഭ്യമല്ല"
+  },
+  "payUnits": {
+    "Per Month": "പ്രതിമാസം",
+    "Per Day": "പ്രതിദിനം",
+    "Per Hour": "മണിക്കൂറിൽ",
+    "Per Week": "ആഴ്ചയിൽ"
+  },
+  "docVerification": {
+    "Unverified": "സ്ഥിരീകരിക്കാത്തത്",
+    "Pending": "തീർപ്പാക്കാനുണ്ട്",
+    "Pending Review": "പരിശോധനയിൽ",
+    "Verified": "പരിശോധിച്ചുറപ്പിച്ചു",
+    "Rejected": "നിരസിച്ചു"
+  },
+  "docTypes": {
+    "ID Proof": "തിരിച്ചറിയൽ രേഖ (ID)",
+    "ITI Certificate": "ITI സർട്ടിഫിക്കറ്റ്",
+    "Police Verification": "പോലീസ് വെരിഫിക്കേഷൻ",
+    "Driving / Forklift License": "ഡ്രൈവിംഗ് / ഫോർക്ക്ലിഫ്റ്റ് ലൈസൻസ്",
+    "Other": "മറ്റുള്ളവ"
+  },
+  "proficiency": {
+    "Beginner": "തുടക്കക്കാരൻ",
+    "Intermediate": "ഇടത്തരം",
+    "Expert": "വിദഗ്ദ്ധൻ"
+  },
+  "employmentStatus": {
+    "Currently Working": "നിലവിൽ ജോലി ചെയ്യുന്നു",
+    "Past Job": "മുൻ ജോലി"
+  },
+  "ticketPriority": {
+    "Low": "കുറഞ്ഞത്",
+    "Medium": "ഇടത്തരം",
+    "High": "ഉയർന്നത്",
+    "Urgent": "അടിയന്തരം"
+  },
+  "ticketStatus": {
+    "Open": "തുറന്നത്",
+    "In Progress": "പുരോഗതിയിൽ",
+    "Resolved": "പരിഹരിച്ചു",
+    "Closed": "അടച്ചു"
+  }
+}

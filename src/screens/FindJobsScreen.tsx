@@ -18,11 +18,13 @@ import {
 } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, Funnel, MapPin, Navigation, Search, X } from 'lucide-react-native';
 import { MainStackParamList, MainTabParamList } from '@/navigation/types';
 import { JobCategoryId, JobListing } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
+import { translateShift, translateTradeCode } from '@/localization';
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { JobCard } from '@/components/JobCard';
 import { LanguageToggle } from '@/components/LanguageToggle';
@@ -49,8 +51,9 @@ const getMonthlyEquivalent = (job: JobListing): number =>
 export const FindJobsScreen: React.FC = () => {
   const navigation = useNavigation<FindNavProp>();
   const route = useRoute<FindRouteProp>();
-  const { t, userProfile, tradeCategories, refreshJobs } = useApp();
-  const cityDropdown = useCitySearch(t.common.all);
+  const { t } = useTranslation(['jobs', 'onboarding', 'common']);
+  const { userProfile, tradeCategories, refreshJobs } = useApp();
+  const cityDropdown = useCitySearch(t('common:labels.all'));
 
   const [query, setQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState<string>('All');
@@ -140,7 +143,7 @@ export const FindJobsScreen: React.FC = () => {
       } catch (err) {
         if (fetchSeqRef.current === seq) {
           setErrorMsg(
-            err instanceof Error ? err.message : 'Could not load jobs',
+            err instanceof Error ? err.message : t('common:errors.generic'),
           );
         }
       } finally {
@@ -157,6 +160,7 @@ export const FindJobsScreen: React.FC = () => {
       selectedCity,
       selectedTrade,
       shiftFilter,
+      t,
       useGpsRadius,
       userProfile.latitude,
       userProfile.longitude,
@@ -224,7 +228,7 @@ export const FindJobsScreen: React.FC = () => {
       {/* Clean White Header + Search */}
       <View style={styles.header}>
         <View style={styles.headerTop}>
-          <Text style={styles.headerTitle}>{t.findJobs.title}</Text>
+          <Text style={styles.headerTitle}>{t('jobs:findJobs.title')}</Text>
           <View style={styles.headerActions}>
             <LanguageToggle compactPill />
             <TouchableOpacity
@@ -234,7 +238,7 @@ export const FindJobsScreen: React.FC = () => {
             >
               <Funnel size={15} color={colors.primary.DEFAULT} />
               <Text style={styles.filterToggleText}>
-                {t.findJobs.categoryLabel}
+                {t('common:actions.filter')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -245,7 +249,7 @@ export const FindJobsScreen: React.FC = () => {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder={t.findJobs.searchPlaceholder}
+            placeholder={t('jobs:findJobs.searchPh')}
             placeholderTextColor={colors.text.muted}
             multiline={false}
             numberOfLines={1}
@@ -274,16 +278,16 @@ export const FindJobsScreen: React.FC = () => {
         {showFilters ? (
           <View style={styles.filterPanel}>
             {/* City Filter (searchable dropdown from get_cities API) */}
-            <Text style={styles.filterHeading}>{t.findJobs.cityLabel}</Text>
+            <Text style={styles.filterHeading}>{t('jobs:findJobs.filterCity')}</Text>
             <SearchableDropdown
               value={selectedCity}
               options={cityDropdown.options}
               onSelect={val => setSelectedCity(val)}
               onSearchChange={cityDropdown.onSearchChange}
               loading={cityDropdown.loading}
-              placeholder={t.common.all}
-              searchPlaceholder={t.onboarding.searchCityPh}
-              modalTitle={t.findJobs.cityLabel}
+              placeholder={t('common:labels.all')}
+              searchPlaceholder={t('onboarding:searchCityPh')}
+              modalTitle={t('jobs:findJobs.filterCity')}
               leftIcon={<MapPin size={16} color={colors.primary.DEFAULT} />}
               allowClear={selectedCity !== 'All'}
               onClear={() => setSelectedCity('All')}
@@ -292,7 +296,7 @@ export const FindJobsScreen: React.FC = () => {
 
             {/* Category Filter */}
             <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
-              {t.findJobs.categoryLabel}
+              {t('jobs:findJobs.filterCategory')}
             </Text>
             <ScrollView
               horizontal
@@ -319,14 +323,18 @@ export const FindJobsScreen: React.FC = () => {
                       styles.chipTextActive,
                   ]}
                 >
-                  {t.common.all}
+                  {t('common:labels.all')}
                 </Text>
               </TouchableOpacity>
 
               {tradeCategories.map(item => {
-                const tradeLabel = item.trade_name || item.name;
+                const rawTradeLabel = item.trade_name || item.name;
+                const tradeLabel = translateTradeCode(
+                  item.trade_code || item.name,
+                  rawTradeLabel,
+                );
                 const mappedCat = tradeOptionToCategoryId(
-                  tradeLabel,
+                  rawTradeLabel,
                   item.trade_code,
                 );
                 const active =
@@ -356,7 +364,7 @@ export const FindJobsScreen: React.FC = () => {
 
             {/* Work Type Filter (PDF 5.1) */}
             <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
-              Work Type
+              {t('jobs:details.workTypeLabel')}
             </Text>
             <ScrollView
               horizontal
@@ -365,10 +373,10 @@ export const FindJobsScreen: React.FC = () => {
             >
               {(
                 [
-                  { value: 'all', label: t.common.all },
-                  { value: 'Full-Time', label: 'Full-Time' },
-                  { value: 'Contract', label: 'Contract' },
-                  { value: 'Daily Wage', label: 'Daily Wage' },
+                  { value: 'all', label: t('common:labels.all') },
+                  { value: 'Full-Time', label: t('jobs:findJobs.workTypeFullTime') },
+                  { value: 'Contract', label: t('jobs:findJobs.workTypeContract') },
+                  { value: 'Daily Wage', label: t('jobs:findJobs.workTypeDailyWage') },
                 ] as const
               ).map(opt => {
                 const active = workType === opt.value;
@@ -393,7 +401,7 @@ export const FindJobsScreen: React.FC = () => {
 
             {/* Shift Filter (PDF 5.1) */}
             <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
-              {t.jobDetails.shiftTitle}
+              {t('jobs:findJobs.filterShift')}
             </Text>
             <ScrollView
               horizontal
@@ -402,10 +410,10 @@ export const FindJobsScreen: React.FC = () => {
             >
               {(
                 [
-                  { value: 'all', label: t.common.all },
-                  { value: 'Day Shift', label: 'Day Shift' },
-                  { value: 'Night Shift', label: 'Night Shift' },
-                  { value: 'Rotational', label: 'Rotational' },
+                  { value: 'all', label: t('common:labels.all') },
+                  { value: 'Day Shift', label: translateShift('Day Shift') },
+                  { value: 'Night Shift', label: translateShift('Night Shift') },
+                  { value: 'Rotational', label: translateShift('Rotational Shift') },
                 ] as const
               ).map(opt => {
                 const active = shiftFilter === opt.value;
@@ -448,7 +456,7 @@ export const FindJobsScreen: React.FC = () => {
                       useGpsRadius && styles.chipTextActive,
                     ]}
                   >
-                    Within {userProfile.maxTravelKm || 25} km
+                    {t('jobs:findJobs.withinKm', { km: userProfile.maxTravelKm || 25 })}
                   </Text>
                 </TouchableOpacity>
               ) : null}
@@ -456,7 +464,7 @@ export const FindJobsScreen: React.FC = () => {
 
             {/* Salary Filter */}
             <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
-              {t.findJobs.salaryLabel}
+              {t('jobs:findJobs.salaryLabel')}
             </Text>
             <ScrollView
               horizontal
@@ -465,10 +473,10 @@ export const FindJobsScreen: React.FC = () => {
             >
               {(
                 [
-                  { value: 0, label: t.findJobs.salaryAll },
-                  { value: 15000, label: t.findJobs.salary15k },
-                  { value: 20000, label: t.findJobs.salary20k },
-                  { value: 25000, label: t.findJobs.salary25k },
+                  { value: 0, label: t('jobs:findJobs.salaryAll') },
+                  { value: 15000, label: t('jobs:findJobs.salary15k') },
+                  { value: 20000, label: t('jobs:findJobs.salary20k') },
+                  { value: 25000, label: t('jobs:findJobs.salary25k') },
                 ] as const
               ).map(opt => {
                 const active = minSalary === opt.value;
@@ -495,14 +503,14 @@ export const FindJobsScreen: React.FC = () => {
             <View style={styles.sortRow}>
               <View style={styles.sortLabelWrap}>
                 <ArrowUpDown size={14} color={colors.text.secondary} />
-                <Text style={styles.filterHeading}>{t.findJobs.sortLabel}</Text>
+                <Text style={styles.filterHeading}>{t('jobs:findJobs.sortLabel')}</Text>
               </View>
               <View style={styles.sortPills}>
                 {(
                   [
-                    { id: 'newest', label: t.findJobs.sortNewest },
-                    { id: 'salary', label: t.findJobs.sortSalaryHigh },
-                    { id: 'nearby', label: t.findJobs.sortNearby },
+                    { id: 'newest', label: t('jobs:findJobs.sortNewest') },
+                    { id: 'salary', label: t('jobs:findJobs.sortSalaryHigh') },
+                    { id: 'nearby', label: t('jobs:findJobs.sortNearby') },
                   ] as const
                 ).map(opt => {
                   const active = sortBy === opt.id;
@@ -531,13 +539,13 @@ export const FindJobsScreen: React.FC = () => {
         {/* Results Count Bar */}
         <View style={styles.countBar}>
           <Text style={styles.countText}>
-            {t.findJobs.showing} {filteredJobs.length}
+            {t('jobs:findJobs.showing')} {filteredJobs.length}
             {totalJobs > filteredJobs.length ? ` / ${totalJobs}` : ''}{' '}
-            {t.findJobs.jobsFound}
+            {t('jobs:findJobs.jobsFound')}
           </Text>
           {hasActiveFilters ? (
             <TouchableOpacity onPress={clearAllFilters}>
-              <Text style={styles.clearText}>{t.findJobs.clearFilters}</Text>
+              <Text style={styles.clearText}>{t('jobs:findJobs.clearFilters')}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -577,7 +585,7 @@ export const FindJobsScreen: React.FC = () => {
                       color={colors.primary.DEFAULT}
                     />
                   ) : (
-                    <Text style={styles.loadMoreText}>Load More Jobs</Text>
+                    <Text style={styles.loadMoreText}>{t('jobs:findJobs.loadMoreBtn')}</Text>
                   )}
                 </TouchableOpacity>
               ) : null}
@@ -585,14 +593,14 @@ export const FindJobsScreen: React.FC = () => {
           ) : (
             <View style={styles.emptyBox}>
               <Search size={36} color={colors.text.muted} />
-              <Text style={styles.emptyTitle}>{t.findJobs.emptyTitle}</Text>
-              <Text style={styles.emptySub}>{t.findJobs.emptySub}</Text>
+              <Text style={styles.emptyTitle}>{t('jobs:findJobs.emptyTitle')}</Text>
+              <Text style={styles.emptySub}>{t('jobs:findJobs.emptySubtitle')}</Text>
               <TouchableOpacity
                 onPress={clearAllFilters}
                 style={styles.emptyBtn}
               >
                 <Text style={styles.emptyBtnText}>
-                  {t.findJobs.clearFilters}
+                  {t('jobs:findJobs.clearFilters')}
                 </Text>
               </TouchableOpacity>
             </View>

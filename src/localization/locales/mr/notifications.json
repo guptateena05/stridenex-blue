@@ -1,0 +1,21 @@
+{
+  "title": "सूचना",
+  "markAllRead": "सर्व वाचलेले करा",
+  "markingAll": "अपडेट होत आहे...",
+  "allCaughtUp": "सर्व वाचले आहे",
+  "unreadLabel": "न वाचलेल्या",
+  "filters": {
+    "all": "सर्व",
+    "unread": "न वाचलेल्या",
+    "jobs": "नोकऱ्या",
+    "requests": "ऑफर्स आणि चॅट"
+  },
+  "emptyTitle": "अजून कोणतीही सूचना नाही",
+  "emptySubtitle": "नोकरीच्या सूचना, अर्जाचे अपडेट्स आणि थेट ऑफर्स येथे दिसतील.",
+  "emptyUnread": "तुम्ही सर्व सूचना वाचल्या आहेत!",
+  "loadMoreBtn": "अधिक सूचना पहा",
+  "justNow": "आत्ताच",
+  "minutesAgo": "{{count}} मि. पूर्वी",
+  "hoursAgo": "{{count}} ता. पूर्वी",
+  "daysAgo": "{{count}} दि. पूर्वी"
+}

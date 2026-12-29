@@ -1,0 +1,53 @@
+{
+  "title": "ᱤᱧᱟᱜ ᱠᱟᱹᱢᱤ",
+  "subtitle": "ᱥᱚᱡᱷᱮ ᱚᱯᱷᱟᱨ, ᱪᱟᱹᱞᱩ ᱠᱟᱹᱢᱤ ᱟᱨ ᱱᱟᱜᱟᱢ",
+  "tabs": {
+    "offers": "ᱥᱚᱡᱷᱮ ᱚᱯᱷᱟᱨ",
+    "current": "ᱱᱤᱛᱚᱜᱟᱜ ᱠᱟᱹᱢᱤ",
+    "history": "ᱠᱟᱹᱢᱤ ᱱᱟᱜᱟᱢ",
+    "upcoming": "ᱦᱤᱡᱩᱜ ᱠᱟᱱ"
+  },
+  "offers": {
+    "emptyTitle": "ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱥᱚᱡᱷᱮ ᱚᱯᱷᱟᱨ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    "emptySubtitle": "ᱟᱢᱟᱜ ᱯᱨᱳᱯᱷᱟᱭᱤᱞ ᱠᱩᱥᱤᱭᱟᱜ ᱢᱟᱹᱞᱤᱠ ᱠᱚ ᱱᱚᱸᱰᱮ ᱥᱚᱡᱷᱮ ᱚᱯᱷᱟᱨ ᱵᱷᱮᱡᱟ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾",
+    "workSite": "ᱠᱟᱹᱢᱤ ᱴᱷᱟᱶ",
+    "reportingInfo": "ᱨᱤᱯᱳᱨᱴᱤᱝ ᱵᱤᱵᱽᱨᱚᱱ",
+    "supervisorNote": "ᱢᱟᱹᱞᱤᱠ ᱠᱷᱚᱵᱚᱨ",
+    "offeredPay": "ᱮᱢ ᱟᱠᱟᱱ ᱠᱩᱲᱟᱹᱭ",
+    "receivedOn": "ᱧᱟᱢ: {{date}}",
+    "startDate": "ᱮᱦᱚᱵ ᱢᱟᱹᱦᱤᱛ",
+    "expiresOn": "ᱪᱟᱵᱟ: {{date}}",
+    "acceptBtn": "ᱚᱯᱷᱟᱨ ᱟᱛᱟᱝ ᱢᱮ",
+    "declineBtn": "ᱢᱟᱱᱟ ᱢᱮ",
+    "messagesBtn": "ᱢᱟᱹᱞᱤᱠ ᱥᱟᱶ ᱜᱟᱞᱢᱟᱨᱟᱣ",
+    "callBtn": "ᱯᱷᱳᱱ ᱢᱮ",
+    "acceptConfirmTitle": "ᱚᱯᱷᱟᱨ ᱟᱛᱟᱝᱟᱢ?",
+    "acceptConfirmMsg": "{{company}} ᱨᱮ {{title}} ᱟᱛᱟᱝ ᱯᱟᱹᱛᱭᱟᱹᱣ ᱢᱮ᱾",
+    "declineConfirmTitle": "ᱚᱯᱷᱟᱨ ᱢᱟᱱᱟᱭᱟᱢ?",
+    "declineConfirmMsg": "ᱪᱮᱫ ᱟᱢ {{company}} ᱨᱮᱱᱟᱜ ᱱᱚᱣᱟ ᱚᱯᱷᱟᱨ ᱢᱟᱱᱟ ᱥᱟᱱᱟᱭᱮᱫ ᱢᱮᱭᱟ?",
+    "acceptedMsg": "ᱠᱟᱹᱢᱤ ᱚᱯᱷᱟᱨ ᱟᱛᱟᱝ ᱮᱱᱟ!",
+    "declinedMsg": "ᱠᱟᱹᱢᱤ ᱚᱯᱷᱟᱨ ᱢᱟᱱᱟ ᱮᱱᱟ᱾",
+    "actionFailed": "ᱫᱚᱥᱟ ᱟᱯᱰᱮᱴ ᱵᱟᱝ ᱦᱩᱭ ᱞᱮᱱᱟ᱾ ᱫᱚᱦᱲᱟ ᱠᱩᱨᱩᱢᱩᱴᱩ ᱢᱮ᱾",
+    "loadMoreBtn": "ᱟᱨᱦᱚᱸ ᱚᱯᱷᱟᱨ ᱧᱮᱞ ᱢᱮ"
+  },
+  "current": {
+    "emptyTitle": "ᱪᱟᱹᱞᱩ ᱠᱟᱹᱢᱤ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    "emptySubtitle": "ᱟᱛᱟᱝ ᱟᱠᱟᱱ ᱚᱯᱷᱟᱨ ᱟᱨ ᱧᱟᱢ ᱟᱠᱟᱱ ᱠᱟᱹᱢᱤ ᱱᱚᱸᱰᱮ ᱧᱮᱞᱚᱜᱼᱟ᱾",
+    "emptyStage": "ᱱᱚᱣᱟ ᱛᱷᱚᱠ ᱨᱮ ᱪᱮᱫ ᱠᱟᱹᱢᱤ ᱦᱚᱸ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾",
+    "payRate": "ᱠᱩᱲᱟᱹᱭ ᱫᱚᱨ",
+    "shiftTime": "ᱥᱤᱯᱷᱴ ᱚᱠᱛᱚ",
+    "supervisor": "ᱥᱩᱯᱟᱨᱵᱷᱟᱭᱡᱟᱨ",
+    "completedBadge": "ᱯᱩᱨᱟᱹᱣ",
+    "startedLabel": "ᱮᱦᱚᱵ: {{date}}",
+    "startsLabel": "ᱮᱦᱚᱵᱚᱜᱼᱟ: {{date}}",
+    "regularShift": "ᱱᱤᱭᱚᱢ ᱥᱤᱯᱷᱴ",
+    "employerContact": "ᱥᱟᱭᱤᱴ ᱥᱟᱹᱜᱟᱹᱭ",
+    "viewDetails": "ᱵᱤᱵᱽᱨᱚᱱ",
+    "messagesBtn": "ᱠᱷᱚᱵᱚᱨ",
+    "callBtn": "ᱯᱷᱳᱱ"
+  },
+  "history": {
+    "emptyTitle": "ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱯᱩᱨᱟᱹᱣ ᱠᱟᱹᱢᱤ ᱱᱟᱜᱟᱢ ᱵᱟᱹᱱᱩᱜᱼᱟ",
+    "emptySubtitle": "ᱯᱩᱨᱟᱹᱣ ᱟᱠᱟᱱ ᱠᱟᱹᱢᱤ ᱠᱚ ᱱᱚᱸᱰᱮ ᱚᱞ ᱛᱟᱦᱮᱸᱱᱟ᱾"
+  }
+}

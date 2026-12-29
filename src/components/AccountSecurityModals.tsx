@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, Lock, Mail, X } from 'lucide-react-native';
 import { useApp } from '@/context/AppContext';
 import { AppAlert } from '@/utils/appAlert';
@@ -28,7 +29,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   visible,
   onClose,
 }) => {
-  const { t, changePassword } = useApp();
+  const { t } = useTranslation(['auth', 'common']);
+  const { changePassword } = useApp();
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -54,19 +56,19 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   const handleSubmit = async () => {
     setErrorMsg(null);
     if (!currentPassword) {
-      setErrorMsg('Please enter your current password.');
+      setErrorMsg(t('auth:security.errCurrentRequired'));
       return;
     }
-    if (newPassword.length < 8) {
-      setErrorMsg(t.auth.errPasswordLen);
+    if (newPassword.length < 6) {
+      setErrorMsg(t('auth:security.errNewMinLen'));
       return;
     }
     if (newPassword === currentPassword) {
-      setErrorMsg('New password must differ from current password.');
+      setErrorMsg(t('auth:security.errSamePassword'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setErrorMsg(t.auth.errPasswordMatch);
+      setErrorMsg(t('auth:security.errConfirmMismatch'));
       return;
     }
 
@@ -79,15 +81,15 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
       });
       onClose();
       AppAlert.alert(
-        t.settings.changePasswordBtn,
-        `${msg || 'Password changed successfully.'} Please log in with your new password.`,
-        [{ text: t.common.ok }],
+        t('auth:security.changePasswordTitle'),
+        msg || t('auth:security.passwordUpdatedMsg'),
+        [{ text: t('common:actions.ok') }],
         { tone: 'success' },
       );
     } catch (err) {
       setSaving(false);
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to change password',
+        err instanceof Error ? err.message : t('common:errors.generic'),
       );
     }
   };
@@ -110,7 +112,9 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                 <View style={styles.iconCircle}>
                   <Lock size={18} color={colors.primary.DEFAULT} />
                 </View>
-                <Text style={styles.title}>{t.settings.changePasswordBtn}</Text>
+                <Text style={styles.title}>
+                  {t('auth:security.changePasswordTitle')}
+                </Text>
               </View>
               <TouchableOpacity
                 onPress={onClose}
@@ -127,7 +131,9 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
               </View>
             ) : null}
 
-            <Text style={styles.label}>{t.settings.currentPasswordLabel}</Text>
+            <Text style={styles.label}>
+              {t('auth:security.currentPasswordLabel')}
+            </Text>
             <View style={styles.passwordWrap}>
               <TextInput
                 value={currentPassword}
@@ -135,7 +141,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   setCurrentPassword(v);
                   setErrorMsg(null);
                 }}
-                placeholder="••••••••"
+                placeholder={t('auth:security.currentPasswordPh')}
                 placeholderTextColor={colors.text.muted}
                 secureTextEntry={!showCurrent}
                 style={styles.passwordInput}
@@ -152,7 +158,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.label}>{t.settings.newPasswordLabel}</Text>
+            <Text style={styles.label}>{t('auth:security.newPasswordLabel')}</Text>
             <View style={styles.passwordWrap}>
               <TextInput
                 value={newPassword}
@@ -160,7 +166,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   setNewPassword(v);
                   setErrorMsg(null);
                 }}
-                placeholder={t.auth.passwordPh}
+                placeholder={t('auth:security.newPasswordPh')}
                 placeholderTextColor={colors.text.muted}
                 secureTextEntry={!showNew}
                 style={styles.passwordInput}
@@ -178,7 +184,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
             </View>
 
             <Text style={styles.label}>
-              {t.settings.confirmPasswordLabel}
+              {t('auth:security.confirmNewPasswordLabel')}
             </Text>
             <View style={styles.passwordWrap}>
               <TextInput
@@ -187,7 +193,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   setConfirmPassword(v);
                   setErrorMsg(null);
                 }}
-                placeholder={t.auth.confirmPasswordPh}
+                placeholder={t('auth:security.confirmNewPasswordPh')}
                 placeholderTextColor={colors.text.muted}
                 secureTextEntry={!showConfirm}
                 style={styles.passwordInput}
@@ -210,7 +216,9 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                 disabled={saving}
                 style={styles.cancelBtn}
               >
-                <Text style={styles.cancelBtnText}>{t.common.cancel}</Text>
+                <Text style={styles.cancelBtnText}>
+                  {t('common:actions.cancel')}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleSubmit}
@@ -221,7 +229,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Text style={styles.primaryBtnText}>
-                    {t.common.saveChanges}
+                    {t('common:actions.saveChanges')}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -242,7 +250,8 @@ export const UpdateEmailModal: React.FC<UpdateEmailModalProps> = ({
   visible,
   onClose,
 }) => {
-  const { t, userProfile, updateAccountEmail } = useApp();
+  const { t } = useTranslation(['auth', 'common']);
+  const { userProfile, updateAccountEmail } = useApp();
   const isPlaceholder = isUnsetOrDummyEmail(userProfile.userEmail);
 
   const [email, setEmail] = useState(
@@ -262,20 +271,18 @@ export const UpdateEmailModal: React.FC<UpdateEmailModalProps> = ({
     setErrorMsg(null);
     const clean = email.trim().toLowerCase();
     if (!clean || !EMAIL_REGEX.test(clean)) {
-      setErrorMsg('Please enter a valid email address.');
+      setErrorMsg(t('auth:security.errValidEmail'));
       return;
     }
     if (clean.endsWith('@blue.stridenex.local')) {
-      setErrorMsg(
-        'Placeholder @blue.stridenex.local addresses cannot be used. Enter your personal email.',
-      );
+      setErrorMsg(t('auth:security.errDummyEmail'));
       return;
     }
     if (
       !isPlaceholder &&
       clean === (userProfile.userEmail || '').trim().toLowerCase()
     ) {
-      setErrorMsg('Please enter a new email address different from your current email.');
+      setErrorMsg(t('auth:security.errSameEmail'));
       return;
     }
 
@@ -284,14 +291,14 @@ export const UpdateEmailModal: React.FC<UpdateEmailModalProps> = ({
       const res = await updateAccountEmail(clean);
       onClose();
       AppAlert.alert(
-        t.settings.updateEmailBtn,
-        res.message || 'Email updated successfully',
-        [{ text: t.common.ok }],
+        t('auth:security.updateEmailTitle'),
+        res.message || t('auth:security.emailUpdatedMsg'),
+        [{ text: t('common:actions.ok') }],
         { tone: 'success' },
       );
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to update email',
+        err instanceof Error ? err.message : t('auth:security.emailUpdateFailed'),
       );
     } finally {
       setSaving(false);
@@ -316,7 +323,9 @@ export const UpdateEmailModal: React.FC<UpdateEmailModalProps> = ({
                 <View style={styles.iconCircle}>
                   <Mail size={18} color={colors.primary.DEFAULT} />
                 </View>
-                <Text style={styles.title}>{t.settings.updateEmailBtn}</Text>
+                <Text style={styles.title}>
+                  {t('auth:security.updateEmailTitle')}
+                </Text>
               </View>
               <TouchableOpacity
                 onPress={onClose}
@@ -329,8 +338,7 @@ export const UpdateEmailModal: React.FC<UpdateEmailModalProps> = ({
 
             {isPlaceholder ? (
               <Text style={styles.hintText}>
-                Link a personal email address for security alerts and account
-                recovery.
+                {t('auth:security.emailPlaceholderHint')}
               </Text>
             ) : null}
 
@@ -340,14 +348,14 @@ export const UpdateEmailModal: React.FC<UpdateEmailModalProps> = ({
               </View>
             ) : null}
 
-            <Text style={styles.label}>{t.settings.emailLabel}</Text>
+            <Text style={styles.label}>{t('auth:security.emailLabel')}</Text>
             <TextInput
               value={email}
               onChangeText={v => {
                 setEmail(v);
                 setErrorMsg(null);
               }}
-              placeholder={t.auth.emailPh}
+              placeholder={t('auth:signup.emailPh')}
               placeholderTextColor={colors.text.muted}
               keyboardType="email-address"
               autoCapitalize="none"
@@ -361,7 +369,9 @@ export const UpdateEmailModal: React.FC<UpdateEmailModalProps> = ({
                 disabled={saving}
                 style={styles.cancelBtn}
               >
-                <Text style={styles.cancelBtnText}>{t.common.cancel}</Text>
+                <Text style={styles.cancelBtnText}>
+                  {t('common:actions.cancel')}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleSave}
@@ -372,7 +382,7 @@ export const UpdateEmailModal: React.FC<UpdateEmailModalProps> = ({
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Text style={styles.primaryBtnText}>
-                    {t.common.saveChanges}
+                    {t('common:actions.saveChanges')}
                   </Text>
                 )}
               </TouchableOpacity>

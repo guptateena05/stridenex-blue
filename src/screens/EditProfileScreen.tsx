@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   Camera,
   CircleCheck,
@@ -35,9 +36,12 @@ import {
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
 import {
-  PAY_UNIT_LABELS,
-  SHIFT_LABELS,
-} from '@/i18n/translations';
+  translateDocType,
+  translateEmploymentStatus,
+  translatePayUnit,
+  translateShift,
+  translateTradeCode,
+} from '@/localization';
 import { isAllowedProfileFileExtension } from '@/api/blueApi';
 import { pickUploadAsset } from '@/utils/filePicker';
 import { AppAlert } from '@/utils/appAlert';
@@ -63,9 +67,8 @@ const DOC_TYPES: WorkerDocumentRow['document_type'][] = [
 ];
 
 export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
+  const { t } = useTranslation(['profile', 'onboarding', 'auth', 'common']);
   const {
-    language,
-    t,
     authTokenHeader,
     userProfile,
     tradeCategories,
@@ -106,8 +109,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     if (userProfile.skills && userProfile.skills.length > 0) {
       return userProfile.skills;
     }
-    const raw =
-      language === 'hi' ? userProfile.skillsListHi : userProfile.skillsListEn;
+    const raw = userProfile.skillsListEn || userProfile.skillsListHi;
     return raw
       ? raw
           .split(',')
@@ -172,7 +174,10 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
 
   const tradeOptions = tradeCategories.map(item => ({
     value: item.name,
-    label: item.trade_name || item.name,
+    label: translateTradeCode(
+      item.trade_code || item.name,
+      item.trade_name || item.name,
+    ),
   }));
 
   const handleDetectGps = async () => {
@@ -199,7 +204,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       }
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : t.onboarding.gpsFallbackMsg,
+        err instanceof Error ? err.message : t('onboarding:gpsFallbackMsg'),
       );
     } finally {
       setDetectingGps(false);
@@ -258,26 +263,24 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     const cleanFirst = firstName.trim();
     const cleanLast = lastName.trim();
     if (!cleanFirst) {
-      setErrorMsg(t.signup.errFirstName);
+      setErrorMsg(t('auth:signup.errFirstName'));
       return;
     }
 
     const parsedMaxKm = Number(maxTravelKm);
     if (!Number.isFinite(parsedMaxKm) || parsedMaxKm <= 0) {
-      setErrorMsg('Max travel distance (km) must be greater than 0.');
+      setErrorMsg(t('profile:edit.errMaxTravel'));
       return;
     }
 
     const cleanPhotoUrl = profilePhotoUrl.trim();
     const cleanResumeUrl = resumeUrl.trim();
     if (cleanPhotoUrl && !isAllowedProfileFileExtension(cleanPhotoUrl)) {
-      setErrorMsg(
-        'Profile photo must be .pdf, .jpg, .jpeg, .png, .doc, or .docx',
-      );
+      setErrorMsg(t('profile:edit.errPhotoExt'));
       return;
     }
     if (cleanResumeUrl && !isAllowedProfileFileExtension(cleanResumeUrl)) {
-      setErrorMsg('Resume must be .pdf, .jpg, .jpeg, .png, .doc, or .docx');
+      setErrorMsg(t('profile:edit.errResumeExt'));
       return;
     }
 
@@ -293,9 +296,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
         cert.certificate_file &&
         !isAllowedProfileFileExtension(cert.certificate_file)
       ) {
-        setErrorMsg(
-          'Certificate file must be .pdf, .jpg, .jpeg, .png, .doc, or .docx',
-        );
+        setErrorMsg(t('profile:edit.errCertExt'));
         return;
       }
     }
@@ -304,9 +305,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     for (const row of workHistory) {
       if (!row.company_name.trim() && !row.role_title.trim()) continue;
       if (!row.company_name.trim() || !row.role_title.trim() || !row.start_date.trim()) {
-        setErrorMsg(
-          'Each work history entry requires company name, role title, and start date (YYYY-MM-DD).',
-        );
+        setErrorMsg(t('profile:edit.errWorkFields'));
         return;
       }
       const start = row.start_date.trim();
@@ -315,7 +314,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
           ? undefined
           : row.end_date?.trim() || undefined;
       if (end && end < start) {
-        setErrorMsg('Work history end date cannot be earlier than start date.');
+        setErrorMsg(t('profile:edit.errWorkEndDate'));
         return;
       }
       cleanWorkHistory.push({
@@ -333,11 +332,11 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       const latNum = parseFloat(latitude);
       const lngNum = parseFloat(longitude);
       if (Number.isNaN(latNum) || Number.isNaN(lngNum)) {
-        setErrorMsg(t.onboarding.gpsFallbackMsg);
+        setErrorMsg(t('onboarding:gpsFallbackMsg'));
         return;
       }
     } else if (!city.trim()) {
-      setErrorMsg(t.onboarding.searchCityLabel);
+      setErrorMsg(t('onboarding:errCityRequired'));
       return;
     }
 
@@ -390,9 +389,11 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
         });
       }
 
-      setSavedMsg(t.editProfile.savedSuccess);
+      setSavedMsg(t('profile:edit.savedSuccess'));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Save failed');
+      setErrorMsg(
+        err instanceof Error ? err.message : t('profile:edit.errSaveFailed'),
+      );
     } finally {
       setSaving(false);
     }
@@ -410,10 +411,10 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       const fileUrl = await uploadPrivateFile(asset);
       setProfilePhotoUrl(fileUrl);
       await saveRemoteProfile({ profile_photo: fileUrl });
-      setSavedMsg('Profile photo updated.');
+      setSavedMsg(t('profile:edit.photoUpdated'));
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed uploading profile photo',
+        err instanceof Error ? err.message : t('profile:edit.errPhotoUpload'),
       );
     } finally {
       setUploadingPhoto(false);
@@ -427,10 +428,10 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     try {
       setProfilePhotoUrl('');
       await saveRemoteProfile({ profile_photo: null });
-      setSavedMsg('Profile photo removed.');
+      setSavedMsg(t('profile:edit.photoRemoved'));
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed removing profile photo',
+        err instanceof Error ? err.message : t('profile:edit.errPhotoRemove'),
       );
     } finally {
       setUploadingPhoto(false);
@@ -447,7 +448,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       setResumeUrl(fileUrl);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed uploading resume',
+        err instanceof Error ? err.message : t('profile:edit.errResumeUpload'),
       );
     } finally {
       setUploadingResume(false);
@@ -464,7 +465,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       updateCertificationRow(idx, { certificate_file: fileUrl });
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Failed uploading certificate',
+        err instanceof Error ? err.message : t('profile:edit.errCertUpload'),
       );
     } finally {
       setUploadingCertIdx(null);
@@ -481,7 +482,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       }
     } catch (err) {
       setDocErrorMsg(
-        err instanceof Error ? err.message : 'Could not pick file',
+        err instanceof Error ? err.message : t('profile:edit.errDocPick'),
       );
     }
   };
@@ -505,7 +506,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleUploadDoc = async () => {
     if (!docPickedFile) {
-      setDocErrorMsg('Please choose a document file to upload.');
+      setDocErrorMsg(t('profile:edit.errChooseDoc'));
       return;
     }
     const editingDocId = replacingDocId;
@@ -524,11 +525,11 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       setDocPickedFile(null);
       setDocSavedMsg(
         editingDocId
-          ? 'Document replaced in locker'
-          : t.editProfile.docSuccess,
+          ? t('profile:edit.docReplaced')
+          : t('profile:edit.docSuccess'),
       );
     } catch (err) {
-      setDocErrorMsg(err instanceof Error ? err.message : 'Upload failed');
+      setDocErrorMsg(err instanceof Error ? err.message : t('common:errors.generic'));
     } finally {
       setUploadingDoc(false);
     }
@@ -537,13 +538,14 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   const handleDeleteDoc = (doc: WorkerDocumentRow) => {
     const docId = doc.name;
     if (!docId) return;
+    const translatedType = translateDocType(doc.document_type);
     AppAlert.alert(
-      'Remove Document',
-      `Remove ${doc.document_type} from your Document Locker?`,
+      t('profile:edit.removeDocTitle'),
+      t('profile:edit.removeDocMsg', { type: translatedType }),
       [
-        { text: t.common.cancel, style: 'cancel' },
+        { text: t('common:actions.cancel'), style: 'cancel' },
         {
-          text: 'Remove',
+          text: t('common:actions.remove'),
           style: 'destructive',
           onPress: async () => {
             setDocErrorMsg(null);
@@ -554,10 +556,10 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               if (replacingDocId === docId) {
                 cancelReplaceDoc();
               }
-              setDocSavedMsg('Document removed from locker');
+              setDocSavedMsg(t('profile:edit.docRemoved'));
             } catch (err) {
               setDocErrorMsg(
-                err instanceof Error ? err.message : 'Delete failed',
+                err instanceof Error ? err.message : t('common:errors.generic'),
               );
             } finally {
               setDeletingDocId(null);
@@ -571,7 +573,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={t.editProfile.title}
+        title={t('profile:edit.title')}
         onBack={() => navigation.goBack()}
       />
 
@@ -619,9 +621,9 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                 )}
               </View>
               <View style={styles.photoMetaCol}>
-                <Text style={styles.photoTitle}>Profile Photo</Text>
+                <Text style={styles.photoTitle}>{t('profile:edit.profilePhoto')}</Text>
                 <Text style={styles.photoSubtitle}>
-                  JPG or PNG • Shown on your profile card
+                  {t('profile:edit.photoHint')}
                 </Text>
                 <View style={styles.photoActionsRow}>
                   <TouchableOpacity
@@ -635,7 +637,9 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                   >
                     <Camera size={14} color={colors.primary.DEFAULT} />
                     <Text style={styles.photoUploadBtnText}>
-                      {profilePhotoUrl ? 'Change Photo' : 'Upload Photo'}
+                      {profilePhotoUrl
+                        ? t('profile:edit.changePhoto')
+                        : t('profile:edit.uploadPhoto')}
                     </Text>
                   </TouchableOpacity>
                   {profilePhotoUrl ? (
@@ -649,14 +653,16 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                       activeOpacity={0.85}
                     >
                       <Trash2 size={14} color={colors.status.dangerText} />
-                      <Text style={styles.photoRemoveBtnText}>Remove</Text>
+                      <Text style={styles.photoRemoveBtnText}>
+                        {t('profile:edit.removePhoto')}
+                      </Text>
                     </TouchableOpacity>
                   ) : null}
                 </View>
               </View>
             </View>
 
-            <Text style={styles.label}>{t.editProfile.firstName}</Text>
+            <Text style={styles.label}>{t('profile:edit.firstName')}</Text>
             <TextInput
               value={firstName}
               onChangeText={setFirstName}
@@ -665,7 +671,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
             />
 
-            <Text style={styles.label}>{t.editProfile.lastName}</Text>
+            <Text style={styles.label}>{t('profile:edit.lastName')}</Text>
             <TextInput
               value={lastName}
               onChangeText={setLastName}
@@ -674,18 +680,18 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
             />
 
-            <Text style={styles.label}>{t.editProfile.headline}</Text>
+            <Text style={styles.label}>{t('profile:edit.headline')}</Text>
             <TextInput
               value={headline}
               onChangeText={setHeadline}
-              placeholder={t.onboarding.headlinePh}
+              placeholder={t('onboarding:headlinePh')}
               placeholderTextColor={colors.text.muted}
               multiline={false}
               numberOfLines={1}
               style={styles.input}
             />
 
-            <Text style={styles.label}>{t.editProfile.experience}</Text>
+            <Text style={styles.label}>{t('profile:edit.experience')}</Text>
             <TextInput
               value={yearsExp}
               onChangeText={v => setYearsExp(v.replace(/\D/g, ''))}
@@ -695,7 +701,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
             />
 
-            <Text style={styles.label}>{t.editProfile.expectedSalary}</Text>
+            <Text style={styles.label}>{t('profile:edit.expectedSalary')}</Text>
             <TextInput
               value={expectedSalary}
               onChangeText={v => setExpectedSalary(v.replace(/\D/g, ''))}
@@ -705,7 +711,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
             />
 
-            <Text style={styles.label}>{t.editProfile.payUnit}</Text>
+            <Text style={styles.label}>{t('profile:edit.payUnit')}</Text>
             <View style={styles.chipsWrap}>
               {(['Per Month', 'Per Day'] as const).map(unit => {
                 const active = payUnit === unit;
@@ -721,30 +727,27 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                         active && styles.chipTextActive,
                       ]}
                     >
-                      {PAY_UNIT_LABELS[language][unit]}
+                      {translatePayUnit(unit)}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
 
-            <Text style={styles.label}>{t.editProfile.shiftLabel}</Text>
+            <Text style={styles.label}>{t('profile:edit.shiftLabel')}</Text>
             <View style={styles.chipsWrap}>
               {(
                 [
-                  { val: 'Day Shift', label: SHIFT_LABELS[language].day },
-                  { val: 'Night Shift', label: SHIFT_LABELS[language].night },
-                  {
-                    val: 'Rotational Shift',
-                    label: SHIFT_LABELS[language].rotational,
-                  },
+                  'Day Shift',
+                  'Night Shift',
+                  'Rotational Shift',
                 ] as const
               ).map(s => {
-                const active = preferredShift === s.val;
+                const active = preferredShift === s;
                 return (
                   <TouchableOpacity
-                    key={s.val}
-                    onPress={() => setPreferredShift(s.val)}
+                    key={s}
+                    onPress={() => setPreferredShift(s)}
                     style={[styles.chip, active && styles.chipActive]}
                   >
                     <Text
@@ -753,7 +756,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                         active && styles.chipTextActive,
                       ]}
                     >
-                      {s.label}
+                      {translateShift(s)}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -761,13 +764,13 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
             </View>
 
             <SkillsEditor
-              label={t.editProfile.skillsInput}
+              label={t('profile:edit.skillsInput')}
               skills={skills}
               onChange={setSkills}
-              placeholder={t.editProfile.skillsPh}
+              placeholder={t('profile:edit.skillsPh')}
             />
 
-            <Text style={styles.label}>{t.editProfile.skill}</Text>
+            <Text style={styles.label}>{t('profile:edit.skill')}</Text>
             {tradeCategoriesLoading && tradeOptions.length === 0 ? (
               <ActivityIndicator
                 size="small"
@@ -798,29 +801,29 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             )}
 
-            <Text style={styles.label}>Secondary Trades (Optional)</Text>
+            <Text style={styles.label}>{t('profile:edit.secondaryTrades')}</Text>
             <TextInput
               value={secondaryTrades}
               onChangeText={setSecondaryTrades}
-              placeholder="e.g. Welding, Grinding"
+              placeholder={t('profile:edit.secondaryTradesPh')}
               placeholderTextColor={colors.text.muted}
               multiline={false}
               numberOfLines={1}
               style={styles.input}
             />
 
-            <Text style={styles.label}>Languages Spoken (Optional)</Text>
+            <Text style={styles.label}>{t('profile:edit.languagesSpoken')}</Text>
             <TextInput
               value={languagesSpoken}
               onChangeText={setLanguagesSpoken}
-              placeholder="e.g. Hindi, Marathi"
+              placeholder={t('profile:edit.languagesSpokenPh')}
               placeholderTextColor={colors.text.muted}
               multiline={false}
               numberOfLines={1}
               style={styles.input}
             />
 
-            <Text style={styles.label}>Location Mode</Text>
+            <Text style={styles.label}>{t('profile:edit.locationMode')}</Text>
             <View style={styles.chipsWrap}>
               {(['Manual City', 'GPS Auto-Detect'] as const).map(mode => {
                 const active = locationMode === mode;
@@ -837,8 +840,8 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                       ]}
                     >
                       {mode === 'Manual City'
-                        ? t.onboarding.manualMode
-                        : t.onboarding.gpsMode}
+                        ? t('onboarding:manualMode')
+                        : t('onboarding:gpsMode')}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -848,15 +851,15 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
             {locationMode === 'Manual City' ? (
               <>
                 <SearchableDropdown
-                  label={t.editProfile.city}
+                  label={t('profile:edit.city')}
                   value={city}
                   options={cityDropdown.options}
                   onSelect={val => setCity(val)}
                   onSearchChange={cityDropdown.onSearchChange}
                   loading={cityDropdown.loading}
-                  placeholder={t.onboarding.searchCityPh}
-                  searchPlaceholder={t.onboarding.searchCityPh}
-                  modalTitle={t.editProfile.city}
+                  placeholder={t('onboarding:searchCityPh')}
+                  searchPlaceholder={t('onboarding:searchCityPh')}
+                  modalTitle={t('profile:edit.city')}
                   leftIcon={
                     <MapPin size={16} color={colors.primary.DEFAULT} />
                   }
@@ -864,11 +867,11 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
 
                 <View style={styles.row2}>
                   <View style={styles.col}>
-                    <Text style={styles.label}>District (Optional)</Text>
+                    <Text style={styles.label}>{t('profile:edit.district')}</Text>
                     <TextInput
                       value={district}
                       onChangeText={setDistrict}
-                      placeholder="e.g. Pune"
+                      placeholder={t('profile:edit.districtPh')}
                       placeholderTextColor={colors.text.muted}
                       multiline={false}
                       numberOfLines={1}
@@ -876,11 +879,11 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                     />
                   </View>
                   <View style={styles.col}>
-                    <Text style={styles.label}>State (Optional)</Text>
+                    <Text style={styles.label}>{t('profile:edit.state')}</Text>
                     <TextInput
                       value={stateName}
                       onChangeText={setStateName}
-                      placeholder="e.g. Maharashtra"
+                      placeholder={t('profile:edit.statePh')}
                       placeholderTextColor={colors.text.muted}
                       multiline={false}
                       numberOfLines={1}
@@ -906,14 +909,14 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                     <>
                       <Navigation size={16} color={colors.primary.DEFAULT} />
                       <Text style={styles.docBtnText}>
-                        {t.onboarding.detectGpsBtn}
+                        {t('onboarding:detectGpsBtn')}
                       </Text>
                     </>
                   )}
                 </TouchableOpacity>
                 <View style={styles.row2}>
                   <View style={styles.col}>
-                    <Text style={styles.label}>{t.onboarding.latLabel}</Text>
+                    <Text style={styles.label}>{t('onboarding:latLabel')}</Text>
                     <TextInput
                       value={latitude}
                       onChangeText={setLatitude}
@@ -926,7 +929,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                     />
                   </View>
                   <View style={styles.col}>
-                    <Text style={styles.label}>{t.onboarding.lngLabel}</Text>
+                    <Text style={styles.label}>{t('onboarding:lngLabel')}</Text>
                     <TextInput
                       value={longitude}
                       onChangeText={setLongitude}
@@ -944,11 +947,11 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
 
             <View style={styles.row2}>
               <View style={styles.col}>
-                <Text style={styles.label}>{t.editProfile.areaLabel}</Text>
+                <Text style={styles.label}>{t('profile:edit.areaLabel')}</Text>
                 <TextInput
                   value={areaLocality}
                   onChangeText={setAreaLocality}
-                  placeholder={t.onboarding.areaPh}
+                  placeholder={t('onboarding:areaPh')}
                   placeholderTextColor={colors.text.muted}
                   multiline={false}
                   numberOfLines={1}
@@ -956,7 +959,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                 />
               </View>
               <View style={styles.col}>
-                <Text style={styles.label}>{t.onboarding.maxTravelLabel}</Text>
+                <Text style={styles.label}>{t('onboarding:maxTravelLabel')}</Text>
                 <TextInput
                   value={maxTravelKm}
                   onChangeText={v => setMaxTravelKm(v.replace(/\D/g, ''))}
@@ -971,9 +974,9 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
             </View>
 
             <FilePickerField
-              label="Resume File (Optional)"
+              label={t('profile:edit.resumeLabel')}
               fileName={resumeUrl}
-              placeholder="Select resume (.pdf, .doc, .docx, image)"
+              placeholder={t('profile:edit.resumePh')}
               loading={uploadingResume}
               onPick={handlePickResume}
               onClear={() => setResumeUrl('')}
@@ -981,21 +984,21 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
 
             {/* Certifications (PDF 5.2) */}
             <View style={styles.subHeaderRow}>
-              <Text style={styles.label}>Certifications</Text>
+              <Text style={styles.label}>{t('profile:sections.certifications')}</Text>
               <TouchableOpacity
                 onPress={addCertificationRow}
                 style={styles.addMiniBtn}
                 activeOpacity={0.8}
               >
                 <Plus size={14} color={colors.primary.DEFAULT} />
-                <Text style={styles.addMiniBtnText}>Add</Text>
+                <Text style={styles.addMiniBtnText}>{t('common:actions.add')}</Text>
               </TouchableOpacity>
             </View>
             {certifications.map((cert, idx) => (
               <View key={idx} style={styles.childBox}>
                 <View style={styles.childBoxHeader}>
                   <Text style={styles.childBoxTitle}>
-                    Certificate #{idx + 1}
+                    {t('profile:edit.certItemTitle', { num: idx + 1 })}
                   </Text>
                   <TouchableOpacity onPress={() => removeCertificationRow(idx)}>
                     <Trash2 size={16} color={colors.status.dangerText} />
@@ -1006,7 +1009,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                   onChangeText={v =>
                     updateCertificationRow(idx, { certificate_name: v })
                   }
-                  placeholder="Certificate Name (e.g. ITI Machinist)"
+                  placeholder={t('profile:edit.certNamePh')}
                   placeholderTextColor={colors.text.muted}
                   multiline={false}
                   numberOfLines={1}
@@ -1017,7 +1020,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                   onChangeText={v =>
                     updateCertificationRow(idx, { issuing_authority: v })
                   }
-                  placeholder="Issuing Authority (e.g. NCVT)"
+                  placeholder={t('profile:edit.certAuthPh')}
                   placeholderTextColor={colors.text.muted}
                   multiline={false}
                   numberOfLines={1}
@@ -1025,7 +1028,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                 />
                 <FilePickerField
                   fileName={cert.certificate_file}
-                  placeholder="Attach certificate (.pdf, image, .doc)"
+                  placeholder={t('profile:edit.certFilePh')}
                   loading={uploadingCertIdx === idx}
                   onPick={() => handlePickCertFile(idx)}
                   onClear={() =>
@@ -1038,20 +1041,22 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
 
             {/* Work History (PDF 5.2) */}
             <View style={styles.subHeaderRow}>
-              <Text style={styles.label}>Work History</Text>
+              <Text style={styles.label}>{t('profile:sections.workHistory')}</Text>
               <TouchableOpacity
                 onPress={addWorkHistoryRow}
                 style={styles.addMiniBtn}
                 activeOpacity={0.8}
               >
                 <Plus size={14} color={colors.primary.DEFAULT} />
-                <Text style={styles.addMiniBtnText}>Add</Text>
+                <Text style={styles.addMiniBtnText}>{t('common:actions.add')}</Text>
               </TouchableOpacity>
             </View>
             {workHistory.map((item, idx) => (
               <View key={idx} style={styles.childBox}>
                 <View style={styles.childBoxHeader}>
-                  <Text style={styles.childBoxTitle}>Job #{idx + 1}</Text>
+                  <Text style={styles.childBoxTitle}>
+                    {t('profile:edit.workItemTitle', { num: idx + 1 })}
+                  </Text>
                   <TouchableOpacity onPress={() => removeWorkHistoryRow(idx)}>
                     <Trash2 size={16} color={colors.status.dangerText} />
                   </TouchableOpacity>
@@ -1061,7 +1066,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                   onChangeText={v =>
                     updateWorkHistoryRow(idx, { company_name: v })
                   }
-                  placeholder="Company Name (e.g. Apex Precision)"
+                  placeholder={t('profile:edit.companyPh')}
                   placeholderTextColor={colors.text.muted}
                   multiline={false}
                   numberOfLines={1}
@@ -1072,7 +1077,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                   onChangeText={v =>
                     updateWorkHistoryRow(idx, { role_title: v })
                   }
-                  placeholder="Role Title (e.g. CNC Operator)"
+                  placeholder={t('profile:edit.rolePh')}
                   placeholderTextColor={colors.text.muted}
                   multiline={false}
                   numberOfLines={1}
@@ -1099,7 +1104,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                             active && styles.chipTextActive,
                           ]}
                         >
-                          {st}
+                          {translateEmploymentStatus(st)}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -1112,7 +1117,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                       onChangeText={v =>
                         updateWorkHistoryRow(idx, { start_date: v })
                       }
-                      placeholder="Start YYYY-MM-DD"
+                      placeholder={t('profile:edit.startDatePh')}
                       placeholderTextColor={colors.text.muted}
                       multiline={false}
                       numberOfLines={1}
@@ -1126,7 +1131,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                         onChangeText={v =>
                           updateWorkHistoryRow(idx, { end_date: v })
                         }
-                        placeholder="End YYYY-MM-DD"
+                        placeholder={t('profile:edit.endDatePh')}
                         placeholderTextColor={colors.text.muted}
                         multiline={false}
                         numberOfLines={1}
@@ -1140,7 +1145,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                   onChangeText={v =>
                     updateWorkHistoryRow(idx, { location: v })
                   }
-                  placeholder="Location (e.g. Chakan, Pune)"
+                  placeholder={t('profile:edit.workLocationPh')}
                   placeholderTextColor={colors.text.muted}
                   multiline={false}
                   numberOfLines={1}
@@ -1151,7 +1156,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                   onChangeText={v =>
                     updateWorkHistoryRow(idx, { work_summary: v })
                   }
-                  placeholder="Work Summary (Optional)"
+                  placeholder={t('profile:edit.workSummaryPh')}
                   placeholderTextColor={colors.text.muted}
                   multiline={false}
                   numberOfLines={1}
@@ -1169,7 +1174,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               {saving ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveBtnText}>{t.common.saveChanges}</Text>
+                <Text style={styles.saveBtnText}>{t('common:actions.saveChanges')}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -1177,7 +1182,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
           {/* Document Locker Card (PDF 5.6) */}
           <View style={[styles.card, styles.docCard]}>
             <Text style={styles.sectionHeading}>
-              {t.editProfile.docSectionTitle}
+              {t('profile:edit.docSectionTitle')}
             </Text>
 
             {docErrorMsg ? (
@@ -1196,17 +1201,19 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
             {replacingDocId ? (
               <View style={styles.replaceBanner}>
                 <Text style={styles.replaceBannerText}>
-                  Replacing existing {docType} document
+                  {t('profile:edit.replacingBanner', {
+                    type: translateDocType(docType),
+                  })}
                 </Text>
                 <TouchableOpacity onPress={cancelReplaceDoc} hitSlop={8}>
                   <Text style={styles.replaceCancelText}>
-                    {t.common.cancel}
+                    {t('common:actions.cancel')}
                   </Text>
                 </TouchableOpacity>
               </View>
             ) : null}
 
-            <Text style={styles.label}>{t.editProfile.docTypeLabel}</Text>
+            <Text style={styles.label}>{t('profile:edit.docTypeLabel')}</Text>
             <View style={styles.chipsWrap}>
               {DOC_TYPES.map(dt => {
                 const active = docType === dt;
@@ -1222,7 +1229,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                         active && styles.chipTextActive,
                       ]}
                     >
-                      {dt}
+                      {translateDocType(dt)}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -1232,7 +1239,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
             <TextInput
               value={docNumber}
               onChangeText={setDocNumber}
-              placeholder={t.editProfile.docNumberPh}
+              placeholder={t('profile:edit.docNumberPh')}
               placeholderTextColor={colors.text.muted}
               multiline={false}
               numberOfLines={1}
@@ -1240,9 +1247,9 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
             />
 
             <FilePickerField
-              label="Document File"
+              label={t('profile:edit.docFileLabel')}
               fileName={docPickedFile?.name}
-              placeholder="Choose file (.pdf, .jpg, .png, .doc, .docx)"
+              placeholder={t('common:labels.chooseFile')}
               onPick={handlePickDocFile}
               onClear={() => setDocPickedFile(null)}
             />
@@ -1259,8 +1266,8 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                   <Upload size={17} color={colors.primary.DEFAULT} />
                   <Text style={styles.docBtnText}>
                     {replacingDocId
-                      ? 'Replace Document'
-                      : t.editProfile.uploadDocBtn}
+                      ? t('profile:edit.replaceDocBtn')
+                      : t('profile:edit.uploadDocBtn')}
                   </Text>
                 </>
               )}
@@ -1269,7 +1276,9 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
             {userProfile.documents.length > 0 ? (
               <View style={styles.uploadedDocsList}>
                 <Text style={styles.uploadedDocsTitle}>
-                  Uploaded Documents ({userProfile.documents.length})
+                  {t('profile:edit.uploadedDocsTitle', {
+                    count: userProfile.documents.length,
+                  })}
                 </Text>
                 {userProfile.documents.map((doc, idx) => {
                   const isDeleting = Boolean(
@@ -1279,13 +1288,13 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                     <View key={doc.name || idx} style={styles.uploadedDocRow}>
                       <View style={styles.uploadedDocInfo}>
                         <Text style={styles.uploadedDocType}>
-                          {doc.document_type}
+                          {translateDocType(doc.document_type)}
                         </Text>
                         <Text style={styles.uploadedDocMeta} numberOfLines={1}>
                           {doc.masked_number ||
                             doc.document_file ||
                             doc.uploaded_on ||
-                            t.common.verified}
+                            t('common:labels.verified')}
                         </Text>
                       </View>
                       {doc.name ? (

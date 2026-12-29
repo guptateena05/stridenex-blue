@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "ᱤᱞᱮᱠᱴᱨᱤᱥᱤᱭᱟᱱ",
+    "plumber": "ᱯᱞᱟᱢᱵᱟᱨ",
+    "driver": "ᱰᱨᱟᱭᱵᱷᱟᱨ",
+    "construction": "ᱵᱮᱱᱟᱣ ᱠᱟᱹᱢᱤᱭᱟᱹ",
+    "delivery": "ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱟᱨ ᱞᱚᱡᱤᱥᱴᱤᱠᱥ",
+    "security": "ᱥᱩᱨᱟᱹᱠᱷᱟᱹ ᱜᱟᱨᱰ",
+    "factory": "ᱯᱷᱮᱠᱴᱨᱤ ᱟᱨ CNC",
+    "housekeeping": "ᱦᱟᱣᱩᱥᱠᱤᱯᱤᱝ",
+    "painter": "ᱯᱮᱱᱴᱟᱨ",
+    "helper": "ᱦᱮᱞᱯᱟᱨ",
+    "welder": "ᱣᱮᱞᱰᱟᱨ",
+    "carpenter": "ᱵᱟᱲᱦᱤ",
+    "fitter": "ᱯᱷᱤᱴᱟᱨ ᱟᱨ ᱮᱥᱮᱢᱵᱞᱤ",
+    "hvac": "HVAC ᱴᱮᱠᱱᱤᱥᱤᱭᱟᱱ",
+    "maintenance": "ᱡᱚᱛᱚᱱ ᱠᱟᱹᱢᱤᱭᱟᱹ",
+    "warehouse": "ᱜᱳᱫᱟᱢ ᱟᱨ ᱯᱮᱠᱤᱝ",
+    "quality": "ᱠᱣᱟᱞᱤᱴᱤ ᱤᱱᱥᱯᱮᱠᱴᱟᱨ",
+    "crane": "ᱠᱨᱮᱱ ᱟᱨ ᱦᱮᱵᱷᱤ ᱚᱯᱟᱨᱮᱴᱟᱨ"
+  },
+  "tradeCodes": {
+    "CIVL": "ᱥᱤᱵᱷᱤᱞ ᱟᱨ ᱵᱟᱲᱦᱤ",
+    "DRVR": "ᱠᱚᱢᱟᱨᱥᱤᱭᱟᱞ ᱰᱨᱟᱭᱵᱷᱟᱨ",
+    "CRNE": "ᱠᱨᱮᱱ ᱚᱯᱟᱨᱮᱴᱟᱨ",
+    "ELEC": "ᱤᱞᱮᱠᱴᱨᱤᱥᱤᱭᱟᱱ",
+    "FITR": "ᱯᱷᱤᱴᱟᱨ ᱟᱨ ᱮᱥᱮᱢᱵᱞᱤ",
+    "HELP": "ᱥᱟᱭᱤᱴ ᱦᱮᱞᱯᱟᱨ",
+    "HVAC": "HVAC ᱴᱮᱠᱱᱤᱥᱤᱭᱟᱱ",
+    "LOGI": "ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱟᱨ ᱞᱚᱡᱤᱥᱴᱤᱠᱥ",
+    "MNTN": "ᱢᱮᱱᱴᱮᱱᱮᱱᱥ ᱴᱮᱠᱱᱤᱥᱤᱭᱟᱱ",
+    "CNC": "CNC ᱟᱨ ᱯᱷᱮᱠᱴᱨᱤ ᱚᱯᱟᱨᱮᱴᱟᱨ",
+    "PLMB": "ᱯᱞᱟᱢᱵᱟᱨ",
+    "QUAL": "ᱠᱣᱟᱞᱤᱴᱤ ᱤᱱᱥᱯᱮᱠᱴᱟᱨ",
+    "SAFE": "ᱥᱩᱨᱟᱹᱠᱷᱟᱹ ᱟᱨ ᱥᱮᱯᱷᱴᱤ",
+    "WHSE": "ᱣᱮᱭᱟᱨᱦᱟᱣᱩᱥ ᱟᱨ ᱯᱮᱠᱤᱝ",
+    "WELD": "ᱣᱮᱞᱰᱟᱨ"
+  },
+  "statuses": {
+    "Applied": "ᱟᱨᱡᱤ ᱮᱱᱟ",
+    "Submitted": "ᱡᱟᱢᱟ ᱮᱱᱟ",
+    "Under Review": "ᱧᱮᱞᱚᱜ ᱠᱟᱱᱟ",
+    "Shortlisted": "ᱥᱚᱨᱴᱞᱤᱥᱴ",
+    "Interview": "ᱤᱱᱴᱟᱨᱵᱷᱤᱣ",
+    "Interview Scheduled": "ᱤᱱᱴᱟᱨᱵᱷᱤᱣ ᱴᱷᱤᱠ ᱮᱱᱟ",
+    "Selected": "ᱵᱟᱪᱷᱟᱣ ᱮᱱᱟ",
+    "Hired": "ᱠᱟᱹᱢᱤ ᱧᱟᱢ ᱮᱱᱟ",
+    "Offered": "ᱚᱯᱷᱟᱨ ᱧᱟᱢ ᱮᱱᱟ",
+    "Rejected": "ᱢᱟᱱᱟ ᱮᱱᱟ",
+    "Withdrawn": "ᱨᱩᱣᱟᱹᱲ ᱮᱱᱟ",
+    "Pending": "ᱛᱟᱺᱜᱤ ᱨᱮ",
+    "Accepted": "ᱟᱛᱟᱝ ᱮᱱᱟ",
+    "Declined": "ᱢᱟᱱᱟ",
+    "Site Trial / Call": "ᱥᱟᱭᱤᱴ ᱴᱨᱟᱭᱟᱞ / ᱠᱚᱞ",
+    "Offer": "ᱚᱯᱷᱟᱨ"
+  },
+  "directRequestStatuses": {
+    "Sent": "ᱱᱟᱣᱟ ᱚᱯᱷᱟᱨ",
+    "Pending": "ᱛᱟᱺᱜᱤ ᱨᱮ",
+    "Accepted": "ᱟᱛᱟᱝ ᱮᱱᱟ",
+    "Declined": "ᱢᱟᱱᱟ",
+    "Expired": "ᱪᱟᱵᱟ ᱮᱱᱟ",
+    "Cancelled": "ᱵᱟᱹᱛᱤᱞ",
+    "Completed": "ᱯᱩᱨᱟᱹᱣ"
+  },
+  "workStages": {
+    "Applied": "ᱟᱨᱡᱤ ᱮᱱᱟ",
+    "Shortlisted": "ᱥᱚᱨᱴᱞᱤᱥᱴ",
+    "Selected": "ᱵᱟᱪᱷᱟᱣ",
+    "Offered": "ᱚᱯᱷᱟᱨ",
+    "Accepted": "ᱟᱛᱟᱝ",
+    "Working": "ᱠᱟᱹᱢᱤ ᱪᱟᱹᱞᱩ",
+    "Completed": "ᱯᱩᱨᱟᱹᱣ"
+  },
+  "shifts": {
+    "Day Shift": "ᱥᱤᱧ ᱥᱤᱯᱷᱴ",
+    "Night Shift": "ᱧᱤᱫᱟᱹ ᱥᱤᱯᱷᱴ",
+    "Rotational Shift": "ᱟᱹᱪᱩᱨ ᱥᱤᱯᱷᱴ",
+    "day": "ᱥᱤᱧ ᱥᱤᱯᱷᱴ",
+    "night": "ᱧᱤᱫᱟᱹ ᱥᱤᱯᱷᱴ",
+    "rotational": "ᱟᱹᱪᱩᱨ ᱥᱤᱯᱷᱴ",
+    "flexible": "ᱟᱞᱜᱟ ᱥᱤᱯᱷᱴ"
+  },
+  "availability": {
+    "Immediately Available": "ᱞᱚᱜᱚᱱ ᱧᱟᱢᱚᱜᱼᱟ",
+    "Within 7 Days": "᱗ ᱢᱟᱦᱟᱸ ᱨᱮ",
+    "Within 15 Days": "᱑᱕ ᱢᱟᱦᱟᱸ ᱨᱮ",
+    "Within 30 Days": "᱓᱐ ᱢᱟᱦᱟᱸ ᱨᱮ",
+    "Not Available": "ᱵᱟᱝ ᱧᱟᱢᱚᱜᱼᱟ"
+  },
+  "payUnits": {
+    "Per Month": "ᱪᱟᱸᱫᱚ ᱯᱤᱪᱷᱤ",
+    "Per Day": "ᱫᱤᱱ ᱯᱤᱪᱷᱤ",
+    "Per Hour": "ᱴᱟᱲᱟᱝ ᱯᱤᱪᱷᱤ",
+    "Per Week": "ᱦᱟᱯᱛᱟ ᱯᱤᱪᱷᱤ"
+  },
+  "docVerification": {
+    "Unverified": "ᱵᱟᱝ ᱯᱚᱨᱛᱚᱱ",
+    "Pending": "ᱛᱟᱺᱜᱤ ᱨᱮ",
+    "Pending Review": "ᱧᱮᱞᱚᱜ ᱠᱟᱱᱟ",
+    "Verified": "ᱯᱚᱨᱛᱚᱱ ᱟᱠᱟᱱ",
+    "Rejected": "ᱢᱟᱱᱟ"
+  },
+  "docTypes": {
+    "ID Proof": "ᱩᱯᱨᱩᱢ ᱥᱟᱠᱟᱢ (ID)",
+    "ITI Certificate": "ITI ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ",
+    "Police Verification": "ᱯᱩᱞᱤᱥ ᱯᱚᱨᱛᱚᱱ",
+    "Driving / Forklift License": "ᱰᱨᱟᱭᱵᱷᱤᱝ / ᱯᱷᱳᱨᱠᱞᱤᱯᱷᱴ ᱞᱟᱭᱥᱮᱱᱥ",
+    "Other": "ᱮᱴᱟᱜ"
+  },
+  "proficiency": {
+    "Beginner": "ᱮᱦᱚᱵ",
+    "Intermediate": "ᱛᱟᱞᱟ",
+    "Expert": "ᱯᱟᱹᱨᱩᱠᱷᱤᱭᱟᱹ"
+  },
+  "employmentStatus": {
+    "Currently Working": "ᱱᱤᱛᱚᱜ ᱠᱟᱹᱢᱤᱭᱮᱫᱟ",
+    "Past Job": "ᱢᱟᱲᱟᱝ ᱠᱟᱹᱢᱤ"
+  },
+  "ticketPriority": {
+    "Low": "ᱠᱚᱢ",
+    "Medium": "ᱛᱟᱞᱟ",
+    "High": "ᱡᱟᱹᱥᱛᱤ",
+    "Urgent": "ᱞᱚᱜᱚᱱ"
+  },
+  "ticketStatus": {
+    "Open": "ᱡᱷᱤᱡ",
+    "In Progress": "ᱪᱟᱹᱞᱩ",
+    "Resolved": "ᱥᱚᱞᱦᱮ ᱮᱱᱟ",
+    "Closed": "ᱵᱚᱸᱫᱽ"
+  }
+}

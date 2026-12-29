@@ -14,6 +14,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, Search, X } from 'lucide-react-native';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
@@ -48,8 +49,8 @@ export function SearchableDropdown<T extends string = string>({
   value,
   options,
   onSelect,
-  placeholder = 'Select an option',
-  searchPlaceholder = 'Search...',
+  placeholder,
+  searchPlaceholder,
   modalTitle,
   loading = false,
   onSearchChange,
@@ -57,11 +58,15 @@ export function SearchableDropdown<T extends string = string>({
   leftIcon,
   allowClear = false,
   onClear,
-  emptyText = 'No matching results found',
+  emptyText,
   disabled = false,
   containerStyle,
   triggerStyle,
 }: SearchableDropdownProps<T>) {
+  const { t } = useTranslation('common');
+  const resolvedPlaceholder = placeholder || t('labels.selectOption');
+  const resolvedSearchPh = searchPlaceholder || t('labels.searchPlaceholder');
+  const resolvedEmptyText = emptyText || t('labels.noMatchingResults');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -136,7 +141,7 @@ export function SearchableDropdown<T extends string = string>({
           ]}
           numberOfLines={1}
         >
-          {displayText || placeholder}
+          {displayText || resolvedPlaceholder}
         </Text>
 
         {allowClear && Boolean(value) && onClear ? (
@@ -169,7 +174,7 @@ export function SearchableDropdown<T extends string = string>({
 
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>
-                {modalTitle || label || placeholder}
+                {modalTitle || label || resolvedPlaceholder}
               </Text>
               <TouchableOpacity
                 onPress={handleClose}
@@ -185,7 +190,7 @@ export function SearchableDropdown<T extends string = string>({
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder={searchPlaceholder}
+                placeholder={resolvedSearchPh}
                 placeholderTextColor={colors.text.muted}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -215,7 +220,7 @@ export function SearchableDropdown<T extends string = string>({
                 ItemSeparatorComponent={ListSeparator}
                 ListEmptyComponent={
                   <View style={styles.centerState}>
-                    <Text style={styles.emptyText}>{emptyText}</Text>
+                    <Text style={styles.emptyText}>{resolvedEmptyText}</Text>
                   </View>
                 }
                 renderItem={({ item }) => {

@@ -1,0 +1,132 @@
+{
+  "categories": {
+    "electrician": "الیکٹریشن",
+    "plumber": "پلمبر",
+    "driver": "ڈرائیور",
+    "construction": "تعمیرٲتی کارکن",
+    "delivery": "ڈیلیوری تہٕ لاجسٹکس",
+    "security": "سیکیورٹی گارڈ",
+    "factory": "فیکٹری تہٕ CNC",
+    "housekeeping": "ہاؤس کیپنگ",
+    "painter": "پینٹر",
+    "helper": "ہیلپر",
+    "welder": "ویلڈر",
+    "carpenter": "چھانٛتھ",
+    "fitter": "فٹر تہٕ اسمبلی",
+    "hvac": "HVAC ٹیکنیشن",
+    "maintenance": "مرمت کارکن",
+    "warehouse": "گودام تہٕ پیکنگ",
+    "quality": "کوالٹی انسپکٹر",
+    "crane": "کرین تہٕ ہیوی آپریٹر"
+  },
+  "tradeCodes": {
+    "CIVL": "سول تہٕ چھانٛتھ",
+    "DRVR": "کمرشل ڈرائیور",
+    "CRNE": "کرین آپریٹر",
+    "ELEC": "الیکٹریشن",
+    "FITR": "فٹر تہٕ اسمبلی",
+    "HELP": "سائٹ ہیلپر",
+    "HVAC": "HVAC ٹیکنیشن",
+    "LOGI": "ڈیلیوری تہٕ لاجسٹکس",
+    "MNTN": "مینٹیننس ٹیکنیشن",
+    "CNC": "CNC تہٕ فیکٹری آپریٹر",
+    "PLMB": "پلمبر",
+    "QUAL": "کوالٹی انسپکٹر",
+    "SAFE": "سیکیورٹی تہٕ سیفٹی",
+    "WHSE": "ویئرہاؤس تہٕ پیکنگ",
+    "WELD": "ویلڈر"
+  },
+  "statuses": {
+    "Applied": "درخواست دِژمٕژ",
+    "Submitted": "جمع",
+    "Under Review": "جاچس تحت",
+    "Shortlisted": "شارٹ لسٹ",
+    "Interview": "انٹرویو",
+    "Interview Scheduled": "انٹرویو طے",
+    "Selected": "منتخب",
+    "Hired": "ملازمت مِلییہِ",
+    "Offered": "پیشکش مِلییہِ",
+    "Rejected": "مسترد",
+    "Withdrawn": "واپس نِمٕژ",
+    "Pending": "باقی",
+    "Accepted": "قبول",
+    "Declined": "انکار",
+    "Site Trial / Call": "سائٹ ٹرائل / کال",
+    "Offer": "پیشکش"
+  },
+  "directRequestStatuses": {
+    "Sent": "نٔو پیشکش",
+    "Pending": "باقی",
+    "Accepted": "قبول",
+    "Declined": "انکار",
+    "Expired": "ختم",
+    "Cancelled": "منسوخ",
+    "Completed": "مکمل"
+  },
+  "workStages": {
+    "Applied": "درخواست دِژمٕژ",
+    "Shortlisted": "شارٹ لسٹ",
+    "Selected": "منتخب",
+    "Offered": "پیشکش",
+    "Accepted": "قبول",
+    "Working": "کٲم جٲری",
+    "Completed": "مکمل"
+  },
+  "shifts": {
+    "Day Shift": "دۄہُک شفٹ",
+    "Night Shift": "راتُک شفٹ",
+    "Rotational Shift": "بدلن وول شفٹ",
+    "day": "دۄہُک شفٹ",
+    "night": "راتُک شفٹ",
+    "rotational": "بدلن وول شفٹ",
+    "flexible": "لچکدار شفٹ"
+  },
+  "availability": {
+    "Immediately Available": "فوراً دستیاب",
+    "Within 7 Days": "۷ دۄہن منٛز",
+    "Within 15 Days": "۱۵ دۄہن منٛز",
+    "Within 30 Days": "۳۰ دۄہن منٛز",
+    "Not Available": "دستیاب چھُنہٕ"
+  },
+  "payUnits": {
+    "Per Month": "رؠتس",
+    "Per Day": "دۄہس",
+    "Per Hour": "گٲنٹس",
+    "Per Week": "ہفتس"
+  },
+  "docVerification": {
+    "Unverified": "غیر تصدیق شدٕ",
+    "Pending": "باقی",
+    "Pending Review": "جاچس تحت",
+    "Verified": "تصدیق شدٕ",
+    "Rejected": "مسترد"
+  },
+  "docTypes": {
+    "ID Proof": "شناختی کارڈ (ID)",
+    "ITI Certificate": "ITI سرٹیفکیٹ",
+    "Police Verification": "پولیس تصدیق",
+    "Driving / Forklift License": "ڈرائیونگ / فورک لفٹ لائسنس",
+    "Other": "باقی"
+  },
+  "proficiency": {
+    "Beginner": "شروعاتی",
+    "Intermediate": "درمیانہٕ",
+    "Expert": "ماہر"
+  },
+  "employmentStatus": {
+    "Currently Working": "حالٕے کٲم کران",
+    "Past Job": "سابقہٕ نوکری"
+  },
+  "ticketPriority": {
+    "Low": "کم",
+    "Medium": "درمیانہٕ",
+    "High": "زیادٕ",
+    "Urgent": "فوری"
+  },
+  "ticketStatus": {
+    "Open": "کھُلہٕ",
+    "In Progress": "جٲری",
+    "Resolved": "حل گۆو",
+    "Closed": "بند"
+  }
+}

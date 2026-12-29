@@ -1,0 +1,53 @@
+{
+  "title": "मेरा कम्म",
+  "subtitle": "सिद्दे ऑफर, चलदा कम्म ते कम्म इतिहास",
+  "tabs": {
+    "offers": "सिद्दे ऑफर",
+    "current": "हूनें दा कम्म",
+    "history": "कम्म इतिहास",
+    "upcoming": "औने आह्ले"
+  },
+  "offers": {
+    "emptyTitle": "हजें कोई सिद्दा ऑफर नेईं",
+    "emptySubtitle": "तुंदी प्रोफाइल पसंद करने आले मालक इत्थें सिद्दे ऑफर भेजी सकदे न।",
+    "workSite": "कम्म थ्हार",
+    "reportingInfo": "रिपोर्टिंग बेओरा",
+    "supervisorNote": "मालक दा सनेहा",
+    "offeredPay": "प्रस्तावित तनखाह",
+    "receivedOn": "मिलेआ: {{date}}",
+    "startDate": "शुरू तारीख",
+    "expiresOn": "अंत: {{date}}",
+    "acceptBtn": "ऑफर मंजूर करो",
+    "declineBtn": "मना करो",
+    "messagesBtn": "मालक कन्नै चैट",
+    "callBtn": "कॉल करो",
+    "acceptConfirmTitle": "ऑफर मंजूर करना?",
+    "acceptConfirmMsg": "{{company}} च {{title}} मंजूर करने दी पुष्टि करो।",
+    "declineConfirmTitle": "ऑफर मना करना?",
+    "declineConfirmMsg": "क्या तुस {{company}} दा एह् ऑफर मना करना चांह्‌दे ओ?",
+    "acceptedMsg": "नौकरी ऑफर मंजूर होई गेआ!",
+    "declinedMsg": "नौकरी ऑफर मना करी दित्ता गेआ।",
+    "actionFailed": "स्थिति अपडेट नेईं होई सकी। फेर कोशश करो।",
+    "loadMoreBtn": "होर ऑफर दिक्खो"
+  },
+  "current": {
+    "emptyTitle": "कोई सक्रिय कम्म नेईं ऐ",
+    "emptySubtitle": "मंजूर ऑफर ते मिलियां नौकरियां इत्थें दिक्खोआं।",
+    "emptyStage": "इस चरण च कोई कम्म नेईं ऐ।",
+    "payRate": "तनखाह दर",
+    "shiftTime": "शिफ्ट समैं",
+    "supervisor": "सुपरवाइजर",
+    "completedBadge": "पूरा",
+    "startedLabel": "शुरू: {{date}}",
+    "startsLabel": "शुरू होग: {{date}}",
+    "regularShift": "नियमित शिफ्ट",
+    "employerContact": "साइट संपर्क",
+    "viewDetails": "बेओरा",
+    "messagesBtn": "सनेहे",
+    "callBtn": "कॉल"
+  },
+  "history": {
+    "emptyTitle": "हजें कोई पूरे कम्म दा इतिहास नेईं",
+    "emptySubtitle": "पूरे कीते कम्म इत्थें दर्ज रेह्‌नगे।"
+  }
+}

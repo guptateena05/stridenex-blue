@@ -1,0 +1,53 @@
+{
+  "title": "আমার কাজ",
+  "subtitle": "সরাসরি কাজের অফার, চলমান কাজ এবং কাজের ইতিহাস",
+  "tabs": {
+    "offers": "সরাসরি অফার",
+    "current": "বর্তমান কাজ",
+    "history": "কাজের ইতিহাস",
+    "upcoming": "আসন্ন"
+  },
+  "offers": {
+    "emptyTitle": "এখনও কোনো সরাসরি অফার নেই",
+    "emptySubtitle": "আপনার প্রোফাইল পছন্দ করা নিয়োগকর্তারা এখানে সরাসরি কাজের অফার পাঠাতে পারেন।",
+    "workSite": "কর্মস্থল",
+    "reportingInfo": "রিপোর্টিং তথ্য",
+    "supervisorNote": "নিয়োগকর্তার বার্তা",
+    "offeredPay": "প্রস্তাবিত বেতন",
+    "receivedOn": "প্রাপ্ত: {{date}}",
+    "startDate": "শুরুর তারিখ",
+    "expiresOn": "মেয়াদ শেষ: {{date}}",
+    "acceptBtn": "অফার গ্রহণ করুন",
+    "declineBtn": "প্রত্যাখ্যান করুন",
+    "messagesBtn": "নিয়োগকর্তার সাথে চ্যাট",
+    "callBtn": "কল করুন",
+    "acceptConfirmTitle": "অফার গ্রহণ করবেন?",
+    "acceptConfirmMsg": "{{company}}-এ {{title}} অফারটি কি নিশ্চিত করবেন?",
+    "declineConfirmTitle": "অফার প্রত্যাখ্যান করবেন?",
+    "declineConfirmMsg": "আপনি কি {{company}}-এর এই অফারটি প্রত্যাখ্যান করতে চান?",
+    "acceptedMsg": "অফার গৃহীত হয়েছে!",
+    "declinedMsg": "অফার প্রত্যাখ্যান করা হয়েছে।",
+    "actionFailed": "অফারের অবস্থা আপডেট করা যায়নি। আবার চেষ্টা করুন।",
+    "loadMoreBtn": "আরও অফার দেখুন"
+  },
+  "current": {
+    "emptyTitle": "কোনো সক্রিয় কাজ নেই",
+    "emptySubtitle": "গৃহীত অফার ও প্রাপ্ত চাকরি এখানে দেখা যাবে।",
+    "emptyStage": "এই ধাপে কোনো কাজ নেই।",
+    "payRate": "বেতনের হার",
+    "shiftTime": "শিফটের সময়",
+    "supervisor": "সুপারভাইজার",
+    "completedBadge": "সম্পন্ন",
+    "startedLabel": "শুরু: {{date}}",
+    "startsLabel": "শুরু হবে: {{date}}",
+    "regularShift": "নিয়মিত শিফট",
+    "employerContact": "কর্মস্থল যোগাযোগ",
+    "viewDetails": "বিস্তারিত",
+    "messagesBtn": "বার্তা",
+    "callBtn": "কল করুন"
+  },
+  "history": {
+    "emptyTitle": "এখনও কোনো সম্পূর্ণ কাজের ইতিহাস নেই",
+    "emptySubtitle": "সম্পন্ন কাজগুলো এখানে সংরক্ষিত থাকবে।"
+  }
+}

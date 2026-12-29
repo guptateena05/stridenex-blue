@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "ನಮಸ್ಕಾರ",
+  "greeting": "ನಮಸ್ಕಾರ, {{name}}",
+  "greetingGuest": "ನಮಸ್ಕಾರ!",
+  "readyToWork": "ಇಂದು ಕೆಲಸ ಹುಡುಕಲು ಸಿದ್ಧ",
+  "subtitle": "ನಿಮ್ಮ ಹತ್ತಿರದ ಪರಿಶೀಲಿತ ಬ್ಲೂ-ಕಾಲರ್ ಉದ್ಯೋಗಗಳನ್ನು ಹುಡುಕಿ",
+  "searchBarPh": "ಎಲೆಕ್ಟ್ರಿಷಿಯನ್, ಡ್ರೈವರ್, ವೆಲ್ಡರ್ ಕೆಲಸ ಹುಡುಕಿ...",
+  "locationBannerGps": "GPS ಸಕ್ರಿಯ • {{km}} ಕಿ.ಮೀ ಒಳಗೆ",
+  "locationBannerCity": "{{city}} • {{km}} ಕಿ.ಮೀ ಒಳಗೆ",
+  "locationUpdate": "ಬದಲಿಸಿ",
+  "quickStats": {
+    "matchingJobs": "ಹೊಂದಾಣಿಕೆ ಕೆಲಸಗಳು",
+    "applied": "ಅರ್ಜಿಗಳು",
+    "saved": "ಉಳಿಸಿದವು",
+    "pendingOffers": "ಬಾಕಿ ಆಫರ್‌ಗಳು",
+    "unreadAlerts": "ಓದದ ಎಚ್ಚರಿಕೆಗಳು"
+  },
+  "quickActions": {
+    "title": "ತ್ವರಿತ ಆಯ್ಕೆಗಳು",
+    "findJobs": "ಉದ್ಯೋಗ ಹುಡುಕಿ",
+    "savedJobs": "ಉಳಿಸಿದ ಉದ್ಯೋಗಗಳು",
+    "myApps": "ನನ್ನ ಅರ್ಜಿಗಳು",
+    "myWork": "ನನ್ನ ಕೆಲಸ",
+    "profile": "ನನ್ನ ಪ್ರೊಫೈಲ್",
+    "help": "ಸಹಾಯ"
+  },
+  "sections": {
+    "categories": "ಕೆಲಸದ ವಿಭಾಗಗಳು",
+    "seeAll": "ಎಲ್ಲಾ ನೋಡಿ",
+    "nearbyJobs": "ಹತ್ತಿರದ ಉದ್ಯೋಗಗಳು",
+    "nearbySubtitle": "ನಿಮ್ಮ ಸ್ಥಳದಿಂದ {{km}} ಕಿ.ಮೀ ಒಳಗಿನ ಕೆಲಸಗಳು",
+    "recommended": "ನಿಮಗಾಗಿ ಶಿಫಾರಸು",
+    "recommendedSubtitle": "ನಿಮ್ಮ ಕೆಲಸ ಮತ್ತು ಕೌಶಲ್ಯಗಳ ಪ್ರಕಾರ",
+    "recentJobs": "ಹೊಸ ಹುದ್ದೆಗಳು",
+    "recentNotifications": "ಇತ್ತೀಚಿನ ಸೂಚನೆಗಳು"
+  },
+  "empty": {
+    "noNearby": "{{km}} ಕಿ.ಮೀ ಒಳಗೆ ಉದ್ಯೋಗಗಳು ಸಿಗಲಿಲ್ಲ. ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ದೂರ ಹೆಚ್ಚಿಸಿ ಅಥವಾ ಎಲ್ಲಾ ಉದ್ಯೋಗ ನೋಡಿ.",
+    "noRecommended": "ಉತ್ತಮ ಸಲಹೆಗಳಿಗಾಗಿ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಕೆಲಸ ಮತ್ತು ಕೌಶಲ್ಯ ಸೇರಿಸಿ.",
+    "browseAllBtn": "ಎಲ್ಲಾ ಉದ್ಯೋಗ ನೋಡಿ"
+  },
+  "badges": {
+    "withinKm": "{{km}} ಕಿ.ಮೀ ದೂರ",
+    "verifiedEmployer": "ಪರಿಶೀಲಿತ"
+  }
+}

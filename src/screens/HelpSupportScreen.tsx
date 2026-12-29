@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   ChevronRight,
   ExternalLink,
@@ -25,7 +26,11 @@ import {
   X,
 } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
-import { useApp } from '@/context/AppContext';
+import {
+  formatLocalizedDate,
+  translateTicketPriority,
+  translateTicketStatus,
+} from '@/localization';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import {
   addTicketCommentApi,
@@ -52,16 +57,7 @@ const PRIORITIES: TicketPriority[] = ['Low', 'Medium', 'High', 'Urgent'];
 
 function formatTicketDate(raw?: string): string {
   if (!raw) return '';
-  const isoCandidate = raw.includes('T') ? raw : raw.replace(' ', 'T');
-  const parsed = new Date(isoCandidate);
-  if (Number.isNaN(parsed.getTime())) {
-    return raw;
-  }
-  return parsed.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  return formatLocalizedDate(raw) || raw;
 }
 
 function getStatusColors(status?: string): {
@@ -103,7 +99,7 @@ function getPriorityColors(priority?: string): { bg: string; text: string } {
 }
 
 export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
-  const { t } = useApp();
+  const { t } = useTranslation(['help', 'common']);
 
   const [activeTab, setActiveTab] = useState<HelpTab>('raise');
 
@@ -145,13 +141,13 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
       setTickets(list);
     } catch (err: unknown) {
       setTicketsError(
-        err instanceof Error ? err.message : 'Failed to load tickets.',
+        err instanceof Error ? err.message : t('help:tickets.loadFailed'),
       );
     } finally {
       setLoadingTickets(false);
       setRefreshingTickets(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadTickets();
@@ -175,19 +171,19 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
       }
     } catch (err: unknown) {
       AppAlert.alert(
-        'Error',
-        err instanceof Error ? err.message : 'Unable to attach file.',
+        t('common:labels.error'),
+        err instanceof Error ? err.message : t('help:tickets.attachFailed'),
       );
     }
   };
 
   const handleSubmitTicket = async () => {
     if (!subject.trim()) {
-      AppAlert.alert('Error', 'Please enter a ticket subject.');
+      AppAlert.alert(t('common:labels.error'), t('help:form.errSubject'));
       return;
     }
     if (!description.trim()) {
-      AppAlert.alert('Error', 'Please describe your issue.');
+      AppAlert.alert(t('common:labels.error'), t('help:form.errDesc'));
       return;
     }
 
@@ -207,8 +203,10 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
 
       const idLabel = result.ticket_id ? ` (#${result.ticket_id})` : '';
       AppAlert.alert(
-        t.common.ok,
-        `${result.message || 'Support ticket created.'}${idLabel}`,
+        t('help:form.successTitle'),
+        result.message
+          ? `${result.message}${idLabel}`
+          : t('help:form.successMsg', { id: result.ticket_id || '' }),
         undefined,
         { tone: 'success' },
       );
@@ -216,8 +214,8 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
       loadTickets();
     } catch (err: unknown) {
       AppAlert.alert(
-        'Error',
-        err instanceof Error ? err.message : 'Failed to submit ticket.',
+        t('common:labels.error'),
+        err instanceof Error ? err.message : t('common:errors.generic'),
       );
     } finally {
       setSubmittingTicket(false);
@@ -237,17 +235,17 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
       setTicketDetail(detail);
     } catch (err: unknown) {
       setDetailError(
-        err instanceof Error ? err.message : 'Failed to load ticket details.',
+        err instanceof Error ? err.message : t('help:tickets.loadFailed'),
       );
     } finally {
       setLoadingDetail(false);
     }
-  }, []);
+  }, [t]);
 
   const handleSendReply = async () => {
     if (!selectedTicketId) return;
     if (!replyText.trim() && replyAttachments.length === 0) {
-      AppAlert.alert('Error', 'Please write a reply or attach a file.');
+      AppAlert.alert(t('common:labels.error'), t('help:tickets.emptyReplyErr'));
       return;
     }
 
@@ -255,7 +253,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
     try {
       await addTicketCommentApi({
         ticket_id: selectedTicketId,
-        message: replyText.trim() || 'Attachment uploaded',
+        message: replyText.trim() || t('help:tickets.attachmentFallback'),
         attachments: replyAttachments,
       });
       setReplyText('');
@@ -265,8 +263,8 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
       loadTickets(true);
     } catch (err: unknown) {
       AppAlert.alert(
-        'Error',
-        err instanceof Error ? err.message : 'Failed to send reply.',
+        t('common:labels.error'),
+        err instanceof Error ? err.message : t('help:tickets.sendReplyFailed'),
       );
     } finally {
       setSendingReply(false);
@@ -280,8 +278,8 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
       await Linking.openURL(fullUrl);
     } catch {
       AppAlert.alert(
-        'Error',
-        'Unable to open this attachment on your device.',
+        t('common:labels.error'),
+        t('help:tickets.openAttachFailed'),
       );
     }
   };
@@ -289,7 +287,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={t.help.title}
+        title={t('help:title')}
         onBack={() => navigation.goBack()}
       />
 
@@ -307,7 +305,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
             ]}
             numberOfLines={1}
           >
-            {t.help.tabRaiseTicket}
+            {t('help:tabs.newTicket')}
           </Text>
         </TouchableOpacity>
 
@@ -326,7 +324,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
             ]}
             numberOfLines={1}
           >
-            {`${t.help.tabMyTickets}${tickets.length > 0 ? ` (${tickets.length})` : ''}`}
+            {`${t('help:tabs.myTickets')}${tickets.length > 0 ? ` (${tickets.length})` : ''}`}
           </Text>
         </TouchableOpacity>
       </View>
@@ -342,20 +340,20 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.formCard}>
-              <Text style={styles.sectionTitle}>{t.help.tabRaiseTicket}</Text>
+              <Text style={styles.sectionTitle}>{t('help:form.sectionTitle')}</Text>
 
-              <Text style={styles.fieldLabel}>{t.help.subjectLabel}</Text>
+              <Text style={styles.fieldLabel}>{t('help:form.subjectLabel')}</Text>
               <TextInput
                 value={subject}
                 onChangeText={setSubject}
-                placeholder={t.help.subjectPh}
+                placeholder={t('help:form.subjectPh')}
                 placeholderTextColor={colors.text.muted}
                 multiline={false}
                 numberOfLines={1}
                 style={[styles.input, styles.singleInput]}
               />
 
-              <Text style={styles.fieldLabel}>{t.help.priorityLabel}</Text>
+              <Text style={styles.fieldLabel}>{t('help:form.priorityLabel')}</Text>
               <View style={styles.priorityRow}>
                 {PRIORITIES.map(item => {
                   const active = priority === item;
@@ -375,18 +373,18 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                           active && styles.priorityChipTextActive,
                         ]}
                       >
-                        {item}
+                        {translateTicketPriority(item)}
                       </Text>
                     </TouchableOpacity>
                   );
                 })}
               </View>
 
-              <Text style={styles.fieldLabel}>{t.help.descriptionLabel}</Text>
+              <Text style={styles.fieldLabel}>{t('help:form.descLabel')}</Text>
               <TextInput
                 value={description}
                 onChangeText={setDescription}
-                placeholder={t.help.messagePh}
+                placeholder={t('help:form.descPh')}
                 placeholderTextColor={colors.text.muted}
                 multiline
                 numberOfLines={4}
@@ -395,14 +393,14 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
               />
 
               <View style={styles.attachHeaderRow}>
-                <Text style={styles.fieldLabel}>{t.help.attachmentsLabel}</Text>
+                <Text style={styles.fieldLabel}>{t('help:form.attachmentsLabel')}</Text>
                 <TouchableOpacity
                   onPress={() => handlePickFile('create')}
                   activeOpacity={0.8}
                   style={styles.attachChipBtn}
                 >
                   <Paperclip size={14} color={colors.primary.DEFAULT} />
-                  <Text style={styles.attachChipText}>{t.help.attachBtn}</Text>
+                  <Text style={styles.attachChipText}>{t('help:form.attachFileBtn')}</Text>
                 </TouchableOpacity>
               </View>
 
@@ -446,7 +444,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                   <>
                     <Send size={18} color={colors.text.inverse} />
                     <Text style={styles.sendBtnText} numberOfLines={1}>
-                      {t.help.submitTicketBtn}
+                      {t('help:form.submitBtn')}
                     </Text>
                   </>
                 )}
@@ -478,7 +476,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                   onPress={() => loadTickets()}
                   style={styles.retryBtn}
                 >
-                  <Text style={styles.retryText}>Retry</Text>
+                  <Text style={styles.retryText}>{t('common:actions.retry')}</Text>
                 </TouchableOpacity>
               </View>
             ) : tickets.length === 0 ? (
@@ -486,8 +484,8 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                 <View style={styles.emptyIconWrap}>
                   <Ticket size={28} color={colors.primary.DEFAULT} />
                 </View>
-                <Text style={styles.emptyTitle}>{t.help.noTicketsTitle}</Text>
-                <Text style={styles.emptySub}>{t.help.noTicketsSub}</Text>
+                <Text style={styles.emptyTitle}>{t('help:tickets.emptyTitle')}</Text>
+                <Text style={styles.emptySub}>{t('help:tickets.emptySubtitle')}</Text>
                 <TouchableOpacity
                   onPress={() => handleTabChange('raise')}
                   activeOpacity={0.85}
@@ -495,7 +493,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                 >
                   <MessageSquarePlus size={16} color={colors.text.inverse} />
                   <Text style={styles.emptyActionText}>
-                    {t.help.tabRaiseTicket}
+                    {t('help:tabs.newTicket')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -529,7 +527,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                             { color: statusTheme.text },
                           ]}
                         >
-                          {ticket.status || 'Open'}
+                          {translateTicketStatus(ticket.status || 'Open')}
                         </Text>
                       </View>
                     </View>
@@ -551,7 +549,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                             { color: priorityTheme.text },
                           ]}
                         >
-                          {ticket.priority || 'Medium'}
+                          {translateTicketPriority(ticket.priority || 'Medium')}
                         </Text>
                       </View>
                       <Text style={styles.ticketDate}>
@@ -578,8 +576,8 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.modalHeaderTitleWrap}>
               <Text style={styles.modalTitle} numberOfLines={1}>
                 {selectedTicketId
-                  ? `${t.help.ticketDetailsTitle} #${selectedTicketId}`
-                  : t.help.ticketDetailsTitle}
+                  ? `${t('help:tickets.detailsTitle')} #${selectedTicketId}`
+                  : t('help:tickets.detailsTitle')}
               </Text>
             </View>
             <TouchableOpacity
@@ -610,7 +608,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                   }
                   style={styles.retryBtn}
                 >
-                  <Text style={styles.retryText}>Retry</Text>
+                  <Text style={styles.retryText}>{t('common:actions.retry')}</Text>
                 </TouchableOpacity>
               </View>
             ) : ticketDetail ? (
@@ -642,7 +640,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                             },
                           ]}
                         >
-                          {ticketDetail.status}
+                          {translateTicketStatus(ticketDetail.status)}
                         </Text>
                       </View>
                       <View
@@ -664,7 +662,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                             },
                           ]}
                         >
-                          {ticketDetail.priority}
+                          {translateTicketPriority(ticketDetail.priority)}
                         </Text>
                       </View>
                       <Text style={styles.detailDateText}>
@@ -709,14 +707,15 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                   </View>
 
                   <Text style={styles.commentsHeading}>
-                    Conversation ({ticketDetail.comments?.length || 0})
+                    {t('help:tickets.conversation', {
+                      count: ticketDetail.comments?.length || 0,
+                    })}
                   </Text>
 
                   {(ticketDetail.comments || []).length === 0 ? (
                     <View style={styles.noCommentsCard}>
                       <Text style={styles.noCommentsText}>
-                        No replies yet. Add a comment below if you want to
-                        share more details.
+                        {t('help:tickets.noReplies')}
                       </Text>
                     </View>
                   ) : (
@@ -815,7 +814,7 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                     <TextInput
                       value={replyText}
                       onChangeText={setReplyText}
-                      placeholder={t.help.replyPh}
+                      placeholder={t('help:tickets.replyPh')}
                       placeholderTextColor={colors.text.muted}
                       multiline
                       style={styles.replyInput}

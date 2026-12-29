@@ -1,0 +1,53 @@
+{
+  "title": "میٛون کٲم",
+  "subtitle": "براہ راست پیشکشہٕ، چالو کٲم تہٕ تاریخ",
+  "tabs": {
+    "offers": "براہ راست پیشکشہٕ",
+    "current": "چالو کٲم",
+    "history": "کامہِ ہٕنٛز تاریخ",
+    "upcoming": "ین والی"
+  },
+  "offers": {
+    "emptyTitle": "وۄنہِ تام کانہہ براہ راست پیشکش چھَنہٕ",
+    "emptySubtitle": "تُہنٛد پروفائل پسند کرن وٲلؠ مالک ہٮ۪کن یتہِ براہ راست پیشکش سوزِتھ۔",
+    "workSite": "کامہِ ہٕنٛز جاے",
+    "reportingInfo": "رپورٹنگ تفصیل",
+    "supervisorNote": "مالک پیغام",
+    "offeredPay": "پیش کرمٕژ تنخواہ",
+    "receivedOn": "مِلییہِ: {{date}}",
+    "startDate": "شروع تاریخ",
+    "expiresOn": "ختم: {{date}}",
+    "acceptBtn": "پیشکش قبول کٔرِو",
+    "declineBtn": "انکار کٔرِو",
+    "messagesBtn": "مالکس سۭتؠ چیٹ",
+    "callBtn": "کال کٔرِو",
+    "acceptConfirmTitle": "پیشکش قبول کٔرِو؟",
+    "acceptConfirmMsg": "{{company}} منٛز {{title}} قبول کرنٕچ تصدیق کٔرِو۔",
+    "declineConfirmTitle": "پیشکش انکار کٔرِو؟",
+    "declineConfirmMsg": "کیا تۄہؠ {{company}} ہٕنٛز یہِ پیشکش انکار کرنؠ چَھکھ یژھان؟",
+    "acceptedMsg": "نوکری پیشکش قبول سپٕد!",
+    "declinedMsg": "نوکری پیشکش انکار کرنہٕ آیہِ۔",
+    "actionFailed": "حالت اپ ڈیٹ سپٕد نہٕ۔ بیٚیہِ کوشش کٔرِو۔",
+    "loadMoreBtn": "بیٚیہِ پیشکشہٕ وُچھِو"
+  },
+  "current": {
+    "emptyTitle": "کانہہ فعال کٲم چھَنہٕ",
+    "emptySubtitle": "قبول کرمٕژ پیشکشہٕ تہٕ حٲصل نوکریہِ یِن یتہِ ہاونہٕ۔",
+    "emptyStage": "یتھ مرحلس منٛز کانہہ کٲم چھَنہٕ۔",
+    "payRate": "تنخواہ شرح",
+    "shiftTime": "شفٹ وقت",
+    "supervisor": "سپروائزر",
+    "completedBadge": "مکمل",
+    "startedLabel": "شروع: {{date}}",
+    "startsLabel": "شروع گژھہِ: {{date}}",
+    "regularShift": "معمول شفٹ",
+    "employerContact": "سائٹ رابطہٕ",
+    "viewDetails": "تفصیل",
+    "messagesBtn": "پیغام",
+    "callBtn": "کال"
+  },
+  "history": {
+    "emptyTitle": "وۄنہِ تام مکمل کامہِ ہٕنٛز تاریخ چھَنہٕ",
+    "emptySubtitle": "مکمل سپٕدؠ کٲم یِن یتہِ درج کرنہٕ۔"
+  }
+}

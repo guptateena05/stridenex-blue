@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "नमस्कार",
+  "greeting": "नमस्कार, {{name}}",
+  "greetingGuest": "नमस्कार!",
+  "readyToWork": "आयज काम सोदपाक तयार",
+  "subtitle": "तुमच्या लागसार जांचिल्ल्यो ब्लू-कॉलर नोकऱ्यो सोदात",
+  "searchBarPh": "इलेक्ट्रिशियन, ड्रायव्हर, वेल्डर नोकऱ्यो सोदात...",
+  "locationBannerGps": "GPS सक्रिय • {{km}} किमी भितर",
+  "locationBannerCity": "{{city}} • {{km}} किमी भितर",
+  "locationUpdate": "बदलात",
+  "quickStats": {
+    "matchingJobs": "जुळपी नोकऱ्यो",
+    "applied": "अर्ज",
+    "saved": "साठयल्यो",
+    "pendingOffers": "बाकी ऑफर्स",
+    "unreadAlerts": "वाचुंक नाशिल्ल्यो सूचना"
+  },
+  "quickActions": {
+    "title": "झटपट पर्याय",
+    "findJobs": "नोकऱ्यो सोदात",
+    "savedJobs": "साठयल्यो नोकऱ्यो",
+    "myApps": "म्हजे अर्ज",
+    "myWork": "म्हजें काम",
+    "profile": "म्हजें प्रोफायल",
+    "help": "मदत"
+  },
+  "sections": {
+    "categories": "कामाचे वर्ग",
+    "seeAll": "सगळें पळयात",
+    "nearbyJobs": "लागसारच्यो नोकऱ्यो",
+    "nearbySubtitle": "तुमच्या सुवाते सावन {{km}} किमी भितर नोकऱ्यो",
+    "recommended": "तुमच्या खातीर शिफारस",
+    "recommendedSubtitle": "तुमच्या काम आनी कौशल्या प्रमाणें",
+    "recentJobs": "नव्यो नोकऱ्यो",
+    "recentNotifications": "ताज्यो सूचना"
+  },
+  "empty": {
+    "noNearby": "{{km}} किमी भितर नोकऱ्यो मेळ्ळ्यो नात. प्रोफायलांत अंतर वाडयात वा सगळ्यो नोकऱ्यो पळयात.",
+    "noRecommended": "योग्य शिफारशी खातीर प्रोफायलांत तुमचें काम आनी कौशल्य घालात.",
+    "browseAllBtn": "सगळ्यो नोकऱ्यो पळयात"
+  },
+  "badges": {
+    "withinKm": "{{km}} किमी पयस",
+    "verifiedEmployer": "तपासिल्लें"
+  }
+}

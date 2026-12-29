@@ -1,0 +1,46 @@
+{
+  "welcomePrefix": "నమస్కారం",
+  "greeting": "నమస్కారం, {{name}}",
+  "greetingGuest": "నమస్కారం!",
+  "readyToWork": "ఈరోజు పని వెతకడానికి సిద్ధం",
+  "subtitle": "మీ దగ్గరలో ధృవీకరించబడిన బ్లూ-కాలర్ ఉద్యోగాలు వెతకండి",
+  "searchBarPh": "ఎలక్ట్రీషియన్, డ్రైవర్, వెల్డర్ ఉద్యోగాలు వెతకండి...",
+  "locationBannerGps": "GPS సక్రియం • {{km}} కి.మీ లోపల",
+  "locationBannerCity": "{{city}} • {{km}} కి.మీ లోపల",
+  "locationUpdate": "మార్చు",
+  "quickStats": {
+    "matchingJobs": "సరిపోయే ఉద్యోగాలు",
+    "applied": "దరఖాస్తులు",
+    "saved": "సేవ్ చేసినవి",
+    "pendingOffers": "పెండింగ్ ఆఫర్లు",
+    "unreadAlerts": "చదవని అలర్ట్లు"
+  },
+  "quickActions": {
+    "title": "త్వరిత ఎంపికలు",
+    "findJobs": "ఉద్యోగాలు వెతుకు",
+    "savedJobs": "సేవ్ చేసిన ఉద్యోగాలు",
+    "myApps": "నా దరఖాస్తులు",
+    "myWork": "నా పని",
+    "profile": "నా ప్రొఫైల్",
+    "help": "సహాయం"
+  },
+  "sections": {
+    "categories": "పని విభాగాలు",
+    "seeAll": "అన్నీ చూడు",
+    "nearbyJobs": "సమీప ఉద్యోగాలు",
+    "nearbySubtitle": "మీ స్థానం నుండి {{km}} కి.మీ లోపల ఉద్యోగాలు",
+    "recommended": "మీ కోసం సిఫార్సులు",
+    "recommendedSubtitle": "మీ పని మరియు నైపుణ్యాలకు తగినవి",
+    "recentJobs": "తాజా ఉద్యోగాలు",
+    "recentNotifications": "ఇటీవలి హెచ్చరికలు"
+  },
+  "empty": {
+    "noNearby": "{{km}} కి.మీ లోపల ఉద్యోగాలు కనబడలేదు. ప్రొఫైల్‌లో దూరం పెంచండి లేదా అన్ని ఉద్యోగాలు చూడండి.",
+    "noRecommended": "సరైన ఉద్యోగ సూచనల కోసం ప్రొఫైల్‌లో మీ పని మరియు నైపుణ్యాలు జోడించండి.",
+    "browseAllBtn": "అన్ని ఉద్యోగాలు చూడు"
+  },
+  "badges": {
+    "withinKm": "{{km}} కి.మీ దూరంలో",
+    "verifiedEmployer": "ధృవీకరించబడింది"
+  }
+}

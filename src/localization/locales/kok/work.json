@@ -1,0 +1,53 @@
+{
+  "title": "म्हजें काम",
+  "subtitle": "थेट नोकरी ऑफर्स, चालू काम आनी कामाचो इतिहास",
+  "tabs": {
+    "offers": "थेट ऑफर्स",
+    "current": "सद्याचें काम",
+    "history": "कामाचो इतिहास",
+    "upcoming": "फुडलीं"
+  },
+  "offers": {
+    "emptyTitle": "अजून थेट नोकरी ऑफर नात",
+    "emptySubtitle": "तुमचें प्रोफायल आवडपी मालक हांगा थेट ऑफर धाडूंक शकतात.",
+    "workSite": "कामाची सुवात",
+    "reportingInfo": "हजेरी म्हायती",
+    "supervisorNote": "मालकाचो संदेश",
+    "offeredPay": "दिल्लो पगार",
+    "receivedOn": "मेळ्ळें: {{date}}",
+    "startDate": "सुरुवातीची तारीख",
+    "expiresOn": "सोंपता: {{date}}",
+    "acceptBtn": "ऑफर स्विकारात",
+    "declineBtn": "न्हयकारात",
+    "messagesBtn": "मालका कडेन उलोवप",
+    "callBtn": "फोन करात",
+    "acceptConfirmTitle": "ऑफर स्विकारची?",
+    "acceptConfirmMsg": "{{company}} मदीं {{title}} स्विकारपाची खात्री करात.",
+    "declineConfirmTitle": "ऑफर न्हयकारची?",
+    "declineConfirmMsg": "{{company}} ची ही ऑफर न्हयकारपाक सोदतात?",
+    "acceptedMsg": "नोकरी ऑफर स्विकारली!",
+    "declinedMsg": "नोकरी ऑफर न्हयकारली.",
+    "actionFailed": "स्थिती अपडेट जावंक ना. परतून यत्न करात.",
+    "loadMoreBtn": "आनीक ऑफर्स पळयात"
+  },
+  "current": {
+    "emptyTitle": "सद्या सक्रीय काम ना",
+    "emptySubtitle": "स्विकारिल्ल्यो ऑफर्स आनी मेळिल्ल्यो नोकऱ्यो हांगा दिसतल्यो.",
+    "emptyStage": "ह्या पांवड्याचेर सद्या नोकरी ना.",
+    "payRate": "पगार दर",
+    "shiftTime": "शिफ्ट वेळ",
+    "supervisor": "सुपरवायझर",
+    "completedBadge": "पुराय",
+    "startedLabel": "सुरू: {{date}}",
+    "startsLabel": "सुरू जातलें: {{date}}",
+    "regularShift": "नियमित शिफ्ट",
+    "employerContact": "सुवात संपर्क",
+    "viewDetails": "तपशील",
+    "messagesBtn": "संदेश",
+    "callBtn": "फोन"
+  },
+  "history": {
+    "emptyTitle": "अजून पुराय कामाचो इतिहास ना",
+    "emptySubtitle": "पुराय जाल्लीं कामां हांगा नोंद जातलीं."
+  }
+}

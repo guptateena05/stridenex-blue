@@ -1,0 +1,53 @@
+{
+  "title": "నా పని",
+  "subtitle": "నేరుగా వచ్చిన ఆఫర్లు, ప్రస్తుత పని మరియు చరిత్ర",
+  "tabs": {
+    "offers": "నేరుగా ఆఫర్లు",
+    "current": "ప్రస్తుత పని",
+    "history": "పని చరిత్ర",
+    "upcoming": "రాబోయేవి"
+  },
+  "offers": {
+    "emptyTitle": "ఇంకా నేరుగా ఆఫర్లు లేవు",
+    "emptySubtitle": "మీ ప్రొఫైల్ నచ్చిన యజమానులు ఇక్కడ నేరుగా ఆఫర్లు పంపవచ్చు.",
+    "workSite": "పని ప్రదేశం",
+    "reportingInfo": "రిపోర్టింగ్ వివరాలు",
+    "supervisorNote": "యజమాని సందేశం",
+    "offeredPay": "ఆఫర్ చేసిన జీతం",
+    "receivedOn": "వచ్చిన తేదీ: {{date}}",
+    "startDate": "ప్రారంభ తేదీ",
+    "expiresOn": "గడువు: {{date}}",
+    "acceptBtn": "ఆఫర్ అంగీకరించు",
+    "declineBtn": "తిరస్కరించు",
+    "messagesBtn": "యజమానితో చాట్",
+    "callBtn": "కాల్ చేయి",
+    "acceptConfirmTitle": "ఆఫర్ అంగీకరించాలా?",
+    "acceptConfirmMsg": "{{company}} లో {{title}} ఆఫర్ అంగీకరించాలనుకుంటున్నారా?",
+    "declineConfirmTitle": "ఆఫర్ తిరస్కరించాలా?",
+    "declineConfirmMsg": "{{company}} నుండి వచ్చిన ఈ ఆఫర్ తిరస్కరించాలనుకుంటున్నారా?",
+    "acceptedMsg": "ఆఫర్ అంగీకరించబడింది!",
+    "declinedMsg": "ఆఫర్ తిరస్కరించబడింది.",
+    "actionFailed": "స్థితి అప్‌డేట్ కాలేదు. మళ్ళీ ప్రయత్నించండి.",
+    "loadMoreBtn": "మరిన్ని ఆఫర్లు చూడు"
+  },
+  "current": {
+    "emptyTitle": "ప్రస్తుతం క్రియాశీల పని లేదు",
+    "emptySubtitle": "అంగీకరించిన ఆఫర్లు మరియు పొందిన ఉద్యోగాలు ఇక్కడ కనిపిస్తాయి.",
+    "emptyStage": "ఈ దశలో ప్రస్తుతం ఉద్యోగాలు లేవు.",
+    "payRate": "జీతం రేటు",
+    "shiftTime": "షిఫ్ట్ సమయం",
+    "supervisor": "సూపర్‌వైజర్",
+    "completedBadge": "పూర్తయింది",
+    "startedLabel": "ప్రారంభం: {{date}}",
+    "startsLabel": "ప్రారంభమవుతుంది: {{date}}",
+    "regularShift": "సాధారణ షిఫ్ట్",
+    "employerContact": "సైట్ సంప్రదింపు",
+    "viewDetails": "వివరాలు",
+    "messagesBtn": "సందేశాలు",
+    "callBtn": "కాల్"
+  },
+  "history": {
+    "emptyTitle": "ఇంకా పూర్తయిన పని చరిత్ర లేదు",
+    "emptySubtitle": "పూర్తయిన పనులు ఇక్కడ నమోదవుతాయి."
+  }
+}

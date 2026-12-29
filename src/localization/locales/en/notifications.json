@@ -1,0 +1,21 @@
+{
+  "title": "Notifications",
+  "markAllRead": "Mark All Read",
+  "markingAll": "Updating...",
+  "allCaughtUp": "All caught up",
+  "unreadLabel": "Unread",
+  "filters": {
+    "all": "All",
+    "unread": "Unread",
+    "jobs": "Jobs",
+    "requests": "Offers & Chat"
+  },
+  "emptyTitle": "No notifications yet",
+  "emptySubtitle": "Job alerts, application updates, and direct offers will appear here.",
+  "emptyUnread": "You are all caught up! No unread notifications.",
+  "loadMoreBtn": "Load More Notifications",
+  "justNow": "Just now",
+  "minutesAgo": "{{count}}m ago",
+  "hoursAgo": "{{count}}h ago",
+  "daysAgo": "{{count}}d ago"
+}

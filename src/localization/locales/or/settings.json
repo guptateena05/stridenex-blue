@@ -1,0 +1,41 @@
+{
+  "title": "ସେଟିଂସ୍",
+  "languageSection": {
+    "title": "ଆପ୍ ଭାଷା",
+    "subtitle": "ସବୁ ମେନୁ ଏବଂ ବଟନ୍ ତୁରନ୍ତ ବଦଳିଯାଏ",
+    "currentLabel": "ବଛାଯାଇଥିବା ଭାଷା",
+    "changeBtn": "ଭାଷା ବଦଳାନ୍ତୁ"
+  },
+  "languagePicker": {
+    "badge": "୨୨ ଭାରତୀୟ ଭାଷା + ଇଂରାଜୀ",
+    "firstLaunchTitle": "ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ",
+    "firstLaunchSubtitle": "ପଢ଼ିବାକୁ ସହଜ ଲାଗୁଥିବା ଭାଷା ବାଛନ୍ତୁ। ଆପଣ ପ୍ରୋଫାଇଲ୍‌ରୁ ଯେକୌଣସି ସମୟରେ ବଦଳାଇପାରିବେ।",
+    "modalTitle": "ଭାଷା ବାଛନ୍ତୁ",
+    "searchPh": "ଭାଷା ଖୋଜନ୍ତୁ (ଓଡ଼ିଆ, हिन्दी, English...)",
+    "allLanguagesCount": "{{count}} ସମର୍ଥିତ ଭାଷା",
+    "selectedBadge": "ବଛାଯାଇଛି",
+    "continueBtn": "{{language}} ରେ ଆଗକୁ ବଢ଼ନ୍ତୁ",
+    "noteText": "ସମସ୍ତ ୨୨ ସ୍ୱୀକୃତ ଭାରତୀୟ ଭାଷା ଏବଂ ଇଂରାଜୀ ସମର୍ଥିତ।"
+  },
+  "preferences": {
+    "title": "ପସନ୍ଦ ଏବଂ ସୂଚନା",
+    "pushTitle": "ଚାକିରି ଓ ଅଫର୍ ସୂଚନା",
+    "pushSubtitle": "ଆବେଦନ ଏବଂ ସିଧାସଳଖ ଅଫର୍ ଉପରେ ତୁରନ୍ତ ଅପଡେଟ୍ ପାଆନ୍ତୁ",
+    "locationTitle": "ସ୍ଥାନ ଏବଂ ଯାତ୍ରା ସୀମା",
+    "locationSubtitle": "{{mode}} • ସର୍ବାଧିକ {{km}} କି.ମି.",
+    "manageLocationBtn": "ପ୍ରୋଫାଇଲ୍‌ରେ ବଦଳାନ୍ତୁ",
+    "jobAlerts": "ଜରୁରୀ ସିଫ୍ଟ ଓ ଦୈନିକ ଚାକିରି ସୂଚନା",
+    "preferredCity": "ପସନ୍ଦର କାମ ସହର"
+  },
+  "security": {
+    "title": "ଆକାଉଣ୍ଟ୍ ଏବଂ ସୁରକ୍ଷା",
+    "updateEmailBtn": "ଇମେଲ୍ ଅପଡେଟ୍ କରନ୍ତୁ",
+    "emailLabel": "ଇମେଲ୍ ଠିକଣା",
+    "changePasswordBtn": "ପାସୱାର୍ଡ ବଦଳାନ୍ତୁ"
+  },
+  "about": {
+    "title": "ଆପ୍ ସୂଚନା",
+    "versionLabel": "ସଂସ୍କରଣ",
+    "supportBtn": "ସହାୟତା ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ"
+  }
+}

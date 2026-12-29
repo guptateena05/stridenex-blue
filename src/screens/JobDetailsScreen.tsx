@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import {
   Award,
   Bookmark,
@@ -24,14 +25,13 @@ import {
   User,
 } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
-import { CityName, JobListing } from '@/types';
+import { JobListing } from '@/types';
 import { useApp } from '@/context/AppContext';
 import {
-  CATEGORY_LABELS,
-  CITY_LABELS,
-  SHIFT_LABELS,
-  STATUS_LABELS,
-} from '@/i18n/translations';
+  translateCategory,
+  translateShift,
+  translateStatus,
+} from '@/localization';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { formatSalaryRange } from '@/components/JobCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -40,9 +40,8 @@ import { borderRadius, colors, spacing, typography } from '@/theme';
 type Props = NativeStackScreenProps<MainStackParamList, 'JobDetails'>;
 
 export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
+  const { t } = useTranslation(['jobs', 'common']);
   const {
-    language,
-    t,
     jobs,
     recommendedJobs,
     savedJobs,
@@ -76,7 +75,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
       .catch(err => {
         if (active) {
           setErrorMsg(
-            err instanceof Error ? err.message : 'Could not load job details',
+            err instanceof Error ? err.message : t('jobs:details.notFound'),
           );
         }
       })
@@ -86,14 +85,14 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
     return () => {
       active = false;
     };
-  }, [fetchJobDetail, route.params.jobId]);
+  }, [fetchJobDetail, route.params.jobId, t]);
 
   const job = detailJob || cachedJob;
   if (!job) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <ScreenHeader
-          title={t.jobDetails.title}
+          title={t('jobs:details.title')}
           onBack={() => navigation.goBack()}
         />
         <View style={styles.loaderBox}>
@@ -101,7 +100,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
             <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
           ) : (
             <Text style={styles.errorText}>
-              {errorMsg || 'Job details not available.'}
+              {errorMsg || t('jobs:details.notFound')}
             </Text>
           )}
         </View>
@@ -113,18 +112,18 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
   const existingApp = getApplicationForJob(job.id);
   const isApplied = Boolean(existingApp) || Boolean(job.isApplied);
 
-  const title = language === 'hi' ? job.titleHi : job.titleEn;
-  const company = language === 'hi' ? job.companyHi : job.companyEn;
-  const area = language === 'hi' ? job.areaHi : job.areaEn;
-  const cityLabel = CITY_LABELS[language][job.city as CityName] || job.city;
+  const title = job.titleEn || job.titleHi;
+  const company = job.companyEn || job.companyHi;
+  const area = job.areaEn || job.areaHi;
+  const cityLabel = job.city;
   const categoryLabel =
-    job.tradeCategory || CATEGORY_LABELS[language][job.category];
-  const workingHours = language === 'hi' ? job.workingHoursHi : job.workingHoursEn;
-  const shiftLabel = SHIFT_LABELS[language][job.shift];
-  const experience = language === 'hi' ? job.experienceHi : job.experienceEn;
-  const description = language === 'hi' ? job.descriptionHi : job.descriptionEn;
+    job.tradeCategory || translateCategory(job.category);
+  const workingHours = job.workingHoursEn || job.workingHoursHi;
+  const shiftLabel = translateShift(job.shift);
+  const experience = job.experienceEn || job.experienceHi;
+  const description = job.descriptionEn || job.descriptionHi;
   const requirements =
-    language === 'hi' ? job.requirementsHi : job.requirementsEn;
+    job.requirementsEn.length > 0 ? job.requirementsEn : job.requirementsHi;
   const locationDisplay =
     area && cityLabel && area.toLowerCase() !== cityLabel.toLowerCase()
       ? area.toLowerCase().includes(cityLabel.toLowerCase())
@@ -135,7 +134,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader
-        title={t.jobDetails.title}
+        title={t('jobs:details.title')}
         onBack={() => navigation.goBack()}
         rightSlot={
           <TouchableOpacity
@@ -169,7 +168,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
                 </View>
                 <View style={styles.vacanciesBadge}>
                   <Text style={styles.vacanciesText}>
-                    {job.vacancies} {t.common.vacancies}
+                    {t('common:labels.vacancies', { count: job.vacancies })}
                   </Text>
                 </View>
               </View>
@@ -180,7 +179,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
           <View style={styles.verifiedStrip}>
             <ShieldCheck size={16} color={colors.status.successText} />
             <Text style={styles.verifiedStripText}>
-              {t.jobDetails.verifiedNote}
+              {t('jobs:details.verifiedNote')}
             </Text>
           </View>
         </View>
@@ -191,9 +190,13 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
             <IndianRupee size={22} color={colors.primary.DEFAULT} />
           </View>
           <View>
-            <Text style={styles.salaryLabel}>{t.jobDetails.salaryTitle}</Text>
+            <Text style={styles.salaryLabel}>{t('jobs:details.salaryLabel')}</Text>
             <Text style={styles.salaryValue}>
-              {formatSalaryRange(job, t.common.perMonth, t.common.perDay)}
+              {formatSalaryRange(
+                job,
+                t('common:labels.perMonth'),
+                t('common:labels.perDay'),
+              )}
             </Text>
           </View>
         </View>
@@ -205,10 +208,12 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
               <MapPin size={19} color={colors.primary.DEFAULT} />
             </View>
             <View style={styles.infoBody}>
-              <Text style={styles.infoLabel}>{t.jobDetails.locationTitle}</Text>
+              <Text style={styles.infoLabel}>{t('jobs:details.locationLabel')}</Text>
               <Text style={styles.infoValue}>
                 {locationDisplay}
-                {job.distanceKm != null ? ` (${job.distanceKm.toFixed(1)} km)` : ''}
+                {job.distanceKm != null
+                  ? ` (${job.distanceKm.toFixed(1)} ${t('common:labels.km')})`
+                  : ''}
               </Text>
             </View>
           </View>
@@ -220,7 +225,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
               <Clock size={19} color={colors.primary.DEFAULT} />
             </View>
             <View style={styles.infoBody}>
-              <Text style={styles.infoLabel}>{t.jobDetails.hoursTitle}</Text>
+              <Text style={styles.infoLabel}>{t('jobs:details.hoursLabel')}</Text>
               <Text style={styles.infoValue}>{workingHours}</Text>
             </View>
           </View>
@@ -232,7 +237,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
               <Briefcase size={19} color={colors.primary.DEFAULT} />
             </View>
             <View style={styles.infoBody}>
-              <Text style={styles.infoLabel}>{t.jobDetails.shiftTitle}</Text>
+              <Text style={styles.infoLabel}>{t('jobs:details.shiftLabel')}</Text>
               <Text style={styles.infoValue}>
                 {job.workType ? `${job.workType} • ${shiftLabel}` : shiftLabel}
               </Text>
@@ -247,10 +252,10 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
             <View style={styles.infoBody}>
               <Text style={styles.infoLabel}>
-                {t.jobDetails.experienceTitle}
+                {t('jobs:details.experienceLabel')}
               </Text>
               <Text style={styles.infoValue}>
-                {experience || t.jobDetails.notSpecified}
+                {experience || t('common:labels.notSpecified')}
               </Text>
             </View>
           </View>
@@ -260,7 +265,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
         {description ? (
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>
-              {t.jobDetails.descriptionTitle}
+              {t('jobs:details.descriptionTitle')}
             </Text>
             <Text style={styles.descriptionText}>{description}</Text>
           </View>
@@ -270,7 +275,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
         {requirements.length > 0 ? (
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>
-              {t.jobDetails.requirementsTitle}
+              {t('jobs:details.requirementsTitle')}
             </Text>
             {requirements.map((req, index) => (
               <View key={index} style={styles.reqItem}>
@@ -284,7 +289,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
         {/* Employer Contact Details (PDF 5.3) */}
         {job.contactPerson || job.contactPhone || job.contactEmail ? (
           <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>Employer Contact</Text>
+            <Text style={styles.sectionTitle}>{t('jobs:details.employerContact')}</Text>
             {job.contactPerson ? (
               <View style={styles.contactRow}>
                 <User size={16} color={colors.primary.DEFAULT} />
@@ -326,7 +331,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
             fill={saved ? colors.primary.DEFAULT : 'transparent'}
           />
           <Text style={styles.saveBtnText}>
-            {saved ? t.common.saved : t.common.saveJob}
+            {saved ? t('common:actions.saved') : t('common:actions.saveJob')}
           </Text>
         </TouchableOpacity>
 
@@ -339,8 +344,8 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
             <CircleCheck size={20} color={colors.status.successText} />
             <Text style={styles.appliedBtnText}>
               {existingApp
-                ? STATUS_LABELS[language][existingApp.status]
-                : t.common.applied}
+                ? translateStatus(existingApp.status)
+                : t('common:actions.applied')}
             </Text>
           </TouchableOpacity>
         ) : (
@@ -349,7 +354,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
             activeOpacity={0.88}
             style={styles.applyBtn}
           >
-            <Text style={styles.applyBtnText}>{t.common.applyNow}</Text>
+            <Text style={styles.applyBtnText}>{t('common:actions.applyNow')}</Text>
           </TouchableOpacity>
         )}
       </View>

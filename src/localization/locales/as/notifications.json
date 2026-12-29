@@ -1,0 +1,21 @@
+{
+  "title": "জাননীসমূহ",
+  "markAllRead": "সকলো পঢ়া চিহ্নিত কৰক",
+  "markingAll": "আপডেট হৈ আছে...",
+  "allCaughtUp": "সকলো পঢ়া হৈছে",
+  "unreadLabel": "নপঢ়া",
+  "filters": {
+    "all": "সকলো",
+    "unread": "নপঢ়া",
+    "jobs": "চাকৰি",
+    "requests": "অফাৰ ও চাট"
+  },
+  "emptyTitle": "এতিয়াও কোনো জাননী নাই",
+  "emptySubtitle": "চাকৰিৰ জাননী, আবেদনৰ খবৰ আৰু পোনপটীয়া অফাৰ ইয়াত দেখা যাব।",
+  "emptyUnread": "কোনো নপঢ়া জাননী নাই!",
+  "loadMoreBtn": "আৰু জাননী চাওক",
+  "justNow": "এইমাত্ৰ",
+  "minutesAgo": "{{count}} মি. আগতে",
+  "hoursAgo": "{{count}} ঘ. আগতে",
+  "daysAgo": "{{count}} দি. আগতে"
+}

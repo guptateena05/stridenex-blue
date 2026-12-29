@@ -1,0 +1,21 @@
+{
+  "title": "सूचनाहरू",
+  "markAllRead": "सबै पढेको चिन्ह लगाउनुहोस्",
+  "markingAll": "अपडेट हुँदैछ...",
+  "allCaughtUp": "सबै पढियो",
+  "unreadLabel": "नपढिएको",
+  "filters": {
+    "all": "सबै",
+    "unread": "नपढिएको",
+    "jobs": "रोजगारी",
+    "requests": "अफर र च्याट"
+  },
+  "emptyTitle": "अहिलेसम्म कुनै सूचना छैन",
+  "emptySubtitle": "कामका सूचना, आवेदन अपडेट र प्रत्यक्ष अफर यहाँ देखिनेछन्।",
+  "emptyUnread": "कुनै नपढिएको सूचना छैन!",
+  "loadMoreBtn": "थप सूचना हेर्नुहोस्",
+  "justNow": "भर्खरै",
+  "minutesAgo": "{{count}} मि. अघि",
+  "hoursAgo": "{{count}} घ. अघि",
+  "daysAgo": "{{count}} दि. अघि"
+}
