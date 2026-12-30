@@ -90,6 +90,11 @@ export interface TradeCategoryOption {
   icon_name?: string | null;
 }
 
+export interface EducationOption {
+  qualification: string;
+  specializations: string[];
+}
+
 export interface CityOption {
   name: string;
 }
@@ -154,6 +159,8 @@ export interface WorkerProfileApiData {
   profile_photo?: string | null;
   resume?: string | null;
   preferred_language: Language;
+  highest_qualification?: string | null;
+  specialization?: string | null;
   primary_trade: string;
   secondary_trades?: string | null;
   years_of_experience: number;
@@ -420,6 +427,54 @@ export interface RequestMessageItem {
   sent_at: string;
 }
 
+export interface MyWorkJobOfferItem {
+  source_type: 'Job Application' | string;
+  reference_name: string;
+  job_profile: string;
+  industry?: string | null;
+  company_name?: string | null;
+  job_title: string;
+  trade_category?: string | null;
+  work_type?: string | null;
+  shift_type?: string | null;
+  shift_timing?: string | null;
+  salary_from?: number | null;
+  salary_to?: number | null;
+  pay_unit?: PayUnit | string | null;
+  site_city?: string | null;
+  location?: string | null;
+  start_date?: string | null;
+  status: string;
+  updated_on?: string | null;
+}
+
+export interface MyWorkActiveWorkItem {
+  source_type: 'Job Application' | 'Direct Request' | string;
+  reference_name: string;
+  job_profile?: string | null;
+  industry?: string | null;
+  company_name?: string | null;
+  job_title: string;
+  trade_category?: string | null;
+  work_type?: string | null;
+  shift_type?: string | null;
+  shift_timing?: string | null;
+  salary_from?: number | null;
+  salary_to?: number | null;
+  pay_unit?: PayUnit | string | null;
+  offered_pay_display?: string | null;
+  site_city?: string | null;
+  location?: string | null;
+  start_date?: string | null;
+  status: string;
+  updated_on?: string | null;
+}
+
+export interface MyWorkResponse {
+  job_offers: MyWorkJobOfferItem[];
+  active_work: MyWorkActiveWorkItem[];
+}
+
 export interface WorkAssignment {
   id: string;
   titleEn: string;
@@ -472,6 +527,8 @@ export interface UserProfile {
   latitude?: number | null;
   longitude?: number | null;
   maxTravelKm: number;
+  highestQualification?: string;
+  specialization?: string;
   primaryTrade: string;
   secondaryTrades?: string;
   skill: JobCategoryId;

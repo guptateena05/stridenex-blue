@@ -29,7 +29,9 @@
     "workTypeFullTime": "മുഴുവൻ സമയം",
     "workTypeContract": "കരാർ",
     "workTypeDailyWage": "ദിവസക്കൂലി",
-    "withinKm": "{{km}} കി.മീ ചുറ്റളവിൽ"
+    "withinKm": "{{km}} കി.മീ ചുറ്റളവിൽ",
+    "matchMyPayChip": "എന്റെ ശമ്പളത്തിന് അനുയോജ്യം (₹{{amount}}+)",
+    "salaryMatchBadge": "ശമ്പള പൊരുത്തം"
   },
   "categories": {
     "title": "എല്ലാ തൊഴിൽ വിഭാഗങ്ങളും",

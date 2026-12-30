@@ -29,7 +29,9 @@
     "workTypeFullTime": "মপুং ফাবা মতম",
     "workTypeContract": "কনত্রেক্ত",
     "workTypeDailyWage": "নুমিৎগী শেন্ফম",
-    "withinKm": "কিমি {{km}} গী মনুংদা"
+    "withinKm": "কিমি {{km}} গী মনুংদা",
+    "matchMyPayChip": "ঐগী তোলোপকা চান্নবা (₹{{amount}}+)",
+    "salaryMatchBadge": "তোলোপ চান্নৈ"
   },
   "categories": {
     "title": "থবক কাংলুপ পুম্নমক",

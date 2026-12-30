@@ -29,7 +29,9 @@
     "workTypeFullTime": "مڪمل وقت",
     "workTypeContract": "معاهدو",
     "workTypeDailyWage": "روزاني اجرت",
-    "withinKm": "{{km}} ڪلوميٽر اندر"
+    "withinKm": "{{km}} ڪلوميٽر اندر",
+    "matchMyPayChip": "منهنجي پگهار مطابق (₹{{amount}}+)",
+    "salaryMatchBadge": "پگهار مطابق"
   },
   "categories": {
     "title": "سڀ ڪم شعبا",

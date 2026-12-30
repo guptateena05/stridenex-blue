@@ -29,7 +29,9 @@
     "workTypeFullTime": "पूर्णकालिक",
     "workTypeContract": "संविदा",
     "workTypeDailyWage": "दैनिक मजूरी",
-    "withinKm": "{{km}} किमी केर भीतर"
+    "withinKm": "{{km}} किमी केर भीतर",
+    "matchMyPayChip": "हमर वेतन सं मेल (₹{{amount}}+)",
+    "salaryMatchBadge": "वेतन मेल"
   },
   "categories": {
     "title": "सब काज वर्ग",

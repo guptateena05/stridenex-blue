@@ -58,5 +58,14 @@
   "errCityRequired": "ᱟᱢᱟᱜ ᱥᱚᱦᱚᱨ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾",
   "errGpsRequired": "GPS ᱴᱷᱟᱶ ᱯᱟᱸᱡᱟᱭ ᱢᱮ ᱟᱨᱵᱟᱝ ᱥᱚᱦᱚᱨ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾",
   "errInvalidTravel": "ᱥᱮᱱᱚᱜ ᱥᱟᱺᱜᱤᱧ ᱐ ᱠᱷᱚᱱ ᱡᱟᱹᱥᱛᱤ ᱦᱩᱭᱩᱜ ᱞᱟᱹᱠᱛᱤ᱾",
-  "gpsEmulatorHint": "ᱵᱷᱟᱨᱪᱩᱣᱟᱞ GPS ᱫᱚ ᱯᱩᱭᱞᱩ ᱡᱟᱭᱜᱟ ᱩᱫᱩᱜ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ। ᱥᱟᱹᱨᱤ GPS ᱞᱟᱹᱜᱤᱫ ᱯᱷᱚᱱ ᱨᱮ ᱧᱮᱞ ᱢᱮ ᱥᱮ ᱥᱚᱦᱚᱨ ᱵᱟᱪᱷᱟᱣ ᱢᱮ।"
+  "gpsEmulatorHint": "ᱵᱷᱟᱨᱪᱩᱣᱟᱞ GPS ᱫᱚ ᱯᱩᱭᱞᱩ ᱡᱟᱭᱜᱟ ᱩᱫᱩᱜ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ। ᱥᱟᱹᱨᱤ GPS ᱞᱟᱹᱜᱤᱫ ᱯᱷᱚᱱ ᱨᱮ ᱧᱮᱞ ᱢᱮ ᱥᱮ ᱥᱚᱦᱚᱨ ᱵᱟᱪᱷᱟᱣ ᱢᱮ।",
+  "highestQualificationLabel": "ᱡᱚᱛᱚ ᱠᱷᱚᱱ ᱪᱮᱛᱟᱱ ᱥᱮᱪᱮᱫ",
+  "highestQualificationPh": "ᱪᱮᱛᱟᱱ ᱥᱮᱪᱮᱫ ᱵᱟᱪᱷᱟᱣ ᱢᱮ...",
+  "specializationLabel": "ᱵᱤᱥᱮᱥ ᱦᱟᱹᱴᱤᱧ",
+  "specializationPh": "ᱵᱤᱥᱮᱥ ᱦᱟᱹᱴᱤᱧ ᱵᱟᱪᱷᱟᱣ ᱢᱮ...",
+  "addCustomTradeBtn": "ᱱᱟᱣᱟ ᱠᱟᱹᱢᱤ ᱥᱮᱞᱮᱫ ᱢᱮ",
+  "customTradePh": "ᱠᱟᱹᱢᱤ ᱨᱮᱱᱟᱜ ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ...",
+  "errQualificationRequired": "ᱟᱢᱟᱜ ᱪᱮᱛᱟᱱ ᱥᱮᱪᱮᱫ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾",
+  "errSpecializationRequired": "ᱟᱢᱟᱜ ᱵᱤᱥᱮᱥ ᱦᱟᱹᱴᱤᱧ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾",
+  "errCustomTradeEmpty": "ᱠᱟᱹᱢᱤ ᱨᱮᱱᱟᱜ ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ᱾"
 }

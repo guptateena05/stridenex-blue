@@ -58,5 +58,14 @@
   "errCityRequired": "ଆପଣଙ୍କ ସହର ବାଛନ୍ତୁ।",
   "errGpsRequired": "GPS ସ୍ଥାନ ଚିହ୍ନଟ କରନ୍ତୁ କିମ୍ବା ସହର ବାଛନ୍ତୁ।",
   "errInvalidTravel": "ଯାତ୍ରା ଦୂରତା ୦ ରୁ ଅଧିକ ହେବା ଉଚିତ।",
-  "gpsEmulatorHint": "ଭର୍ଚୁଆଲ୍ GPS ଡିଫଲ୍ଟ ସ୍ଥାନ ଦେଖାଇପାରେ। ସଠିକ୍ GPS ପାଇଁ ଫୋନରେ ପରୀକ୍ଷା କରନ୍ତୁ କିମ୍ବା ସହର ବାଛନ୍ତୁ।"
+  "gpsEmulatorHint": "ଭର୍ଚୁଆଲ୍ GPS ଡିଫଲ୍ଟ ସ୍ଥାନ ଦେଖାଇପାରେ। ସଠିକ୍ GPS ପାଇଁ ଫୋନରେ ପରୀକ୍ଷା କରନ୍ତୁ କିମ୍ବା ସହର ବାଛନ୍ତୁ।",
+  "highestQualificationLabel": "ସର୍ବୋଚ୍ଚ ଶିକ୍ଷାଗତ ଯୋଗ୍ୟତା",
+  "highestQualificationPh": "ସର୍ବୋଚ୍ଚ ଯୋଗ୍ୟତା ବାଛନ୍ତୁ...",
+  "specializationLabel": "ବିଶେଷଜ୍ଞତା / ବିଭାଗ",
+  "specializationPh": "ବିଶେଷଜ୍ଞତା ବାଛନ୍ତୁ...",
+  "addCustomTradeBtn": "କଷ୍ଟମ୍ ଟ୍ରେଡ୍ ଯୋଡ଼ନ୍ତୁ",
+  "customTradePh": "କଷ୍ଟମ୍ ଟ୍ରେଡ୍ ନାମ ଲେଖନ୍ତୁ...",
+  "errQualificationRequired": "ଦୟାକରି ଆପଣଙ୍କ ସର୍ବୋଚ୍ଚ ଯୋଗ୍ୟତା ବାଛନ୍ତୁ।",
+  "errSpecializationRequired": "ଦୟାକରି ଆପଣଙ୍କ ବିଶେଷଜ୍ଞତା ବାଛନ୍ତୁ।",
+  "errCustomTradeEmpty": "ଦୟାକରି କଷ୍ଟମ୍ ଟ୍ରେଡ୍ ନାମ ଲେଖନ୍ତୁ।"
 }

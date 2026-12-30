@@ -9,41 +9,66 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { RouteProp, useRoute } from '@react-navigation/native';
+import {
+  CompositeNavigationProp,
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import {
   Briefcase,
   Building2,
   Calendar,
   Check,
-  CircleCheck,
   Clock,
+  ExternalLink,
   IndianRupee,
   MapPin,
   MessageSquare,
-  Phone,
   Sparkles,
   X,
 } from 'lucide-react-native';
-import { MainTabParamList } from '@/navigation/types';
+import { MainStackParamList, MainTabParamList } from '@/navigation/types';
 import {
   DirectRequestItem,
   DirectRequestStatus,
-  WorkStage,
+  MessageReferenceDoctype,
+  MyWorkJobOfferItem,
 } from '@/types';
 import { useApp } from '@/context/AppContext';
 import {
   formatLocalizedNumber,
   translateDirectRequestStatus,
   translatePayUnit,
+  translateShift,
+  translateStatus,
+  translateTradeCode,
 } from '@/localization';
+import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { RequestMessagesModal } from '@/components/RequestMessagesModal';
 import { AppAlert } from '@/utils/appAlert';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
-type StageOrOffers = 'offers' | WorkStage;
+type WorkMainTab = 'offers' | 'active';
+type OffersSubTab = 'requests' | 'jobOffers';
+
+type WorkNavProp = CompositeNavigationProp<
+  BottomTabNavigationProp<MainTabParamList, 'WorkTab'>,
+  NativeStackNavigationProp<MainStackParamList>
+>;
+
+interface ChatTargetState {
+  referenceDoctype: MessageReferenceDoctype;
+  referenceName: string;
+  title: string;
+  subtitle?: string;
+}
 
 const REQUEST_STATUS_FILTERS: ReadonlyArray<'All' | DirectRequestStatus> = [
   'All',
@@ -56,10 +81,17 @@ const REQUEST_STATUS_FILTERS: ReadonlyArray<'All' | DirectRequestStatus> = [
 const getRequestBadgeStyle = (status: string) => {
   switch (status) {
     case 'Accepted':
+    case 'Hired':
       return {
         bg: colors.status.successBg,
         text: colors.status.successText,
         border: colors.status.successBorder,
+      };
+    case 'Offer':
+      return {
+        bg: colors.primary.light,
+        text: colors.primary.DEFAULT,
+        border: colors.primary.soft,
       };
     case 'Declined':
     case 'Expired':
@@ -77,19 +109,57 @@ const getRequestBadgeStyle = (status: string) => {
   }
 };
 
+const formatSalaryRange = (
+  salaryFrom?: number | null,
+  salaryTo?: number | null,
+  payUnit?: string | null,
+): string | null => {
+  const fromVal = Number(salaryFrom ?? 0);
+  const toVal = Number(salaryTo ?? 0);
+  if (fromVal <= 0 && toVal <= 0) return null;
+  const unitLabel = payUnit ? translatePayUnit(payUnit) : '';
+  if (fromVal > 0 && toVal > 0 && fromVal !== toVal) {
+    return `₹${formatLocalizedNumber(Math.round(fromVal))} - ₹${formatLocalizedNumber(Math.round(toVal))} ${unitLabel}`.trim();
+  }
+  const single = Math.round(toVal || fromVal);
+  return `₹${formatLocalizedNumber(single)} ${unitLabel}`.trim();
+};
+
 export const MyWorkScreen: React.FC = () => {
+  const navigation = useNavigation<WorkNavProp>();
   const route = useRoute<RouteProp<MainTabParamList, 'WorkTab'>>();
   const { t } = useTranslation(['work', 'applications', 'jobs', 'common']);
   const {
-    workItems,
     directRequests,
     directRequestsLoading,
+    myWorkOffers,
+    activeWorkItems,
+    myWorkLoading,
     refreshDirectRequests,
     respondToDirectRequest,
+    refreshMyWork,
+    respondToJobOffer,
   } = useApp();
 
-  const [stage, setStage] = useState<StageOrOffers>(
-    route.params?.initialStage || 'offers',
+  const resolveInitialMainTab = (
+    initialStage?: 'offers' | 'active' | 'current' | 'upcoming' | 'completed',
+  ): WorkMainTab => {
+    if (
+      initialStage === 'active' ||
+      initialStage === 'current' ||
+      initialStage === 'upcoming' ||
+      initialStage === 'completed'
+    ) {
+      return 'active';
+    }
+    return 'offers';
+  };
+
+  const [mainTab, setMainTab] = useState<WorkMainTab>(() =>
+    resolveInitialMainTab(route.params?.initialStage),
+  );
+  const [offerSubTab, setOfferSubTab] = useState<OffersSubTab>(
+    route.params?.initialOfferSubTab || 'requests',
   );
   const [reqFilter, setReqFilter] = useState<'All' | DirectRequestStatus>(
     'All',
@@ -99,13 +169,19 @@ export const MyWorkScreen: React.FC = () => {
   const [reqHasMore, setReqHasMore] = useState(false);
   const [loadingMoreReqs, setLoadingMoreReqs] = useState(false);
   const [respondingId, setRespondingId] = useState<string | null>(null);
-  const [chatTarget, setChatTarget] = useState<DirectRequestItem | null>(null);
+  const [respondingOfferId, setRespondingOfferId] = useState<string | null>(
+    null,
+  );
+  const [chatTarget, setChatTarget] = useState<ChatTargetState | null>(null);
 
   useEffect(() => {
     if (route.params?.initialStage) {
-      setStage(route.params.initialStage);
+      setMainTab(resolveInitialMainTab(route.params.initialStage));
     }
-  }, [route.params?.initialStage]);
+    if (route.params?.initialOfferSubTab) {
+      setOfferSubTab(route.params.initialOfferSubTab);
+    }
+  }, [route.params?.initialStage, route.params?.initialOfferSubTab]);
 
   const PAGE_SIZE = 50;
 
@@ -135,11 +211,14 @@ export const MyWorkScreen: React.FC = () => {
     [refreshDirectRequests],
   );
 
-  useEffect(() => {
-    if (stage === 'offers') {
-      loadRequests(reqFilter, 0, false).catch(() => {});
-    }
-  }, [stage, reqFilter, loadRequests]);
+  useFocusEffect(
+    useCallback(() => {
+      refreshMyWork().catch(() => {});
+      if (mainTab === 'offers' && offerSubTab === 'requests') {
+        loadRequests(reqFilter, 0, false).catch(() => {});
+      }
+    }, [loadRequests, mainTab, offerSubTab, refreshMyWork, reqFilter]),
+  );
 
   useEffect(() => {
     if (reqFilter === 'All') {
@@ -147,25 +226,14 @@ export const MyWorkScreen: React.FC = () => {
     }
   }, [directRequests, reqFilter]);
 
-  const filteredItems = useMemo(
-    () =>
-      stage === 'offers'
-        ? []
-        : workItems.filter(w => w.stage === (stage as WorkStage)),
-    [workItems, stage],
+  const pendingDirectCount = useMemo(
+    () => directRequests.filter(r => r.status === 'Pending').length,
+    [directRequests],
   );
 
-  const stageCounts = useMemo(
-    () => ({
-      offers: directRequests.filter(r => r.status === 'Pending').length,
-      current: workItems.filter(w => w.stage === 'current').length,
-      upcoming: workItems.filter(w => w.stage === 'upcoming').length,
-      completed: workItems.filter(w => w.stage === 'completed').length,
-    }),
-    [directRequests, workItems],
-  );
+  const totalOffersCount = pendingDirectCount + myWorkOffers.length;
 
-  const handleRespond = (
+  const handleRespondDirectRequest = (
     req: DirectRequestItem,
     action: 'Accepted' | 'Declined',
   ) => {
@@ -204,9 +272,73 @@ export const MyWorkScreen: React.FC = () => {
     ]);
   };
 
+  const handleRespondJobOffer = (
+    offer: MyWorkJobOfferItem,
+    action: 'Accept' | 'Decline',
+  ) => {
+    const title =
+      action === 'Accept'
+        ? t('work:offers.acceptConfirmTitle')
+        : t('work:offers.declineConfirmTitle');
+    const msg =
+      action === 'Accept'
+        ? t('work:offers.acceptConfirmMsg', {
+            title: offer.job_title,
+            company: offer.company_name || offer.industry || '',
+          })
+        : t('work:offers.declineConfirmMsg', {
+            company: offer.company_name || offer.industry || '',
+          });
+    const btnText =
+      action === 'Accept'
+        ? t('work:offers.acceptBtn')
+        : t('work:offers.declineBtn');
+
+    AppAlert.alert(title, msg, [
+      { text: t('common:actions.cancel'), style: 'cancel' },
+      {
+        text: btnText,
+        style: action === 'Decline' ? 'destructive' : 'default',
+        onPress: async () => {
+          setRespondingOfferId(offer.reference_name);
+          try {
+            await respondToJobOffer(offer.reference_name, action);
+            AppAlert.alert(
+              t('work:tabs.jobOffers'),
+              action === 'Accept'
+                ? t('work:offers.acceptedMsg')
+                : t('work:offers.declinedMsg'),
+            );
+          } catch (err) {
+            AppAlert.alert(
+              t('work:tabs.jobOffers'),
+              err instanceof Error
+                ? err.message
+                : t('work:offers.actionFailed'),
+            );
+          } finally {
+            setRespondingOfferId(null);
+          }
+        },
+      },
+    ]);
+  };
+
+  const handlePullRefresh = useCallback(() => {
+    refreshMyWork().catch(() => {});
+    if (mainTab === 'offers' && offerSubTab === 'requests') {
+      loadRequests(reqFilter, 0, false).catch(() => {});
+    }
+  }, [loadRequests, mainTab, offerSubTab, refreshMyWork, reqFilter]);
+
+  const isRefreshing =
+    mainTab === 'offers' && offerSubTab === 'requests'
+      ? directRequestsLoading || myWorkLoading
+      : myWorkLoading;
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* Clean White Header matching status bar */}
+      {/* Clean White Header */}
       <View style={styles.header}>
         <View style={styles.headerTopRow}>
           <View style={styles.headerTitleCol}>
@@ -216,38 +348,26 @@ export const MyWorkScreen: React.FC = () => {
           <LanguageToggle compactPill />
         </View>
 
-        {/* Stage + Offers Tabs */}
+        {/* 2 Main Tabs: Offers & Invites | Selected / Active Work */}
         <View style={styles.tabsBg}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tabsWrap}
-          >
+          <View style={styles.tabsWrap}>
             {(
               [
                 {
                   id: 'offers' as const,
-                  label: `${t('work:tabs.offers')} (${stageCounts.offers})`,
+                  label: `${t('work:tabs.offersAndInvites')} (${totalOffersCount})`,
                 },
                 {
-                  id: 'current' as const,
-                  label: `${t('work:tabs.current')} (${stageCounts.current})`,
-                },
-                {
-                  id: 'upcoming' as const,
-                  label: `${t('work:tabs.upcoming')} (${stageCounts.upcoming})`,
-                },
-                {
-                  id: 'completed' as const,
-                  label: `${t('work:tabs.history')} (${stageCounts.completed})`,
+                  id: 'active' as const,
+                  label: `${t('work:tabs.activeWork')} (${activeWorkItems.length})`,
                 },
               ] as const
             ).map(item => {
-              const active = stage === item.id;
+              const active = mainTab === item.id;
               return (
                 <TouchableOpacity
                   key={item.id}
-                  onPress={() => setStage(item.id)}
+                  onPress={() => setMainTab(item.id)}
                   activeOpacity={0.85}
                   style={[styles.tabBtn, active && styles.tabBtnActive]}
                 >
@@ -262,40 +382,85 @@ export const MyWorkScreen: React.FC = () => {
                 </TouchableOpacity>
               );
             })}
-          </ScrollView>
+          </View>
         </View>
 
-        {/* Request Status Sub-Filters when Direct Offers tab is active */}
-        {stage === 'offers' ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.reqFilterRow}
-          >
-            {REQUEST_STATUS_FILTERS.map(f => {
-              const active = reqFilter === f;
-              const label =
-                f === 'All'
-                  ? t('common:labels.all')
-                  : translateDirectRequestStatus(f);
-              return (
-                <TouchableOpacity
-                  key={f}
-                  onPress={() => setReqFilter(f)}
-                  style={[styles.reqChip, active && styles.reqChipActive]}
+        {/* Sub-tabs inside Offers & Invites: Direct Requests | Job Offers */}
+        {mainTab === 'offers' ? (
+          <>
+            <View style={styles.subTabsRow}>
+              <TouchableOpacity
+                onPress={() => setOfferSubTab('requests')}
+                activeOpacity={0.85}
+                style={[
+                  styles.subTabBtn,
+                  offerSubTab === 'requests' && styles.subTabBtnActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.subTabText,
+                    offerSubTab === 'requests' && styles.subTabTextActive,
+                  ]}
+                  numberOfLines={1}
                 >
-                  <Text
-                    style={[
-                      styles.reqChipText,
-                      active && styles.reqChipTextActive,
-                    ]}
-                  >
-                    {label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+                  {t('work:tabs.directRequests')} ({pendingDirectCount})
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => setOfferSubTab('jobOffers')}
+                activeOpacity={0.85}
+                style={[
+                  styles.subTabBtn,
+                  offerSubTab === 'jobOffers' && styles.subTabBtnActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.subTabText,
+                    offerSubTab === 'jobOffers' && styles.subTabTextActive,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {t('work:tabs.jobOffers')} ({myWorkOffers.length})
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Request Status Sub-Filters when Direct Requests sub-tab is active */}
+            {offerSubTab === 'requests' ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.reqFilterRow}
+              >
+                {REQUEST_STATUS_FILTERS.map(f => {
+                  const active = reqFilter === f;
+                  const label =
+                    f === 'All'
+                      ? t('common:labels.all')
+                      : translateDirectRequestStatus(f);
+                  return (
+                    <TouchableOpacity
+                      key={f}
+                      onPress={() => setReqFilter(f)}
+                      style={[styles.reqChip, active && styles.reqChipActive]}
+                    >
+                      <Text
+                        style={[
+                          styles.reqChipText,
+                          active && styles.reqChipTextActive,
+                        ]}
+                      >
+                        {label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
+          </>
         ) : null}
       </View>
 
@@ -303,34 +468,258 @@ export const MyWorkScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          stage === 'offers' ? (
-            <RefreshControl
-              refreshing={directRequestsLoading}
-              onRefresh={() => loadRequests(reqFilter)}
-              colors={[colors.primary.DEFAULT]}
-            />
-          ) : undefined
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handlePullRefresh}
+            colors={[colors.primary.DEFAULT]}
+          />
         }
       >
-        {stage === 'offers' ? (
-          directRequestsLoading && filteredRequests.length === 0 ? (
+        {mainTab === 'offers' && offerSubTab === 'requests' ? (
+          <>
+            {directRequestsLoading && filteredRequests.length === 0 ? (
+              <View style={styles.emptyBox}>
+                <ActivityIndicator
+                  size="large"
+                  color={colors.primary.DEFAULT}
+                />
+              </View>
+            ) : filteredRequests.length > 0 ? (
+              filteredRequests.map(req => {
+                const badge = getRequestBadgeStyle(req.status);
+                const statusLabel = translateDirectRequestStatus(req.status);
+                const isPending = req.status === 'Pending';
+                const busy = respondingId === req.name;
+
+                return (
+                  <View key={req.name} style={styles.card}>
+                    <View style={styles.reqTopRow}>
+                      <View style={styles.reqKindBadge}>
+                        <Sparkles size={12} color={colors.primary.DEFAULT} />
+                        <Text style={styles.reqKindText}>
+                          {req.request_kind}
+                        </Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          {
+                            backgroundColor: badge.bg,
+                            borderColor: badge.border,
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.statusText, { color: badge.text }]}>
+                          {statusLabel}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <Text style={styles.title}>{req.role_title}</Text>
+                    <View style={styles.companyRow}>
+                      <Building2 size={14} color={colors.text.secondary} />
+                      <Text style={styles.companyInline}>
+                        {req.company_name ||
+                          req.industry ||
+                          t('jobs:success.companyFallback')}
+                        {req.industry_city ? ` • ${req.industry_city}` : ''}
+                      </Text>
+                    </View>
+
+                    <View style={styles.infoGrid}>
+                      {req.offered_pay_display || req.offered_pay_amount ? (
+                        <View style={styles.infoRow}>
+                          <IndianRupee
+                            size={15}
+                            color={colors.status.successText}
+                          />
+                          <Text style={styles.payText}>
+                            {req.offered_pay_display ||
+                              `₹${formatLocalizedNumber(
+                                Math.round(Number(req.offered_pay_amount)),
+                              )} ${req.pay_unit ? translatePayUnit(req.pay_unit) : ''}`}
+                          </Text>
+                        </View>
+                      ) : null}
+
+                      {req.work_site ? (
+                        <View style={styles.infoRow}>
+                          <MapPin size={15} color={colors.primary.DEFAULT} />
+                          <Text style={styles.infoText}>
+                            {t('work:offers.workSite')}: {req.work_site}
+                          </Text>
+                        </View>
+                      ) : null}
+
+                      {req.start_date ? (
+                        <View style={styles.infoRow}>
+                          <Calendar size={15} color={colors.text.secondary} />
+                          <Text style={styles.infoText}>
+                            {t('work:offers.startDate')}: {req.start_date}
+                            {req.duration_text ? ` (${req.duration_text})` : ''}
+                          </Text>
+                        </View>
+                      ) : null}
+
+                      {req.expires_on ? (
+                        <View style={styles.infoRow}>
+                          <Clock size={15} color={colors.text.muted} />
+                          <Text style={styles.infoText}>
+                            {t('work:offers.expiresOn', {
+                              date: req.expires_on,
+                            })}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
+
+                    {req.supervisor_note ? (
+                      <View style={styles.noteBox}>
+                        <Text style={styles.noteTitle}>
+                          {t('work:offers.supervisorNote')}
+                        </Text>
+                        <Text style={styles.noteBody}>
+                          {req.supervisor_note}
+                        </Text>
+                      </View>
+                    ) : null}
+
+                    {req.reporting_instructions ? (
+                      <View style={styles.noteBox}>
+                        <Text style={styles.noteTitle}>
+                          {t('work:offers.reportingInfo')}
+                        </Text>
+                        <Text style={styles.noteBody}>
+                          {req.reporting_instructions}
+                        </Text>
+                      </View>
+                    ) : null}
+
+                    <View style={styles.reqActions}>
+                      {isPending ? (
+                        <>
+                          <TouchableOpacity
+                            onPress={() =>
+                              handleRespondDirectRequest(req, 'Accepted')
+                            }
+                            disabled={busy}
+                            style={styles.acceptBtn}
+                            activeOpacity={0.85}
+                          >
+                            {busy ? (
+                              <ActivityIndicator
+                                size="small"
+                                color={colors.text.inverse}
+                              />
+                            ) : (
+                              <Check size={16} color={colors.text.inverse} />
+                            )}
+                            <Text style={styles.acceptBtnText}>
+                              {t('work:offers.acceptBtn')}
+                            </Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() =>
+                              handleRespondDirectRequest(req, 'Declined')
+                            }
+                            disabled={busy}
+                            style={styles.declineBtn}
+                            activeOpacity={0.85}
+                          >
+                            <X size={16} color="#DC2626" />
+                            <Text style={styles.declineBtnText}>
+                              {t('work:offers.declineBtn')}
+                            </Text>
+                          </TouchableOpacity>
+                        </>
+                      ) : null}
+
+                      <TouchableOpacity
+                        onPress={() =>
+                          setChatTarget({
+                            referenceDoctype: 'Industry Direct Request',
+                            referenceName: req.name,
+                            title:
+                              req.role_title || t('applications:chat.title'),
+                            subtitle:
+                              req.company_name || req.industry || undefined,
+                          })
+                        }
+                        style={styles.chatBtn}
+                        activeOpacity={0.85}
+                      >
+                        <MessageSquare
+                          size={16}
+                          color={colors.primary.DEFAULT}
+                        />
+                        <Text style={styles.chatBtnText}>
+                          {t('work:offers.messagesBtn')}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                );
+              })
+            ) : (
+              <View style={styles.emptyBox}>
+                <Sparkles size={36} color={colors.primary.DEFAULT} />
+                <Text style={styles.emptyTitle}>
+                  {t('work:offers.emptyTitle')}
+                </Text>
+                <Text style={styles.emptyText}>
+                  {t('work:offers.emptySubtitle')}
+                </Text>
+              </View>
+            )}
+            {reqHasMore ? (
+              <TouchableOpacity
+                onPress={() =>
+                  loadRequests(reqFilter, filteredRequests.length, true)
+                }
+                disabled={loadingMoreReqs || directRequestsLoading}
+                style={styles.loadMoreBtn}
+                activeOpacity={0.85}
+              >
+                {loadingMoreReqs ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={colors.primary.DEFAULT}
+                  />
+                ) : (
+                  <Text style={styles.loadMoreBtnText}>
+                    {t('work:offers.loadMoreBtn')}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            ) : null}
+          </>
+        ) : null}
+
+        {mainTab === 'offers' && offerSubTab === 'jobOffers' ? (
+          myWorkLoading && myWorkOffers.length === 0 ? (
             <View style={styles.emptyBox}>
               <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
             </View>
-          ) : filteredRequests.length > 0 ? (
-            filteredRequests.map(req => {
-              const badge = getRequestBadgeStyle(req.status);
-              const statusLabel = translateDirectRequestStatus(req.status);
-              const isPending = req.status === 'Pending';
-              const busy = respondingId === req.name;
+          ) : myWorkOffers.length > 0 ? (
+            myWorkOffers.map(offer => {
+              const badge = getRequestBadgeStyle(offer.status);
+              const payDisplay = formatSalaryRange(
+                offer.salary_from,
+                offer.salary_to,
+                offer.pay_unit,
+              );
+              const locationDisplay = [offer.location, offer.site_city]
+                .filter(Boolean)
+                .join(', ');
+              const busy = respondingOfferId === offer.reference_name;
 
               return (
-                <View key={req.name} style={styles.card}>
+                <View key={offer.reference_name} style={styles.card}>
                   <View style={styles.reqTopRow}>
                     <View style={styles.reqKindBadge}>
-                      <Sparkles size={12} color={colors.primary.DEFAULT} />
+                      <Briefcase size={12} color={colors.primary.DEFAULT} />
                       <Text style={styles.reqKindText}>
-                        {req.request_kind}
+                        {t('work:tabs.jobOffers')}
                       </Text>
                     </View>
                     <View
@@ -343,124 +732,109 @@ export const MyWorkScreen: React.FC = () => {
                       ]}
                     >
                       <Text style={[styles.statusText, { color: badge.text }]}>
-                        {statusLabel}
+                        {translateStatus(offer.status)}
                       </Text>
                     </View>
                   </View>
 
-                  <Text style={styles.title}>{req.role_title}</Text>
+                  <Text style={styles.title}>{offer.job_title}</Text>
                   <View style={styles.companyRow}>
                     <Building2 size={14} color={colors.text.secondary} />
                     <Text style={styles.companyInline}>
-                      {req.company_name ||
-                        req.industry ||
+                      {offer.company_name ||
+                        offer.industry ||
                         t('jobs:success.companyFallback')}
-                      {req.industry_city ? ` • ${req.industry_city}` : ''}
+                      {offer.trade_category
+                        ? ` • ${translateTradeCode(offer.trade_category, offer.trade_category)}`
+                        : ''}
                     </Text>
                   </View>
 
                   <View style={styles.infoGrid}>
-                    {req.offered_pay_display || req.offered_pay_amount ? (
+                    {payDisplay ? (
                       <View style={styles.infoRow}>
                         <IndianRupee
                           size={15}
                           color={colors.status.successText}
                         />
-                        <Text style={styles.payText}>
-                          {req.offered_pay_display ||
-                            `₹${formatLocalizedNumber(
-                              Math.round(Number(req.offered_pay_amount)),
-                            )} ${req.pay_unit ? translatePayUnit(req.pay_unit) : ''}`}
-                        </Text>
+                        <Text style={styles.payText}>{payDisplay}</Text>
                       </View>
                     ) : null}
 
-                    {req.work_site ? (
+                    {locationDisplay ? (
                       <View style={styles.infoRow}>
                         <MapPin size={15} color={colors.primary.DEFAULT} />
+                        <Text style={styles.infoText}>{locationDisplay}</Text>
+                      </View>
+                    ) : null}
+
+                    {offer.shift_timing || offer.shift_type || offer.work_type ? (
+                      <View style={styles.infoRow}>
+                        <Clock size={15} color={colors.text.secondary} />
                         <Text style={styles.infoText}>
-                          {t('work:offers.workSite')}: {req.work_site}
+                          {[
+                            offer.work_type,
+                            offer.shift_type
+                              ? translateShift(offer.shift_type)
+                              : null,
+                            offer.shift_timing,
+                          ]
+                            .filter(Boolean)
+                            .join(' • ')}
                         </Text>
                       </View>
                     ) : null}
 
-                    {req.start_date ? (
+                    {offer.start_date ? (
                       <View style={styles.infoRow}>
                         <Calendar size={15} color={colors.text.secondary} />
                         <Text style={styles.infoText}>
-                          {t('work:offers.startDate')}: {req.start_date}
-                          {req.duration_text ? ` (${req.duration_text})` : ''}
-                        </Text>
-                      </View>
-                    ) : null}
-
-                    {req.expires_on ? (
-                      <View style={styles.infoRow}>
-                        <Clock size={15} color={colors.text.muted} />
-                        <Text style={styles.infoText}>
-                          {t('work:offers.expiresOn', { date: req.expires_on })}
+                          {t('work:offers.startDate')}: {offer.start_date}
                         </Text>
                       </View>
                     ) : null}
                   </View>
 
-                  {req.supervisor_note ? (
-                    <View style={styles.noteBox}>
-                      <Text style={styles.noteTitle}>
-                        {t('work:offers.supervisorNote')}
-                      </Text>
-                      <Text style={styles.noteBody}>{req.supervisor_note}</Text>
-                    </View>
-                  ) : null}
-
-                  {req.reporting_instructions ? (
-                    <View style={styles.noteBox}>
-                      <Text style={styles.noteTitle}>
-                        {t('work:offers.reportingInfo')}
-                      </Text>
-                      <Text style={styles.noteBody}>
-                        {req.reporting_instructions}
-                      </Text>
-                    </View>
-                  ) : null}
-
                   <View style={styles.reqActions}>
-                    {isPending ? (
-                      <>
-                        <TouchableOpacity
-                          onPress={() => handleRespond(req, 'Accepted')}
-                          disabled={busy}
-                          style={styles.acceptBtn}
-                          activeOpacity={0.85}
-                        >
-                          {busy ? (
-                            <ActivityIndicator
-                              size="small"
-                              color={colors.text.inverse}
-                            />
-                          ) : (
-                            <Check size={16} color={colors.text.inverse} />
-                          )}
-                          <Text style={styles.acceptBtnText}>
-                            {t('work:offers.acceptBtn')}
-                          </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => handleRespond(req, 'Declined')}
-                          disabled={busy}
-                          style={styles.declineBtn}
-                          activeOpacity={0.85}
-                        >
-                          <X size={16} color="#DC2626" />
-                          <Text style={styles.declineBtnText}>
-                            {t('work:offers.declineBtn')}
-                          </Text>
-                        </TouchableOpacity>
-                      </>
-                    ) : null}
-
                     <TouchableOpacity
-                      onPress={() => setChatTarget(req)}
+                      onPress={() => handleRespondJobOffer(offer, 'Accept')}
+                      disabled={busy}
+                      style={styles.acceptBtn}
+                      activeOpacity={0.85}
+                    >
+                      {busy ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={colors.text.inverse}
+                        />
+                      ) : (
+                        <Check size={16} color={colors.text.inverse} />
+                      )}
+                      <Text style={styles.acceptBtnText}>
+                        {t('work:offers.acceptBtn')}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleRespondJobOffer(offer, 'Decline')}
+                      disabled={busy}
+                      style={styles.declineBtn}
+                      activeOpacity={0.85}
+                    >
+                      <X size={16} color="#DC2626" />
+                      <Text style={styles.declineBtnText}>
+                        {t('work:offers.declineBtn')}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() =>
+                        setChatTarget({
+                          referenceDoctype: 'Worker Job Application',
+                          referenceName: offer.reference_name,
+                          title: offer.job_title,
+                          subtitle:
+                            offer.company_name || offer.industry || undefined,
+                        })
+                      }
                       style={styles.chatBtn}
                       activeOpacity={0.85}
                     >
@@ -469,139 +843,227 @@ export const MyWorkScreen: React.FC = () => {
                         color={colors.primary.DEFAULT}
                       />
                       <Text style={styles.chatBtnText}>
-                        {t('work:offers.messagesBtn')}
+                        {t('work:current.messagesBtn')}
                       </Text>
                     </TouchableOpacity>
+                    {offer.job_profile ? (
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate('JobDetails', {
+                            jobId: offer.job_profile,
+                          })
+                        }
+                        style={styles.chatBtn}
+                        activeOpacity={0.85}
+                      >
+                        <ExternalLink
+                          size={15}
+                          color={colors.primary.DEFAULT}
+                        />
+                        <Text style={styles.chatBtnText}>
+                          {t('work:current.viewDetails')}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
                   </View>
                 </View>
               );
             })
           ) : (
             <View style={styles.emptyBox}>
-              <Sparkles size={36} color={colors.primary.DEFAULT} />
+              <Briefcase size={36} color={colors.primary.DEFAULT} />
               <Text style={styles.emptyTitle}>
-                {t('work:offers.emptyTitle')}
+                {t('work:jobOffers.emptyTitle')}
               </Text>
-              <Text style={styles.emptyText}>{t('work:offers.emptySubtitle')}</Text>
+              <Text style={styles.emptyText}>
+                {t('work:jobOffers.emptySubtitle')}
+              </Text>
             </View>
           )
         ) : null}
-        {stage === 'offers' && reqHasMore ? (
-          <TouchableOpacity
-            onPress={() =>
-              loadRequests(reqFilter, filteredRequests.length, true)
-            }
-            disabled={loadingMoreReqs || directRequestsLoading}
-            style={styles.loadMoreBtn}
-            activeOpacity={0.85}
-          >
-            {loadingMoreReqs ? (
-              <ActivityIndicator size="small" color={colors.primary.DEFAULT} />
-            ) : (
-              <Text style={styles.loadMoreBtnText}>{t('work:offers.loadMoreBtn')}</Text>
-            )}
-          </TouchableOpacity>
-        ) : null}
-        {stage !== 'offers' && filteredItems.length > 0 ? (
-          filteredItems.map(item => {
-            const title = item.titleEn || item.titleHi;
-            const company = item.companyEn || item.companyHi;
-            const area = item.areaEn || item.areaHi;
-            const shiftTime = item.shiftTimeEn || item.shiftTimeHi;
-            const dateLabel = item.dateLabelEn || item.dateLabelHi;
-            const payLabel = item.payLabelEn || item.payLabelHi;
-            const cityLabel = item.city || '';
-            const locationDisplay = [area, cityLabel].filter(Boolean).join(', ');
 
-            return (
-              <View key={item.id} style={styles.card}>
-                <View style={styles.cardTop}>
-                  <CategoryIcon
-                    category={item.category}
-                    size={22}
-                    boxSize={46}
-                  />
-                  <View style={styles.cardTopBody}>
-                    <View style={styles.datePill}>
-                      <Text style={styles.datePillText}>{dateLabel}</Text>
+        {mainTab === 'active' ? (
+          myWorkLoading && activeWorkItems.length === 0 ? (
+            <View style={styles.emptyBox}>
+              <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
+            </View>
+          ) : activeWorkItems.length > 0 ? (
+            activeWorkItems.map(item => {
+              const badge = getRequestBadgeStyle(item.status);
+              const payDisplay =
+                item.offered_pay_display ||
+                formatSalaryRange(
+                  item.salary_from,
+                  item.salary_to,
+                  item.pay_unit,
+                );
+              const locationDisplay = [item.location, item.site_city]
+                .filter(Boolean)
+                .join(', ');
+              const category = tradeOptionToCategoryId(item.trade_category);
+              const referenceDoctype: MessageReferenceDoctype =
+                item.source_type === 'Job Application'
+                  ? 'Worker Job Application'
+                  : 'Industry Direct Request';
+
+              return (
+                <View
+                  key={`${item.source_type}-${item.reference_name}`}
+                  style={styles.card}
+                >
+                  <View style={styles.cardTop}>
+                    <CategoryIcon category={category} size={22} boxSize={46} />
+                    <View style={styles.cardTopBody}>
+                      <View style={styles.reqTopRowCompact}>
+                        <View style={styles.datePill}>
+                          <Text style={styles.datePillText}>
+                            {item.source_type}
+                          </Text>
+                        </View>
+                        <View
+                          style={[
+                            styles.statusBadge,
+                            {
+                              backgroundColor: badge.bg,
+                              borderColor: badge.border,
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[styles.statusText, { color: badge.text }]}
+                          >
+                            {item.status === 'Hired'
+                              ? translateStatus('Hired')
+                              : translateDirectRequestStatus(item.status)}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={styles.title}>{item.job_title}</Text>
+                      <Text style={styles.company}>
+                        {item.company_name ||
+                          item.industry ||
+                          t('jobs:success.companyFallback')}
+                      </Text>
                     </View>
-                    <Text style={styles.title}>{title}</Text>
-                    <Text style={styles.company}>{company}</Text>
                   </View>
-                </View>
 
-                <View style={styles.infoGrid}>
-                  {locationDisplay ? (
-                    <View style={styles.infoRow}>
-                      <MapPin size={15} color={colors.primary.DEFAULT} />
-                      <Text style={styles.infoText}>{locationDisplay}</Text>
-                    </View>
-                  ) : null}
-                  <View style={styles.infoRow}>
-                    <Clock size={15} color={colors.text.secondary} />
-                    <Text style={styles.infoText}>
-                      {t('work:current.shiftTime')}: {shiftTime}
-                    </Text>
-                  </View>
-                  <View style={styles.infoRow}>
-                    <IndianRupee size={15} color={colors.status.successText} />
-                    <Text style={styles.payText}>
-                      {t('work:current.payRate')}: {payLabel}
-                    </Text>
-                  </View>
-                </View>
+                  <View style={styles.infoGrid}>
+                    {locationDisplay ? (
+                      <View style={styles.infoRow}>
+                        <MapPin size={15} color={colors.primary.DEFAULT} />
+                        <Text style={styles.infoText}>{locationDisplay}</Text>
+                      </View>
+                    ) : null}
 
-                {/* Supervisor Row */}
-                <View style={styles.supervisorBar}>
-                  <View>
-                    <Text style={styles.supLabel}>{t('work:current.supervisor')}</Text>
-                    <Text style={styles.supName}>{item.supervisorName}</Text>
+                    {item.shift_timing || item.shift_type || item.work_type ? (
+                      <View style={styles.infoRow}>
+                        <Clock size={15} color={colors.text.secondary} />
+                        <Text style={styles.infoText}>
+                          {[
+                            item.work_type,
+                            item.shift_type
+                              ? translateShift(item.shift_type)
+                              : null,
+                            item.shift_timing,
+                          ]
+                            .filter(Boolean)
+                            .join(' • ')}
+                        </Text>
+                      </View>
+                    ) : null}
+
+                    {payDisplay ? (
+                      <View style={styles.infoRow}>
+                        <IndianRupee
+                          size={15}
+                          color={colors.status.successText}
+                        />
+                        <Text style={styles.payText}>
+                          {t('work:current.payRate')}: {payDisplay}
+                        </Text>
+                      </View>
+                    ) : null}
+
+                    {item.start_date ? (
+                      <View style={styles.infoRow}>
+                        <Calendar size={15} color={colors.text.secondary} />
+                        <Text style={styles.infoText}>
+                          {t('work:offers.startDate')}: {item.start_date}
+                        </Text>
+                      </View>
+                    ) : null}
                   </View>
-                  {item.supervisorPhone ? (
+
+                  <View style={styles.reqActions}>
                     <TouchableOpacity
                       onPress={() =>
-                        AppAlert.alert(
-                          t('work:offers.callBtn'),
-                          `${item.supervisorName}\n${item.supervisorPhone}`,
-                          [{ text: t('common:actions.ok') }],
-                          { tone: 'phone' },
-                        )
+                        setChatTarget({
+                          referenceDoctype,
+                          referenceName: item.reference_name,
+                          title: item.job_title,
+                          subtitle:
+                            item.company_name || item.industry || undefined,
+                        })
                       }
-                      style={styles.callBtn}
+                      style={styles.chatBtn}
+                      activeOpacity={0.85}
                     >
-                      <Phone size={15} color={colors.primary.DEFAULT} />
-                      <Text style={styles.callBtnText}>{t('common:actions.call')}</Text>
+                      <MessageSquare
+                        size={16}
+                        color={colors.primary.DEFAULT}
+                      />
+                      <Text style={styles.chatBtnText}>
+                        {t('work:current.messagesBtn')}
+                      </Text>
                     </TouchableOpacity>
-                  ) : null}
-                </View>
 
-                {item.stage === 'completed' ? (
-                  <View style={styles.settledBadge}>
-                    <CircleCheck size={16} color={colors.status.successText} />
-                    <Text style={styles.settledText}>
-                      {t('work:current.completedBadge')}
-                    </Text>
+                    {item.job_profile ? (
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate('JobDetails', {
+                            jobId: item.job_profile!,
+                          })
+                        }
+                        style={styles.chatBtn}
+                        activeOpacity={0.85}
+                      >
+                        <ExternalLink
+                          size={15}
+                          color={colors.primary.DEFAULT}
+                        />
+                        <Text style={styles.chatBtnText}>
+                          {t('work:current.viewDetails')}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
                   </View>
-                ) : null}
-              </View>
-            );
-          })
-        ) : stage !== 'offers' ? (
-          <View style={styles.emptyBox}>
-            <Briefcase size={36} color={colors.text.muted} />
-            <Text style={styles.emptyText}>{t('work:current.emptyStage')}</Text>
-          </View>
+                </View>
+              );
+            })
+          ) : (
+            <View style={styles.emptyBox}>
+              <Briefcase size={36} color={colors.text.muted} />
+              <Text style={styles.emptyTitle}>
+                {t('work:current.emptyTitle')}
+              </Text>
+              <Text style={styles.emptyText}>
+                {t('work:current.emptySubtitle')}
+              </Text>
+            </View>
+          )
         ) : null}
       </ScrollView>
 
-      {/* 2-Way Messages Modal for Industry Direct Request (6.3, 6.4) */}
+      {/* 2-Way Messages Modal */}
       <RequestMessagesModal
         visible={Boolean(chatTarget)}
         onClose={() => setChatTarget(null)}
-        referenceDoctype="Industry Direct Request"
-        referenceName={chatTarget?.name || ''}
-        title={chatTarget?.role_title || t('applications:chat.title')}
-        subtitle={chatTarget?.company_name || chatTarget?.industry || undefined}
+        referenceDoctype={
+          chatTarget?.referenceDoctype || 'Industry Direct Request'
+        }
+        referenceName={chatTarget?.referenceName || ''}
+        title={chatTarget?.title || t('applications:chat.title')}
+        subtitle={chatTarget?.subtitle}
       />
     </SafeAreaView>
   );
@@ -668,6 +1130,40 @@ const styles = StyleSheet.create({
   },
   tabTextActive: {
     color: colors.text.inverse,
+  },
+  subTabsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 10,
+  },
+  subTabBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: borderRadius.lg,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+  },
+  subTabBtnActive: {
+    backgroundColor: colors.primary.light,
+    borderColor: colors.primary.DEFAULT,
+  },
+  subTabText: {
+    fontSize: 12,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.secondary,
+  },
+  subTabTextActive: {
+    color: colors.primary.DEFAULT,
+  },
+  reqTopRowCompact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 4,
   },
   reqFilterRow: {
     paddingTop: 10,

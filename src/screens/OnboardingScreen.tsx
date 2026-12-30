@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -12,14 +12,18 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { CircleCheck, MapPin, Navigation } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  CircleCheck,
+  GraduationCap,
+  MapPin,
+  Navigation,
+  Plus,
+  X,
+} from 'lucide-react-native';
 import { useApp } from '@/context/AppContext';
 import { useCitySearch } from '@/hooks/useCitySearch';
-import {
-  translatePayUnit,
-  translateShift,
-  translateTradeCode,
-} from '@/localization';
+import { translateTradeCode } from '@/localization';
 import { isAllowedProfileFileExtension } from '@/api/blueApi';
 import { pickUploadAsset } from '@/utils/filePicker';
 import {
@@ -30,14 +34,18 @@ import { FilePickerField } from '@/components/FilePickerField';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
 import { SkillsEditor } from '@/components/SkillsEditor';
-import { LocationMode, PayUnit, WorkerSkillRow } from '@/types';
+import { LocationMode, TradeCategoryOption, WorkerSkillRow } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 export const OnboardingScreen: React.FC = () => {
   const {
     userProfile,
+    educationOptions,
+    educationOptionsLoading,
     tradeCategories,
-    tradeCategoriesLoading,
+    loadEducationOptions,
+    loadTradeCategories,
+    createCustomTrade,
     saveRemoteProfile,
     saveRemoteLocation,
     uploadPrivateFile,
@@ -48,10 +56,23 @@ export const OnboardingScreen: React.FC = () => {
 
   const [step, setStep] = useState<1 | 2>(1);
 
-  // Step 1 state (Trade & Pay) - initialized cleanly from user's server profile
+  // Step 1 state (Education, Trade & Experience)
+  const [highestQualification, setHighestQualification] = useState(
+    userProfile.highestQualification || '',
+  );
+  const [specialization, setSpecialization] = useState(
+    userProfile.specialization || '',
+  );
   const [primaryTrade, setPrimaryTrade] = useState(
     userProfile.primaryTrade || '',
   );
+  const [scopedTrades, setScopedTrades] =
+    useState<TradeCategoryOption[]>(tradeCategories);
+  const [tradesLoading, setTradesLoading] = useState(false);
+  const [customTrades, setCustomTrades] = useState<TradeCategoryOption[]>([]);
+  const [showCustomTradeInput, setShowCustomTradeInput] = useState(false);
+  const [customTradeName, setCustomTradeName] = useState('');
+  const [creatingCustomTrade, setCreatingCustomTrade] = useState(false);
   const [headline, setHeadline] = useState(userProfile.headline || '');
   const [yearsExp, setYearsExp] = useState(
     userProfile.yearsOfExperience > 0
@@ -61,12 +82,6 @@ export const OnboardingScreen: React.FC = () => {
   const [expectedPay, setExpectedPay] = useState(
     userProfile.expectedSalary > 0 ? String(userProfile.expectedSalary) : '',
   );
-  const [payUnit, setPayUnit] = useState<PayUnit>(
-    userProfile.expectedPayUnit || 'Per Month',
-  );
-  const [preferredShift, setPreferredShift] = useState<
-    'Day Shift' | 'Night Shift' | 'Rotational Shift'
-  >(userProfile.preferredShift || 'Day Shift');
   const [skills, setSkills] = useState<WorkerSkillRow[]>(
     userProfile.skills || [],
   );
@@ -97,6 +112,20 @@ export const OnboardingScreen: React.FC = () => {
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (educationOptions.length === 0) {
+      loadEducationOptions().catch(() => {});
+    }
+  }, [educationOptions.length, loadEducationOptions]);
+
+  useEffect(() => {
+    if (userProfile.highestQualification) {
+      setHighestQualification(
+        prev => prev || userProfile.highestQualification || '',
+      );
+    }
+    if (userProfile.specialization) {
+      setSpecialization(prev => prev || userProfile.specialization || '');
+    }
     if (userProfile.primaryTrade) {
       setPrimaryTrade(prev => prev || userProfile.primaryTrade);
     }
@@ -120,6 +149,8 @@ export const OnboardingScreen: React.FC = () => {
     }
   }, [
     userProfile.workerId,
+    userProfile.highestQualification,
+    userProfile.specialization,
     userProfile.primaryTrade,
     userProfile.headline,
     userProfile.yearsOfExperience,
@@ -129,10 +160,146 @@ export const OnboardingScreen: React.FC = () => {
     userProfile.profilePhoto,
   ]);
 
-  const tradeOptions = tradeCategories.map(item => ({
+  const activeEducationOption = useMemo(
+    () =>
+      educationOptions.find(opt => opt.qualification === highestQualification),
+    [educationOptions, highestQualification],
+  );
+
+  const activeSpecializations = useMemo(
+    () => activeEducationOption?.specializations || [],
+    [activeEducationOption],
+  );
+
+  const qualificationDropdownOptions = useMemo(
+    () =>
+      educationOptions.map(opt => ({
+        value: opt.qualification,
+        label: opt.qualification,
+      })),
+    [educationOptions],
+  );
+
+  const specializationDropdownOptions = useMemo(
+    () =>
+      activeSpecializations.map(spec => ({
+        value: spec,
+        label: spec,
+      })),
+    [activeSpecializations],
+  );
+
+  useEffect(() => {
+    if (
+      highestQualification &&
+      activeEducationOption &&
+      activeSpecializations.length === 0 &&
+      specialization !== ''
+    ) {
+      setSpecialization('');
+    }
+  }, [
+    activeEducationOption,
+    activeSpecializations.length,
+    highestQualification,
+    specialization,
+  ]);
+
+  useEffect(() => {
+    let active = true;
+    const fetchScopedTrades = async () => {
+      setTradesLoading(true);
+      try {
+        const list = await loadTradeCategories({
+          qualification: highestQualification.trim() || undefined,
+          specialization:
+            activeSpecializations.length > 0 && specialization.trim()
+              ? specialization.trim()
+              : undefined,
+        });
+        if (!active) return;
+        setScopedTrades(list);
+      } finally {
+        if (active) setTradesLoading(false);
+      }
+    };
+    fetchScopedTrades();
+    return () => {
+      active = false;
+    };
+  }, [
+    activeSpecializations.length,
+    highestQualification,
+    loadTradeCategories,
+    specialization,
+  ]);
+
+  const mergedTrades = useMemo(() => {
+    const base = scopedTrades.length > 0 ? scopedTrades : tradeCategories;
+    const seen = new Set(base.map(item => item.name.toLowerCase()));
+    const merged = [...base];
+    for (const c of customTrades) {
+      if (!seen.has(c.name.toLowerCase())) {
+        seen.add(c.name.toLowerCase());
+        merged.push(c);
+      }
+    }
+    return merged;
+  }, [customTrades, scopedTrades, tradeCategories]);
+
+  const tradeOptions = mergedTrades.map(item => ({
     value: item.name,
     label: translateTradeCode(item.name, item.trade_name || item.name),
   }));
+
+  const handleSelectQualification = (val: string) => {
+    if (val !== highestQualification) {
+      setHighestQualification(val);
+      setSpecialization('');
+      setPrimaryTrade('');
+    }
+    setErrorMsg(null);
+  };
+
+  const handleSelectSpecialization = (val: string) => {
+    if (val !== specialization) {
+      setSpecialization(val);
+      setPrimaryTrade('');
+    }
+    setErrorMsg(null);
+  };
+
+  const handleAddCustomTrade = async () => {
+    const trimmed = customTradeName.trim();
+    if (!trimmed) {
+      setErrorMsg(t('onboarding:errCustomTradeEmpty'));
+      return;
+    }
+    setErrorMsg(null);
+    setCreatingCustomTrade(true);
+    try {
+      const created = await createCustomTrade(trimmed);
+      setCustomTrades(prev => {
+        if (
+          prev.some(
+            item => item.name.toLowerCase() === created.name.toLowerCase(),
+          )
+        ) {
+          return prev;
+        }
+        return [...prev, created];
+      });
+      setPrimaryTrade(created.name);
+      setCustomTradeName('');
+      setShowCustomTradeInput(false);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : t('common:errors.generic'),
+      );
+    } finally {
+      setCreatingCustomTrade(false);
+    }
+  };
 
   const handlePickPhoto = async () => {
     setErrorMsg(null);
@@ -170,6 +337,18 @@ export const OnboardingScreen: React.FC = () => {
 
   const handleSaveStep1 = async () => {
     setErrorMsg(null);
+    if (!highestQualification.trim()) {
+      setErrorMsg(t('onboarding:errQualificationRequired'));
+      return;
+    }
+    if (activeSpecializations.length > 0 && !specialization.trim()) {
+      setErrorMsg(t('onboarding:errSpecializationRequired'));
+      return;
+    }
+    if (!primaryTrade.trim()) {
+      setErrorMsg(t('onboarding:errTradeRequired'));
+      return;
+    }
     const cleanPhoto = profilePhotoUrl.trim();
     const cleanResume = resumeUrl.trim();
     if (cleanPhoto && !isAllowedProfileFileExtension(cleanPhoto)) {
@@ -189,14 +368,15 @@ export const OnboardingScreen: React.FC = () => {
         }))
         .filter(s => s.skill_name.length > 0);
       await saveRemoteProfile({
-        primary_trade: primaryTrade || undefined,
+        highest_qualification: highestQualification.trim(),
+        specialization:
+          activeSpecializations.length > 0 ? specialization.trim() : '',
+        primary_trade: primaryTrade.trim(),
         headline: headline.trim() || undefined,
         years_of_experience: yearsExp.trim() ? Number(yearsExp) || 0 : 0,
         expected_pay_amount: expectedPay.trim()
           ? Number(expectedPay) || 0
           : 0,
-        expected_pay_unit: payUnit,
-        preferred_shift: preferredShift,
         skills: skillRows.length > 0 ? skillRows : undefined,
         profile_photo: cleanPhoto || null,
         resume: cleanResume || null,
@@ -281,7 +461,7 @@ export const OnboardingScreen: React.FC = () => {
           max_travel_km: validMaxKm,
         });
       }
-      completeOnboarding();
+      await completeOnboarding();
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : t('common:errors.generic'),
@@ -294,14 +474,25 @@ export const OnboardingScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.topHeader}>
-        <Text style={styles.stepText}>
-          {t('onboarding:stepCounter', { step, total: 2 })}
-        </Text>
+        <View style={styles.stepHeaderLeft}>
+          {step === 2 ? (
+            <TouchableOpacity
+              onPress={() => {
+                setErrorMsg(null);
+                setStep(1);
+              }}
+              style={styles.backStepBtn}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <ChevronLeft size={20} color={colors.text.primary} />
+            </TouchableOpacity>
+          ) : null}
+          <Text style={styles.stepText}>
+            {t('onboarding:stepCounter', { step, total: 2 })}
+          </Text>
+        </View>
         <View style={styles.topHeaderActions}>
           <LanguageToggle compactPill />
-          <TouchableOpacity onPress={completeOnboarding}>
-            <Text style={styles.skipText}>{t('common:actions.skipForNow')}</Text>
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -342,8 +533,48 @@ export const OnboardingScreen: React.FC = () => {
 
             {step === 1 ? (
               <>
-                <Text style={styles.label}>{t('onboarding:primaryTradeLabel')}</Text>
-                {tradeCategoriesLoading && tradeOptions.length === 0 ? (
+                <Text style={styles.label}>
+                  {t('onboarding:highestQualificationLabel')} *
+                </Text>
+                <SearchableDropdown
+                  value={highestQualification}
+                  options={qualificationDropdownOptions}
+                  onSelect={handleSelectQualification}
+                  loading={educationOptionsLoading}
+                  placeholder={t('onboarding:highestQualificationPh')}
+                  searchPlaceholder={t('common:labels.searchPlaceholder')}
+                  modalTitle={t('onboarding:highestQualificationLabel')}
+                  leftIcon={
+                    <GraduationCap size={16} color={colors.primary.DEFAULT} />
+                  }
+                />
+
+                {activeSpecializations.length > 0 ? (
+                  <>
+                    <Text style={styles.label}>
+                      {t('onboarding:specializationLabel')} *
+                    </Text>
+                    <SearchableDropdown
+                      value={specialization}
+                      options={specializationDropdownOptions}
+                      onSelect={handleSelectSpecialization}
+                      placeholder={t('onboarding:specializationPh')}
+                      searchPlaceholder={t('common:labels.searchPlaceholder')}
+                      modalTitle={t('onboarding:specializationLabel')}
+                      leftIcon={
+                        <GraduationCap
+                          size={16}
+                          color={colors.primary.DEFAULT}
+                        />
+                      }
+                    />
+                  </>
+                ) : null}
+
+                <Text style={styles.label}>
+                  {t('onboarding:primaryTradeLabel')} *
+                </Text>
+                {tradesLoading && tradeOptions.length === 0 ? (
                   <ActivityIndicator
                     size="small"
                     color={colors.primary.DEFAULT}
@@ -356,7 +587,10 @@ export const OnboardingScreen: React.FC = () => {
                       return (
                         <TouchableOpacity
                           key={opt.value}
-                          onPress={() => setPrimaryTrade(opt.value)}
+                          onPress={() => {
+                            setPrimaryTrade(opt.value);
+                            setErrorMsg(null);
+                          }}
                           style={[styles.chip, active && styles.chipActive]}
                         >
                           <Text
@@ -370,8 +604,61 @@ export const OnboardingScreen: React.FC = () => {
                         </TouchableOpacity>
                       );
                     })}
+
+                    <TouchableOpacity
+                      onPress={() => setShowCustomTradeInput(v => !v)}
+                      style={[
+                        styles.chip,
+                        styles.customTradeChip,
+                        showCustomTradeInput && styles.customTradeChipActive,
+                      ]}
+                    >
+                      <Plus size={14} color={colors.primary.DEFAULT} />
+                      <Text style={styles.customTradeChipText}>
+                        {t('onboarding:addCustomTradeBtn')}
+                      </Text>
+                    </TouchableOpacity>
                   </View>
                 )}
+
+                {showCustomTradeInput ? (
+                  <View style={styles.customTradeRow}>
+                    <TextInput
+                      value={customTradeName}
+                      onChangeText={setCustomTradeName}
+                      placeholder={t('onboarding:customTradePh')}
+                      placeholderTextColor={colors.text.muted}
+                      multiline={false}
+                      numberOfLines={1}
+                      style={[styles.input, styles.customTradeInput]}
+                    />
+                    <TouchableOpacity
+                      onPress={handleAddCustomTrade}
+                      disabled={creatingCustomTrade}
+                      style={[
+                        styles.customTradeSaveBtn,
+                        creatingCustomTrade && styles.disabled,
+                      ]}
+                    >
+                      {creatingCustomTrade ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <Text style={styles.customTradeSaveText}>
+                          {t('common:actions.add')}
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setShowCustomTradeInput(false);
+                        setCustomTradeName('');
+                      }}
+                      style={styles.customTradeCancelBtn}
+                    >
+                      <X size={16} color={colors.text.muted} />
+                    </TouchableOpacity>
+                  </View>
+                ) : null}
 
                 <Text style={styles.label}>{t('onboarding:headlineLabel')}</Text>
                 <TextInput
@@ -415,58 +702,6 @@ export const OnboardingScreen: React.FC = () => {
                       style={styles.input}
                     />
                   </View>
-                </View>
-
-                <Text style={styles.label}>{t('onboarding:payUnitLabel')}</Text>
-                <View style={styles.chipsWrap}>
-                  {(['Per Month', 'Per Day'] as const).map(unit => {
-                    const active = payUnit === unit;
-                    return (
-                      <TouchableOpacity
-                        key={unit}
-                        onPress={() => setPayUnit(unit)}
-                        style={[styles.chip, active && styles.chipActive]}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            active && styles.chipTextActive,
-                          ]}
-                        >
-                          {translatePayUnit(unit)}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-
-                <Text style={styles.label}>{t('onboarding:shiftLabel')}</Text>
-                <View style={styles.chipsWrap}>
-                  {(
-                    [
-                      'Day Shift',
-                      'Night Shift',
-                      'Rotational Shift',
-                    ] as const
-                  ).map(s => {
-                    const active = preferredShift === s;
-                    return (
-                      <TouchableOpacity
-                        key={s}
-                        onPress={() => setPreferredShift(s)}
-                        style={[styles.chip, active && styles.chipActive]}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            active && styles.chipTextActive,
-                          ]}
-                        >
-                          {translateShift(s)}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
                 </View>
 
                 <SkillsEditor
@@ -694,7 +929,7 @@ export const OnboardingScreen: React.FC = () => {
                     <View style={styles.btnInner}>
                       <CircleCheck size={19} color="#FFFFFF" />
                       <Text style={styles.primaryBtnText}>
-                        {t('onboarding:finishBtn')}
+                        {t('onboarding:completeSetup')}
                       </Text>
                     </View>
                   )}
@@ -728,15 +963,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
+  stepHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  backStepBtn: {
+    padding: 4,
+    borderRadius: borderRadius.md,
+    backgroundColor: '#F1F5F9',
+  },
   stepText: {
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
-  },
-  skipText: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.primary.DEFAULT,
   },
   flex: {
     flex: 1,
@@ -846,6 +1086,52 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: colors.text.inverse,
+  },
+  customTradeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderStyle: 'dashed',
+    borderColor: colors.primary.DEFAULT,
+    backgroundColor: colors.primary.light,
+  },
+  customTradeChipActive: {
+    backgroundColor: '#DBEAFE',
+  },
+  customTradeChipText: {
+    fontSize: 12,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  customTradeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 10,
+  },
+  customTradeInput: {
+    flex: 1,
+  },
+  customTradeSaveBtn: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: 14,
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  customTradeSaveText: {
+    color: colors.text.inverse,
+    fontSize: 13,
+    fontWeight: typography.fontWeight.bold,
+  },
+  customTradeCancelBtn: {
+    width: 40,
+    height: 46,
+    borderRadius: borderRadius.xl,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modeRow: {
     flexDirection: 'row',

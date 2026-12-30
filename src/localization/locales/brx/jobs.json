@@ -29,7 +29,9 @@
     "workTypeFullTime": "फुरा सम",
     "workTypeContract": "कन्ट्रेक्ट",
     "workTypeDailyWage": "साननि हाजिरा",
-    "withinKm": "{{km}} किमि सिङाव"
+    "withinKm": "{{km}} किमि सिङाव",
+    "matchMyPayChip": "आंनि बेथनजों गोरोबनाय (₹{{amount}}+)",
+    "salaryMatchBadge": "बेथन गोरोबनाय"
   },
   "categories": {
     "title": "गासै खामानि बाहागो",

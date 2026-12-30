@@ -58,5 +58,14 @@
   "errCityRequired": "مهرباني ڪري پنهنجو شهر چونڊيو.",
   "errGpsRequired": "GPS هنڌ ڳوليو يا شهر چونڊيو.",
   "errInvalidTravel": "سفر جو فاصلو 0 کان وڌيڪ هجڻ گهرجي.",
-  "gpsEmulatorHint": "ورچوئل GPS ڊفالٽ ٽيسٽ هنڌ ڏيکاري سگهي ٿو. اصل GPS لاءِ فون تي جانچيو يا شهر پاڻ چونڊيو."
+  "gpsEmulatorHint": "ورچوئل GPS ڊفالٽ ٽيسٽ هنڌ ڏيکاري سگهي ٿو. اصل GPS لاءِ فون تي جانچيو يا شهر پاڻ چونڊيو.",
+  "highestQualificationLabel": "اعليٰ تعليمي قابليت",
+  "highestQualificationPh": "اعليٰ قابليت چونڊيو...",
+  "specializationLabel": "خاصيت / شعبو",
+  "specializationPh": "خاصيت چونڊيو...",
+  "addCustomTradeBtn": "نئون ڪم شامل ڪريو",
+  "customTradePh": "ڪم جو نالو لکو...",
+  "errQualificationRequired": "مهرباني ڪري پنهنجي اعليٰ قابليت چونڊيو.",
+  "errSpecializationRequired": "مهرباني ڪري پنهنجي خاصيت چونڊيو.",
+  "errCustomTradeEmpty": "مهرباني ڪري ڪم جو نالو داخل ڪريو."
 }

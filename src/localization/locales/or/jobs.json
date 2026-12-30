@@ -29,7 +29,9 @@
     "workTypeFullTime": "ପୂର୍ଣ୍ଣକାଳୀନ",
     "workTypeContract": "ଚୁକ୍ତିଭିତ୍ତିକ",
     "workTypeDailyWage": "ଦୈନିକ ମଜୁରୀ",
-    "withinKm": "{{km}} କିମି ମଧ୍ୟରେ"
+    "withinKm": "{{km}} କିମି ମଧ୍ୟରେ",
+    "matchMyPayChip": "ମୋ ଦରମା ସହ ମେଳ (₹{{amount}}+)",
+    "salaryMatchBadge": "ଦରମା ସହ ମେଳ"
   },
   "categories": {
     "title": "ସବୁ କାମ ବର୍ଗ",

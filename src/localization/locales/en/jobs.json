@@ -29,7 +29,9 @@
     "workTypeFullTime": "Full-Time",
     "workTypeContract": "Contract",
     "workTypeDailyWage": "Daily Wage",
-    "withinKm": "Within {{km}} km"
+    "withinKm": "Within {{km}} km",
+    "matchMyPayChip": "Matches My Pay (₹{{amount}}+)",
+    "salaryMatchBadge": "Matches Your Pay"
   },
   "categories": {
     "title": "All Job Categories",

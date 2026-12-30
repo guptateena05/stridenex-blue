@@ -58,5 +58,14 @@
   "errCityRequired": "કૃપા કરીને તમારું શહેર પસંદ કરો.",
   "errGpsRequired": "કૃપા કરીને GPS સ્થાન શોધો અથવા શહેર પસંદ કરો.",
   "errInvalidTravel": "મહત્તમ મુસાફરી અંતર ૦ કરતાં વધુ હોવું જોઈએ.",
-  "gpsEmulatorHint": "વર્ચ્યુઅલ GPS ડિફોલ્ટ પરીક્ષણ સ્થાન બતાવી શકે છે. વાસ્તવિક GPS માટે ફોન પર તપાસો અથવા શહેર જાતે પસંદ કરો."
+  "gpsEmulatorHint": "વર્ચ્યુઅલ GPS ડિફોલ્ટ પરીક્ષણ સ્થાન બતાવી શકે છે. વાસ્તવિક GPS માટે ફોન પર તપાસો અથવા શહેર જાતે પસંદ કરો.",
+  "highestQualificationLabel": "ઉચ્ચતમ લાયકાત",
+  "highestQualificationPh": "ઉચ્ચતમ લાયકાત પસંદ કરો...",
+  "specializationLabel": "વિશેષતા / પ્રવાહ",
+  "specializationPh": "વિશેષતા પસંદ કરો...",
+  "addCustomTradeBtn": "કસ્ટમ ટ્રેડ ઉમેરો",
+  "customTradePh": "કસ્ટમ ટ્રેડનું નામ લખો...",
+  "errQualificationRequired": "કૃપા કરીને તમારી ઉચ્ચતમ લાયકાત પસંદ કરો.",
+  "errSpecializationRequired": "કૃપા કરીને તમારી વિશેષતા પસંદ કરો.",
+  "errCustomTradeEmpty": "કૃપા કરીને કસ્ટમ ટ્રેડનું નામ દાખલ કરો."
 }

@@ -29,7 +29,9 @@
     "workTypeFullTime": "ਪੂਰਾ ਸਮਾਂ",
     "workTypeContract": "ਠੇਕੇ 'ਤੇ",
     "workTypeDailyWage": "ਦਿਹਾੜੀ",
-    "withinKm": "{{km}} ਕਿਮੀ ਦੇ ਅੰਦਰ"
+    "withinKm": "{{km}} ਕਿਮੀ ਦੇ ਅੰਦਰ",
+    "matchMyPayChip": "ਮੇਰੀ ਤਨਖ਼ਾਹ ਮੁਤਾਬਕ (₹{{amount}}+)",
+    "salaryMatchBadge": "ਤਨਖ਼ਾਹ ਮੁਤਾਬਕ"
   },
   "categories": {
     "title": "ਸਾਰੀਆਂ ਕੰਮ ਸ਼੍ਰੇਣੀਆਂ",

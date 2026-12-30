@@ -19,12 +19,16 @@ import {
   DashboardResponse,
   DirectRequestItem,
   DirectRequestStatus,
+  EducationOption,
   FileUploadAsset,
   JobApplication,
   JobCategoryId,
   JobListing,
   Language,
   MessageReferenceDoctype,
+  MyWorkActiveWorkItem,
+  MyWorkJobOfferItem,
+  MyWorkResponse,
   RequestMessageItem,
   TradeCategoryOption,
   UserProfile,
@@ -57,12 +61,15 @@ import {
   UpdateProfilePayload,
   applyToJobApi,
   changePasswordApi,
+  createTradeCategory,
   deleteWorkerDocument,
   getApplicationDetailApi,
   getCities,
   getDirectRequestsApi,
+  getEducationOptions,
   getJobDetail,
   getMyApplicationsApi,
+  getMyWorkApi,
   getNotifications,
   getRecommendedJobs,
   getRequestMessagesApi,
@@ -79,6 +86,7 @@ import {
   registerDeviceToken,
   registerWorker,
   respondToDirectRequestApi,
+  respondToOfferApi,
   sendRequestMessageApi,
   shareApplicationDocumentsApi,
   toggleSaveJobApi,
@@ -121,6 +129,8 @@ interface AppContextValue {
   language: Language;
   isRTL: boolean;
   userProfile: UserProfile;
+  educationOptions: EducationOption[];
+  educationOptionsLoading: boolean;
   tradeCategories: TradeCategoryOption[];
   tradeCategoriesLoading: boolean;
   cities: CityOption[];
@@ -137,6 +147,9 @@ interface AppContextValue {
   applicationsLoading: boolean;
   directRequests: DirectRequestItem[];
   directRequestsLoading: boolean;
+  myWorkOffers: MyWorkJobOfferItem[];
+  activeWorkItems: MyWorkActiveWorkItem[];
+  myWorkLoading: boolean;
   workItems: WorkAssignment[];
   notifications: AppNotification[];
   notificationsLoading: boolean;
@@ -145,7 +158,13 @@ interface AppContextValue {
   confirmInitialLanguage: (lang: Language) => void;
   setLanguage: (lang: Language) => void;
   openLanguagePicker: () => void;
-  loadTradeCategories: () => Promise<TradeCategoryOption[]>;
+  loadEducationOptions: (forceRefresh?: boolean) => Promise<EducationOption[]>;
+  loadTradeCategories: (options?: {
+    forceRefresh?: boolean;
+    qualification?: string;
+    specialization?: string;
+  }) => Promise<TradeCategoryOption[]>;
+  createCustomTrade: (tradeName: string) => Promise<TradeCategoryOption>;
   completeRegistration: (payload: RegisterPayload) => Promise<void>;
   loginWithPassword: (usr: string, password: string) => Promise<void>;
   refreshProfileFromServer: () => Promise<void>;
@@ -177,7 +196,9 @@ interface AppContextValue {
   }) => Promise<void>;
   deleteDocumentFromLocker: (documentId: string) => Promise<void>;
   registerPushDevice: (fcmToken?: string) => Promise<void>;
-  completeOnboarding: () => void;
+  postOnboardingLoginNotice: boolean;
+  clearPostOnboardingLoginNotice: () => void;
+  completeOnboarding: () => Promise<void>;
   toggleSaveJob: (jobId: string) => Promise<void>;
   isJobSaved: (jobId: string) => boolean;
   hasAppliedToJob: (jobId: string) => boolean;
@@ -201,6 +222,11 @@ interface AppContextValue {
   respondToDirectRequest: (
     requestId: string,
     action: 'Accepted' | 'Declined',
+  ) => Promise<void>;
+  refreshMyWork: () => Promise<MyWorkResponse | null>;
+  respondToJobOffer: (
+    applicationId: string,
+    action: 'Accept' | 'Decline',
   ) => Promise<void>;
   fetchRequestMessages: (params: {
     reference_doctype?: MessageReferenceDoctype;
@@ -247,6 +273,8 @@ const EMPTY_AUTHENTICATED_PROFILE: UserProfile = {
   latitude: null,
   longitude: null,
   maxTravelKm: 25,
+  highestQualification: '',
+  specialization: '',
   primaryTrade: '',
   secondaryTrades: '',
   skill: 'electrician',
@@ -474,6 +502,8 @@ function mapApiProfile(
     latitude: data.latitude ?? null,
     longitude: data.longitude ?? null,
     maxTravelKm: Number(data.max_travel_km || 25),
+    highestQualification: data.highest_qualification || '',
+    specialization: data.specialization || '',
     primaryTrade: data.primary_trade || prev.primaryTrade,
     secondaryTrades: data.secondary_trades || '',
     skill: inferCategoryId(data.primary_trade),
@@ -515,6 +545,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [language, setLanguageState] = useState<Language>('en');
   const [userProfile, setUserProfile] =
     useState<UserProfile>(EMPTY_AUTHENTICATED_PROFILE);
+  const [educationOptions, setEducationOptions] = useState<EducationOption[]>(
+    [],
+  );
+  const [educationOptionsLoading, setEducationOptionsLoading] = useState(false);
   const [tradeCategories, setTradeCategories] = useState<TradeCategoryOption[]>(
     [],
   );
@@ -534,17 +568,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [directRequests, setDirectRequests] = useState<DirectRequestItem[]>([]);
   const [directRequestsLoading, setDirectRequestsLoading] = useState(false);
+  const [myWorkOffers, setMyWorkOffers] = useState<MyWorkJobOfferItem[]>([]);
+  const [activeWorkItems, setActiveWorkItems] = useState<MyWorkActiveWorkItem[]>(
+    [],
+  );
+  const [myWorkLoading, setMyWorkLoading] = useState(false);
   const [workItems, setWorkItems] =
     useState<WorkAssignment[]>(INITIAL_WORK_ITEMS_EMPTY);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [settings, setSettingsState] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [postOnboardingLoginNotice, setPostOnboardingLoginNotice] =
+    useState(false);
+  const educationOptionsRef = useRef<EducationOption[]>([]);
   const tradeCategoriesRef = useRef<TradeCategoryOption[]>([]);
-  const hasAttemptedTradeFetchRef = useRef(false);
-  const tradeCategoriesPromiseRef = useRef<Promise<TradeCategoryOption[]> | null>(
-    null,
-  );
   const profileRefreshPromiseRef = useRef<Promise<void> | null>(null);
   const lastProfileRefreshRef = useRef<number>(0);
 
@@ -687,45 +725,84 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     loadState();
   }, []);
 
-  const loadTradeCategories = useCallback(async (): Promise<
-    TradeCategoryOption[]
-  > => {
-    if (hasAttemptedTradeFetchRef.current) {
-      return tradeCategoriesRef.current;
-    }
-    if (tradeCategoriesPromiseRef.current) {
-      return tradeCategoriesPromiseRef.current;
-    }
-
-    hasAttemptedTradeFetchRef.current = true;
-    setTradeCategoriesLoading(true);
-    const promise = (async () => {
+  const loadEducationOptions = useCallback(
+    async (forceRefresh = false): Promise<EducationOption[]> => {
+      if (!forceRefresh && educationOptionsRef.current.length > 0) {
+        return educationOptionsRef.current;
+      }
+      setEducationOptionsLoading(true);
       try {
-        const list = await getTradeCategories();
-        tradeCategoriesRef.current = list;
-        setTradeCategories(list);
+        const list = await getEducationOptions(forceRefresh);
+        educationOptionsRef.current = list;
+        setEducationOptions(list);
+        return list;
+      } catch (err) {
+        console.warn('Education options lookup failed:', err);
+        return educationOptionsRef.current;
+      } finally {
+        setEducationOptionsLoading(false);
+      }
+    },
+    [],
+  );
+
+  const loadTradeCategories = useCallback(
+    async (options?: {
+      forceRefresh?: boolean;
+      qualification?: string;
+      specialization?: string;
+    }): Promise<TradeCategoryOption[]> => {
+      const hasScopedFilter = Boolean(
+        options?.qualification || options?.specialization,
+      );
+      if (!hasScopedFilter && !options?.forceRefresh) {
+        if (tradeCategoriesRef.current.length > 0) {
+          return tradeCategoriesRef.current;
+        }
+      }
+      if (!hasScopedFilter) {
+        setTradeCategoriesLoading(true);
+      }
+      try {
+        const list = await getTradeCategories(options);
+        if (!hasScopedFilter) {
+          tradeCategoriesRef.current = list;
+          setTradeCategories(list);
+        }
         return list;
       } catch (err) {
         console.warn('Trade categories lookup failed:', err);
+        return hasScopedFilter ? [] : tradeCategoriesRef.current;
       } finally {
-        tradeCategoriesPromiseRef.current = null;
-        setTradeCategoriesLoading(false);
+        if (!hasScopedFilter) {
+          setTradeCategoriesLoading(false);
+        }
       }
-      return tradeCategoriesRef.current;
-    })();
+    },
+    [],
+  );
 
-    tradeCategoriesPromiseRef.current = promise;
-    return promise;
-  }, []);
+  const createCustomTrade = useCallback(
+    async (tradeName: string): Promise<TradeCategoryOption> => {
+      const created = await createTradeCategory({
+        trade_name: tradeName.trim(),
+      });
+      // Refresh unscoped trade category list in background so Home/Filters include it too
+      loadTradeCategories({ forceRefresh: true }).catch(() => {});
+      return created;
+    },
+    [loadTradeCategories],
+  );
 
-  // Preload trade categories and initial cities once when AppProvider mounts
+  // Preload education options, trade categories and initial cities once when AppProvider mounts
   useEffect(() => {
+    loadEducationOptions().catch(() => {});
     loadTradeCategories().catch(() => {});
     getCities('', 20)
       .then(list => setCities(list))
       .catch(() => {})
       .finally(() => setCitiesLoading(false));
-  }, [loadTradeCategories]);
+  }, [loadEducationOptions, loadTradeCategories]);
 
   const refreshAfterLangChangeRef = useRef<() => void>(() => {});
 
@@ -736,7 +813,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       changeAppLanguage(normalized)
         .then(() => {
           clearLocalizedApiCaches();
-          loadTradeCategories().catch(() => {});
+          loadEducationOptions(true).catch(() => {});
+          loadTradeCategories({ forceRefresh: true }).catch(() => {});
           getCities('', 20)
             .then(list => setCities(list))
             .catch(() => {});
@@ -751,7 +829,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         );
       }
     },
-    [isAuthenticated, loadTradeCategories],
+    [isAuthenticated, loadEducationOptions, loadTradeCategories],
   );
 
   const confirmInitialLanguage = useCallback(
@@ -845,6 +923,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       setNeedsOnboarding(false);
+      setPostOnboardingLoginNotice(false);
       setIsAuthenticated(true);
       await refreshProfileFromServer(true);
     },
@@ -997,6 +1076,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     refreshDashboard().catch(() => {});
     refreshJobs({ limit: 20, offset: 0 }).catch(() => {});
     refreshRecommendedJobs().catch(() => {});
+    refreshMyWork().catch(() => {});
   };
 
   const refreshSavedJobs = useCallback(
@@ -1203,6 +1283,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     [],
   );
 
+  const refreshMyWork = useCallback(async (): Promise<MyWorkResponse | null> => {
+    const [apiKey, apiSecret] = await Promise.all([
+      AsyncStorage.getItem(CREDENTIAL_KEYS.API_KEY),
+      AsyncStorage.getItem(CREDENTIAL_KEYS.API_SECRET),
+    ]);
+    if (!apiKey || !apiSecret) return null;
+
+    setMyWorkLoading(true);
+    try {
+      const data = await getMyWorkApi();
+      setMyWorkOffers(data.job_offers);
+      setActiveWorkItems(data.active_work);
+      return data;
+    } catch (err) {
+      console.warn('Could not refresh my work:', err);
+      return null;
+    } finally {
+      setMyWorkLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (hydrated && isAuthenticated) {
       refreshProfileFromServer().catch(() => {});
@@ -1214,6 +1315,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         refreshNotifications().catch(() => {});
         refreshApplications('All').catch(() => {});
         refreshDirectRequests().catch(() => {});
+        refreshMyWork().catch(() => {});
       }
     }
   }, [
@@ -1228,6 +1330,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     refreshNotifications,
     refreshApplications,
     refreshDirectRequests,
+    refreshMyWork,
   ]);
 
   useEffect(() => {
@@ -1404,11 +1507,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     },
     [persistItem],
   );
-
-  const completeOnboarding = useCallback(() => {
-    setNeedsOnboarding(false);
-    persistItem(STORAGE_KEYS.NEEDS_ONBOARDING, 'false');
-  }, [persistItem]);
 
   const toggleSaveJob = useCallback(
     async (jobId: string) => {
@@ -1590,8 +1688,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         ),
       );
       refreshDashboard().catch(() => {});
+      refreshMyWork().catch(() => {});
     },
-    [refreshDashboard],
+    [refreshDashboard, refreshMyWork],
+  );
+
+  const respondToJobOffer = useCallback(
+    async (applicationId: string, action: 'Accept' | 'Decline') => {
+      await respondToOfferApi(applicationId, action);
+      await Promise.allSettled([
+        refreshMyWork(),
+        refreshApplications('All'),
+        refreshDashboard(),
+      ]);
+    },
+    [refreshApplications, refreshDashboard, refreshMyWork],
   );
 
   const fetchRequestMessages = useCallback(
@@ -1741,12 +1852,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     setSavedJobIds([]);
     setApplications([]);
     setDirectRequests([]);
+    setMyWorkOffers([]);
+    setActiveWorkItems([]);
     setWorkItems([]);
     setNotifications([]);
     setUnreadCount(0);
     setNeedsOnboarding(false);
     setIsAuthenticated(false);
   }, [persistItem]);
+
+  const completeOnboarding = useCallback(async () => {
+    await logout();
+    setPostOnboardingLoginNotice(true);
+  }, [logout]);
+
+  const clearPostOnboardingLoginNotice = useCallback(() => {
+    setPostOnboardingLoginNotice(false);
+  }, []);
 
   const changePassword = useCallback(
     async (payload: {
@@ -1791,6 +1913,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       language,
       isRTL: isRtlLanguage(language),
       userProfile,
+      educationOptions,
+      educationOptionsLoading,
       tradeCategories,
       tradeCategoriesLoading,
       cities,
@@ -1807,6 +1931,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       applicationsLoading,
       directRequests,
       directRequestsLoading,
+      myWorkOffers,
+      activeWorkItems,
+      myWorkLoading,
       workItems,
       notifications,
       notificationsLoading,
@@ -1815,7 +1942,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       confirmInitialLanguage,
       setLanguage,
       openLanguagePicker,
+      loadEducationOptions,
       loadTradeCategories,
+      createCustomTrade,
       completeRegistration,
       loginWithPassword,
       refreshProfileFromServer,
@@ -1832,6 +1961,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       uploadDocumentToLocker,
       deleteDocumentFromLocker,
       registerPushDevice,
+      postOnboardingLoginNotice,
+      clearPostOnboardingLoginNotice,
       completeOnboarding,
       toggleSaveJob,
       isJobSaved,
@@ -1844,6 +1975,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       shareDocsOnApplication,
       refreshDirectRequests,
       respondToDirectRequest,
+      refreshMyWork,
+      respondToJobOffer,
       fetchRequestMessages,
       sendMessageOnThread,
       updateProfile,
@@ -1864,6 +1997,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       needsOnboarding,
       language,
       userProfile,
+      educationOptions,
+      educationOptionsLoading,
       tradeCategories,
       tradeCategoriesLoading,
       cities,
@@ -1880,6 +2015,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       applicationsLoading,
       directRequests,
       directRequestsLoading,
+      myWorkOffers,
+      activeWorkItems,
+      myWorkLoading,
       workItems,
       notifications,
       notificationsLoading,
@@ -1888,7 +2026,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       confirmInitialLanguage,
       setLanguage,
       openLanguagePicker,
+      loadEducationOptions,
       loadTradeCategories,
+      createCustomTrade,
       completeRegistration,
       loginWithPassword,
       refreshProfileFromServer,
@@ -1905,6 +2045,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       uploadDocumentToLocker,
       deleteDocumentFromLocker,
       registerPushDevice,
+      postOnboardingLoginNotice,
+      clearPostOnboardingLoginNotice,
       completeOnboarding,
       toggleSaveJob,
       isJobSaved,
@@ -1917,6 +2059,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       shareDocsOnApplication,
       refreshDirectRequests,
       respondToDirectRequest,
+      refreshMyWork,
+      respondToJobOffer,
       fetchRequestMessages,
       sendMessageOnThread,
       updateProfile,

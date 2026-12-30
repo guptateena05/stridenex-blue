@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -16,18 +16,21 @@ import { useTranslation } from 'react-i18next';
 import {
   Camera,
   CircleCheck,
+  GraduationCap,
   MapPin,
   Navigation,
   Plus,
   RefreshCw,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
 import {
   FileUploadAsset,
   LocationMode,
   PayUnit,
+  TradeCategoryOption,
   WorkerCertificationRow,
   WorkerDocumentRow,
   WorkerHistoryRow,
@@ -71,8 +74,12 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   const {
     authTokenHeader,
     userProfile,
+    educationOptions,
+    educationOptionsLoading,
     tradeCategories,
-    tradeCategoriesLoading,
+    loadEducationOptions,
+    loadTradeCategories,
+    createCustomTrade,
     saveRemoteProfile,
     saveRemoteLocation,
     uploadPrivateFile,
@@ -83,9 +90,22 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
 
   const [firstName, setFirstName] = useState(userProfile.firstName);
   const [lastName, setLastName] = useState(userProfile.lastName);
+  const [highestQualification, setHighestQualification] = useState(
+    userProfile.highestQualification || '',
+  );
+  const [specialization, setSpecialization] = useState(
+    userProfile.specialization || '',
+  );
   const [primaryTrade, setPrimaryTrade] = useState(
     userProfile.primaryTrade || '',
   );
+  const [scopedTrades, setScopedTrades] =
+    useState<TradeCategoryOption[]>(tradeCategories);
+  const [tradesLoading, setTradesLoading] = useState(false);
+  const [customTrades, setCustomTrades] = useState<TradeCategoryOption[]>([]);
+  const [showCustomTradeInput, setShowCustomTradeInput] = useState(false);
+  const [customTradeName, setCustomTradeName] = useState('');
+  const [creatingCustomTrade, setCreatingCustomTrade] = useState(false);
   const [secondaryTrades, setSecondaryTrades] = useState(
     userProfile.secondaryTrades || '',
   );
@@ -171,14 +191,167 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [docErrorMsg, setDocErrorMsg] = useState<string | null>(null);
   const [docSavedMsg, setDocSavedMsg] = useState<string | null>(null);
+  const scrollViewRef = useRef<ScrollView>(null);
 
-  const tradeOptions = tradeCategories.map(item => ({
+  const scrollToTop = useCallback(() => {
+    scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+  }, []);
+
+  useEffect(() => {
+    if (errorMsg || savedMsg) {
+      scrollToTop();
+    }
+  }, [errorMsg, savedMsg, scrollToTop]);
+
+  useEffect(() => {
+    if (educationOptions.length === 0) {
+      loadEducationOptions().catch(() => {});
+    }
+  }, [educationOptions.length, loadEducationOptions]);
+
+  const activeEducationOption = useMemo(
+    () =>
+      educationOptions.find(opt => opt.qualification === highestQualification),
+    [educationOptions, highestQualification],
+  );
+
+  const activeSpecializations = useMemo(
+    () => activeEducationOption?.specializations || [],
+    [activeEducationOption],
+  );
+
+  const qualificationDropdownOptions = useMemo(
+    () =>
+      educationOptions.map(opt => ({
+        value: opt.qualification,
+        label: opt.qualification,
+      })),
+    [educationOptions],
+  );
+
+  const specializationDropdownOptions = useMemo(
+    () =>
+      activeSpecializations.map(spec => ({
+        value: spec,
+        label: spec,
+      })),
+    [activeSpecializations],
+  );
+
+  useEffect(() => {
+    if (
+      highestQualification &&
+      activeEducationOption &&
+      activeSpecializations.length === 0 &&
+      specialization !== ''
+    ) {
+      setSpecialization('');
+    }
+  }, [
+    activeEducationOption,
+    activeSpecializations.length,
+    highestQualification,
+    specialization,
+  ]);
+
+  useEffect(() => {
+    let active = true;
+    const fetchScopedTrades = async () => {
+      setTradesLoading(true);
+      try {
+        const list = await loadTradeCategories({
+          qualification: highestQualification.trim() || undefined,
+          specialization:
+            activeSpecializations.length > 0 && specialization.trim()
+              ? specialization.trim()
+              : undefined,
+        });
+        if (!active) return;
+        setScopedTrades(list);
+      } finally {
+        if (active) setTradesLoading(false);
+      }
+    };
+    fetchScopedTrades();
+    return () => {
+      active = false;
+    };
+  }, [
+    activeSpecializations.length,
+    highestQualification,
+    loadTradeCategories,
+    specialization,
+  ]);
+
+  const mergedTrades = useMemo(() => {
+    const base = scopedTrades.length > 0 ? scopedTrades : tradeCategories;
+    const seen = new Set(base.map(item => item.name.toLowerCase()));
+    const merged = [...base];
+    if (primaryTrade && !seen.has(primaryTrade.toLowerCase())) {
+      seen.add(primaryTrade.toLowerCase());
+      merged.push({ name: primaryTrade, trade_name: primaryTrade });
+    }
+    for (const c of customTrades) {
+      if (!seen.has(c.name.toLowerCase())) {
+        seen.add(c.name.toLowerCase());
+        merged.push(c);
+      }
+    }
+    return merged;
+  }, [customTrades, primaryTrade, scopedTrades, tradeCategories]);
+
+  const tradeOptions = mergedTrades.map(item => ({
     value: item.name,
     label: translateTradeCode(
       item.trade_code || item.name,
       item.trade_name || item.name,
     ),
   }));
+
+  const handleSelectQualification = (val: string) => {
+    if (val !== highestQualification) {
+      setHighestQualification(val);
+      setSpecialization('');
+    }
+  };
+
+  const handleSelectSpecialization = (val: string) => {
+    if (val !== specialization) {
+      setSpecialization(val);
+    }
+  };
+
+  const handleAddCustomTrade = async () => {
+    const trimmed = customTradeName.trim();
+    if (!trimmed) {
+      setErrorMsg(t('onboarding:errCustomTradeEmpty'));
+      return;
+    }
+    setErrorMsg(null);
+    setCreatingCustomTrade(true);
+    try {
+      const created = await createCustomTrade(trimmed);
+      setCustomTrades(prev => {
+        if (
+          prev.some(
+            item => item.name.toLowerCase() === created.name.toLowerCase(),
+          )
+        ) {
+          return prev;
+        }
+        return [...prev, created];
+      });
+      setPrimaryTrade(created.name);
+      setCustomTradeName('');
+      setShowCustomTradeInput(false);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : t('common:errors.generic'),
+      );
+    } finally {
+      setCreatingCustomTrade(false);
+    }
+  };
 
   const handleDetectGps = async () => {
     setErrorMsg(null);
@@ -259,28 +432,34 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     setWorkHistory(prev => prev.filter((_, i) => i !== idx));
   };
 
+  const showValidationError = (msg: string) => {
+    setSavedMsg(null);
+    setErrorMsg(msg);
+    scrollToTop();
+  };
+
   const handleSave = async () => {
     const cleanFirst = firstName.trim();
     const cleanLast = lastName.trim();
     if (!cleanFirst) {
-      setErrorMsg(t('auth:signup.errFirstName'));
+      showValidationError(t('auth:signup.errFirstName'));
       return;
     }
 
     const parsedMaxKm = Number(maxTravelKm);
     if (!Number.isFinite(parsedMaxKm) || parsedMaxKm <= 0) {
-      setErrorMsg(t('profile:edit.errMaxTravel'));
+      showValidationError(t('profile:edit.errMaxTravel'));
       return;
     }
 
     const cleanPhotoUrl = profilePhotoUrl.trim();
     const cleanResumeUrl = resumeUrl.trim();
     if (cleanPhotoUrl && !isAllowedProfileFileExtension(cleanPhotoUrl)) {
-      setErrorMsg(t('profile:edit.errPhotoExt'));
+      showValidationError(t('profile:edit.errPhotoExt'));
       return;
     }
     if (cleanResumeUrl && !isAllowedProfileFileExtension(cleanResumeUrl)) {
-      setErrorMsg(t('profile:edit.errResumeExt'));
+      showValidationError(t('profile:edit.errResumeExt'));
       return;
     }
 
@@ -296,7 +475,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
         cert.certificate_file &&
         !isAllowedProfileFileExtension(cert.certificate_file)
       ) {
-        setErrorMsg(t('profile:edit.errCertExt'));
+        showValidationError(t('profile:edit.errCertExt'));
         return;
       }
     }
@@ -305,7 +484,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
     for (const row of workHistory) {
       if (!row.company_name.trim() && !row.role_title.trim()) continue;
       if (!row.company_name.trim() || !row.role_title.trim() || !row.start_date.trim()) {
-        setErrorMsg(t('profile:edit.errWorkFields'));
+        showValidationError(t('profile:edit.errWorkFields'));
         return;
       }
       const start = row.start_date.trim();
@@ -314,7 +493,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
           ? undefined
           : row.end_date?.trim() || undefined;
       if (end && end < start) {
-        setErrorMsg(t('profile:edit.errWorkEndDate'));
+        showValidationError(t('profile:edit.errWorkEndDate'));
         return;
       }
       cleanWorkHistory.push({
@@ -332,11 +511,11 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
       const latNum = parseFloat(latitude);
       const lngNum = parseFloat(longitude);
       if (Number.isNaN(latNum) || Number.isNaN(lngNum)) {
-        setErrorMsg(t('onboarding:gpsFallbackMsg'));
+        showValidationError(t('onboarding:gpsFallbackMsg'));
         return;
       }
     } else if (!city.trim()) {
-      setErrorMsg(t('onboarding:errCityRequired'));
+      showValidationError(t('onboarding:errCityRequired'));
       return;
     }
 
@@ -354,6 +533,9 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
 
       await saveRemoteProfile({
         full_name: fullName,
+        highest_qualification: highestQualification.trim() || undefined,
+        specialization:
+          activeSpecializations.length > 0 ? specialization.trim() : '',
         primary_trade: primaryTrade || undefined,
         secondary_trades: secondaryTrades.trim() || undefined,
         headline: headline.trim() || undefined,
@@ -582,6 +764,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
         style={styles.flex}
       >
         <ScrollView
+          ref={scrollViewRef}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -770,8 +953,43 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
               placeholder={t('profile:edit.skillsPh')}
             />
 
+            <Text style={styles.label}>
+              {t('onboarding:highestQualificationLabel')}
+            </Text>
+            <SearchableDropdown
+              value={highestQualification}
+              options={qualificationDropdownOptions}
+              onSelect={handleSelectQualification}
+              loading={educationOptionsLoading}
+              placeholder={t('onboarding:highestQualificationPh')}
+              searchPlaceholder={t('common:labels.searchPlaceholder')}
+              modalTitle={t('onboarding:highestQualificationLabel')}
+              leftIcon={
+                <GraduationCap size={16} color={colors.primary.DEFAULT} />
+              }
+            />
+
+            {activeSpecializations.length > 0 ? (
+              <>
+                <Text style={styles.label}>
+                  {t('onboarding:specializationLabel')}
+                </Text>
+                <SearchableDropdown
+                  value={specialization}
+                  options={specializationDropdownOptions}
+                  onSelect={handleSelectSpecialization}
+                  placeholder={t('onboarding:specializationPh')}
+                  searchPlaceholder={t('common:labels.searchPlaceholder')}
+                  modalTitle={t('onboarding:specializationLabel')}
+                  leftIcon={
+                    <GraduationCap size={16} color={colors.primary.DEFAULT} />
+                  }
+                />
+              </>
+            ) : null}
+
             <Text style={styles.label}>{t('profile:edit.skill')}</Text>
-            {tradeCategoriesLoading && tradeOptions.length === 0 ? (
+            {tradesLoading && tradeOptions.length === 0 ? (
               <ActivityIndicator
                 size="small"
                 color={colors.primary.DEFAULT}
@@ -798,8 +1016,53 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
                     </TouchableOpacity>
                   );
                 })}
+                <TouchableOpacity
+                  onPress={() => setShowCustomTradeInput(v => !v)}
+                  style={[styles.chip, styles.customTradeChip]}
+                >
+                  <Plus size={14} color={colors.primary.DEFAULT} />
+                  <Text style={styles.customTradeChipText}>
+                    {t('onboarding:addCustomTradeBtn')}
+                  </Text>
+                </TouchableOpacity>
               </View>
             )}
+
+            {showCustomTradeInput ? (
+              <View style={styles.customTradeRow}>
+                <TextInput
+                  value={customTradeName}
+                  onChangeText={setCustomTradeName}
+                  placeholder={t('onboarding:customTradePh')}
+                  placeholderTextColor={colors.text.muted}
+                  multiline={false}
+                  numberOfLines={1}
+                  style={[styles.input, styles.customTradeInput]}
+                />
+                <TouchableOpacity
+                  onPress={handleAddCustomTrade}
+                  disabled={creatingCustomTrade}
+                  style={styles.customTradeSaveBtn}
+                >
+                  {creatingCustomTrade ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.customTradeSaveText}>
+                      {t('common:actions.add')}
+                    </Text>
+                  )}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setShowCustomTradeInput(false);
+                    setCustomTradeName('');
+                  }}
+                  style={styles.customTradeCancelBtn}
+                >
+                  <X size={16} color={colors.text.muted} />
+                </TouchableOpacity>
+              </View>
+            ) : null}
 
             <Text style={styles.label}>{t('profile:edit.secondaryTrades')}</Text>
             <TextInput
@@ -1694,5 +1957,48 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xs + 1,
     fontWeight: typography.fontWeight.bold,
     color: colors.status.dangerText,
+  },
+  customTradeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderStyle: 'dashed',
+    borderColor: colors.primary.DEFAULT,
+    backgroundColor: colors.primary.light,
+  },
+  customTradeChipText: {
+    fontSize: 12,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  customTradeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 10,
+  },
+  customTradeInput: {
+    flex: 1,
+  },
+  customTradeSaveBtn: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: 14,
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  customTradeSaveText: {
+    color: colors.text.inverse,
+    fontSize: 13,
+    fontWeight: typography.fontWeight.bold,
+  },
+  customTradeCancelBtn: {
+    width: 40,
+    height: 46,
+    borderRadius: borderRadius.xl,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

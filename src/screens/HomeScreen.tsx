@@ -82,6 +82,7 @@ export const HomeScreen: React.FC = () => {
     refreshNotifications,
     refreshApplications,
     refreshDirectRequests,
+    refreshMyWork,
   } = useApp();
   const cityDropdown = useCitySearch();
 
@@ -249,6 +250,7 @@ export const HomeScreen: React.FC = () => {
         refreshNotifications(),
         refreshApplications('All'),
         refreshDirectRequests(),
+        refreshMyWork(),
       ]);
     } finally {
       setRefreshing(false);
@@ -259,6 +261,7 @@ export const HomeScreen: React.FC = () => {
     refreshDashboard,
     refreshDirectRequests,
     refreshJobs,
+    refreshMyWork,
     refreshNotifications,
     refreshRecommendedJobs,
   ]);

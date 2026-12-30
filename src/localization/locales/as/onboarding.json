@@ -58,5 +58,14 @@
   "errCityRequired": "আপোনাৰ চহৰ বাছনি কৰক।",
   "errGpsRequired": "GPS অৱস্থান বিচাৰক বা চহৰ বাছনি কৰক।",
   "errInvalidTravel": "যাত্ৰা দূৰত্ব ০ তকৈ বেছি হ’ব লাগিব।",
-  "gpsEmulatorHint": "ভাৰ্চুৱেল GPS-এ ডিফল্ট অৱস্থান দেখুৱাব পাৰে। সঠিক GPS-ৰ বাবে ফোনত চাওক বা চহৰ বাছনি কৰক।"
+  "gpsEmulatorHint": "ভাৰ্চুৱেল GPS-এ ডিফল্ট অৱস্থান দেখুৱাব পাৰে। সঠিক GPS-ৰ বাবে ফোনত চাওক বা চহৰ বাছনি কৰক।",
+  "highestQualificationLabel": "সৰ্বোচ্চ অৰ্হতা",
+  "highestQualificationPh": "সৰ্বোচ্চ অৰ্হতা বাছক...",
+  "specializationLabel": "বিশেষজ্ঞতা / শাখা",
+  "specializationPh": "বিশেষজ্ঞতা বাছক...",
+  "addCustomTradeBtn": "কাষ্টম ট্ৰেড যোগ কৰক",
+  "customTradePh": "কাষ্টম ট্ৰেডৰ নাম লিখক...",
+  "errQualificationRequired": "অনুগ্ৰহ কৰি আপোনাৰ সৰ্বোচ্চ অৰ্হতা বাছক।",
+  "errSpecializationRequired": "অনুগ্ৰহ কৰি আপোনাৰ বিশেষজ্ঞতা বাছক।",
+  "errCustomTradeEmpty": "অনুগ্ৰহ কৰি কাষ্টম ট্ৰেডৰ নাম লিখক।"
 }

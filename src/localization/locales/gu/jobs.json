@@ -29,7 +29,9 @@
     "workTypeFullTime": "પૂર્ણ-સમય",
     "workTypeContract": "કરાર આધારિત",
     "workTypeDailyWage": "દૈનિક વેતન",
-    "withinKm": "{{km}} કિમીની અંદર"
+    "withinKm": "{{km}} કિમીની અંદર",
+    "matchMyPayChip": "મારા પગાર મુજબ (₹{{amount}}+)",
+    "salaryMatchBadge": "પગાર મુજબ"
   },
   "categories": {
     "title": "બધા કામના વિભાગો",

@@ -491,6 +491,27 @@ export const ProfileScreen: React.FC = () => {
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
               <Text style={styles.fieldLabel}>
+                {t('onboarding:highestQualificationLabel')}
+              </Text>
+              <Text style={styles.fieldValue}>
+                {userProfile.highestQualification || '—'}
+              </Text>
+            </View>
+            {userProfile.specialization ? (
+              <View style={styles.gridCol}>
+                <Text style={styles.fieldLabel}>
+                  {t('onboarding:specializationLabel')}
+                </Text>
+                <Text style={styles.fieldValue}>
+                  {userProfile.specialization}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={[styles.gridRow, styles.gridRowGap]}>
+            <View style={styles.gridCol}>
+              <Text style={styles.fieldLabel}>
                 {t('profile:sections.primaryTrade')}
               </Text>
               <Text style={styles.fieldValue}>{tradeDisplay}</Text>

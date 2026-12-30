@@ -58,5 +58,14 @@
   "errCityRequired": "براہ کرم اپنا شہر منتخب کریں۔",
   "errGpsRequired": "GPS مقام تلاش کریں یا شہر منتخب کریں۔",
   "errInvalidTravel": "سفر کا فاصلہ 0 سے زیادہ ہونا چاہیے۔",
-  "gpsEmulatorHint": "ورچوئل GPS ڈیفالٹ مقام دکھا سکتا ہے۔ اصل GPS کے لیے فون پر جانچیں یا شہر دستی طور پر منتخب کریں۔"
+  "gpsEmulatorHint": "ورچوئل GPS ڈیفالٹ مقام دکھا سکتا ہے۔ اصل GPS کے لیے فون پر جانچیں یا شہر دستی طور پر منتخب کریں۔",
+  "highestQualificationLabel": "اعلیٰ ترین تعلیمی قابلیت",
+  "highestQualificationPh": "اعلیٰ ترین قابلیت منتخب کریں...",
+  "specializationLabel": "تخصص / شعبہ",
+  "specializationPh": "تخصص منتخب کریں...",
+  "addCustomTradeBtn": "نیا پیشہ شامل کریں",
+  "customTradePh": "اپنے پیشے کا نام لکھیں...",
+  "errQualificationRequired": "براہ کرم اپنی اعلیٰ ترین قابلیت منتخب کریں۔",
+  "errSpecializationRequired": "براہ کرم اپنا تخصص منتخب کریں۔",
+  "errCustomTradeEmpty": "براہ کرم پیشے کا نام درج کریں۔"
 }

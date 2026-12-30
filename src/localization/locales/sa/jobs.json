@@ -29,7 +29,9 @@
     "workTypeFullTime": "पूर्णकालिकम्",
     "workTypeContract": "संविदाधारितम्",
     "workTypeDailyWage": "दैनिकवेतनम्",
-    "withinKm": "{{km}} कि.मी. अन्तः"
+    "withinKm": "{{km}} कि.मी. अन्तः",
+    "matchMyPayChip": "मम वेतनेन सह मेलम् (₹{{amount}}+)",
+    "salaryMatchBadge": "वेतनमेलम्"
   },
   "categories": {
     "title": "सर्वे कार्यवर्गाः",

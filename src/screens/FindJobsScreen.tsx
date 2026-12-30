@@ -45,8 +45,10 @@ type ShiftFilter = 'all' | 'Day Shift' | 'Night Shift' | 'Rotational';
 
 const PAGE_SIZE = 20;
 
-const getMonthlyEquivalent = (job: JobListing): number =>
-  job.salaryPeriod === 'day' ? job.salaryMax * 26 : job.salaryMax;
+const getMonthlyEquivalent = (job: JobListing): number => {
+  const maxVal = job.salaryMax || job.salaryMin;
+  return job.salaryPeriod === 'day' ? maxVal * 26 : maxVal;
+};
 
 export const FindJobsScreen: React.FC = () => {
   const navigation = useNavigation<FindNavProp>();
@@ -65,6 +67,7 @@ export const FindJobsScreen: React.FC = () => {
   const [shiftFilter, setShiftFilter] = useState<ShiftFilter>('all');
   const [useGpsRadius, setUseGpsRadius] = useState(false);
   const [minSalary, setMinSalary] = useState<SalaryFilter>(0);
+  const [matchExpectedPay, setMatchExpectedPay] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [showFilters, setShowFilters] = useState(true);
 
@@ -176,9 +179,23 @@ export const FindJobsScreen: React.FC = () => {
     return () => clearTimeout(timer);
   }, [loadJobsPage]);
 
+  const expectedMonthlyPay = useMemo(
+    () =>
+      userProfile.expectedSalary > 0
+        ? userProfile.expectedPayUnit === 'Per Day'
+          ? userProfile.expectedSalary * 26
+          : userProfile.expectedSalary
+        : 0,
+    [userProfile.expectedPayUnit, userProfile.expectedSalary],
+  );
+
   const filteredJobs = useMemo(() => {
     const list = serverJobs.filter(job => {
-      if (minSalary > 0 && getMonthlyEquivalent(job) < minSalary) {
+      const monthly = getMonthlyEquivalent(job);
+      if (minSalary > 0 && monthly < minSalary) {
+        return false;
+      }
+      if (matchExpectedPay && expectedMonthlyPay > 0 && monthly < expectedMonthlyPay) {
         return false;
       }
       return true;
@@ -199,7 +216,7 @@ export const FindJobsScreen: React.FC = () => {
     }
 
     return sorted;
-  }, [serverJobs, minSalary, sortBy]);
+  }, [serverJobs, minSalary, matchExpectedPay, expectedMonthlyPay, sortBy]);
 
   const hasActiveFilters =
     query.trim() !== '' ||
@@ -209,7 +226,8 @@ export const FindJobsScreen: React.FC = () => {
     workType !== 'all' ||
     shiftFilter !== 'all' ||
     useGpsRadius ||
-    minSalary !== 0;
+    minSalary !== 0 ||
+    matchExpectedPay;
 
   const clearAllFilters = () => {
     setQuery('');
@@ -220,6 +238,7 @@ export const FindJobsScreen: React.FC = () => {
     setShiftFilter('all');
     setUseGpsRadius(false);
     setMinSalary(0);
+    setMatchExpectedPay(false);
     setSortBy('newest');
   };
 
@@ -471,6 +490,23 @@ export const FindJobsScreen: React.FC = () => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.chipsRow}
             >
+              {expectedMonthlyPay > 0 ? (
+                <TouchableOpacity
+                  onPress={() => setMatchExpectedPay(v => !v)}
+                  style={[styles.chip, matchExpectedPay && styles.chipActive]}
+                >
+                  <Text
+                    style={[
+                      styles.chipText,
+                      matchExpectedPay && styles.chipTextActive,
+                    ]}
+                  >
+                    {t('jobs:findJobs.matchMyPayChip', {
+                      amount: expectedMonthlyPay.toLocaleString('en-IN'),
+                    })}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
               {(
                 [
                   { value: 0, label: t('jobs:findJobs.salaryAll') },

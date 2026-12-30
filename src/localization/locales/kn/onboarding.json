@@ -58,5 +58,14 @@
   "errCityRequired": "ನಿಮ್ಮ ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "errGpsRequired": "GPS ಸ್ಥಳ ಪತ್ತೆಹಚ್ಚಿ ಅಥವಾ ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "errInvalidTravel": "ಪ್ರಯಾಣ ದೂರ 0 ಗಿಂತ ಹೆಚ್ಚಿರಬೇಕು.",
-  "gpsEmulatorHint": "ವರ್ಚುವಲ್ GPS ಪೂರ್ವನಿಯೋಜಿತ ಸ್ಥಳವನ್ನು ತೋರಿಸಬಹುದು. ನಿಜವಾದ GPS ಗಾಗಿ ಫೋನ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+  "gpsEmulatorHint": "ವರ್ಚುವಲ್ GPS ಪೂರ್ವನಿಯೋಜಿತ ಸ್ಥಳವನ್ನು ತೋರಿಸಬಹುದು. ನಿಜವಾದ GPS ಗಾಗಿ ಫೋನ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "highestQualificationLabel": "ಅತ್ಯುನ್ನತ ವಿದ್ಯಾರ್ಹತೆ",
+  "highestQualificationPh": "ಅತ್ಯುನ್ನತ ವಿದ್ಯಾರ್ಹತೆ ಆಯ್ಕೆಮಾಡಿ...",
+  "specializationLabel": "ವಿಶೇಷತೆ / ವಿಭಾಗ",
+  "specializationPh": "ವಿಶೇಷತೆ ಆಯ್ಕೆಮಾಡಿ...",
+  "addCustomTradeBtn": "ಕಸ್ಟಮ್ ವೃತ್ತಿ ಸೇರಿಸಿ",
+  "customTradePh": "ಕಸ್ಟಮ್ ವೃತ್ತಿಯ ಹೆಸರು ನಮೂದಿಸಿ...",
+  "errQualificationRequired": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಅತ್ಯುನ್ನತ ವಿದ್ಯಾರ್ಹತೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "errSpecializationRequired": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ವಿಶೇಷತೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "errCustomTradeEmpty": "ದಯವಿಟ್ಟು ಕಸ್ಟಮ್ ವೃತ್ತಿಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ."
 }

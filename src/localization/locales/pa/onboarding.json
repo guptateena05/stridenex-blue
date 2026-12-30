@@ -58,5 +58,14 @@
   "errCityRequired": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਸ਼ਹਿਰ ਚੁਣੋ।",
   "errGpsRequired": "ਕਿਰਪਾ ਕਰਕੇ GPS ਟਿਕਾਣਾ ਲੱਭੋ ਜਾਂ ਸ਼ਹਿਰ ਚੁਣੋ।",
   "errInvalidTravel": "ਵੱਧ ਤੋਂ ਵੱਧ ਸਫ਼ਰ ਦੂਰੀ 0 ਤੋਂ ਵੱਧ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।",
-  "gpsEmulatorHint": "ਵਰਚੁਅਲ GPS ਡਿਫੌਲਟ ਟਿਕਾਣਾ ਦਿਖਾ ਸਕਦਾ ਹੈ। ਅਸਲ GPS ਲਈ ਫ਼ੋਨ 'ਤੇ ਜਾਂਚ ਕਰੋ ਜਾਂ ਸ਼ਹਿਰ ਖ਼ੁਦ ਚੁਣੋ।"
+  "gpsEmulatorHint": "ਵਰਚੁਅਲ GPS ਡਿਫੌਲਟ ਟਿਕਾਣਾ ਦਿਖਾ ਸਕਦਾ ਹੈ। ਅਸਲ GPS ਲਈ ਫ਼ੋਨ 'ਤੇ ਜਾਂਚ ਕਰੋ ਜਾਂ ਸ਼ਹਿਰ ਖ਼ੁਦ ਚੁਣੋ।",
+  "highestQualificationLabel": "ਉੱਚਤਮ ਯੋਗਤਾ",
+  "highestQualificationPh": "ਉੱਚਤਮ ਯੋਗਤਾ ਚੁਣੋ...",
+  "specializationLabel": "ਵਿਸ਼ੇਸ਼ਤਾ / ਸਟ੍ਰੀਮ",
+  "specializationPh": "ਵਿਸ਼ੇਸ਼ਤਾ ਚੁਣੋ...",
+  "addCustomTradeBtn": "ਕਸਟਮ ਟ੍ਰੇਡ ਜੋੜੋ",
+  "customTradePh": "ਕਸਟਮ ਟ੍ਰੇਡ ਦਾ ਨਾਮ ਲਿਖੋ...",
+  "errQualificationRequired": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਉੱਚਤਮ ਯੋਗਤਾ ਚੁਣੋ।",
+  "errSpecializationRequired": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਵਿਸ਼ੇਸ਼ਤਾ ਚੁਣੋ।",
+  "errCustomTradeEmpty": "ਕਿਰਪਾ ਕਰਕੇ ਕਸਟਮ ਟ੍ਰੇਡ ਦਾ ਨਾਮ ਦਰਜ ਕਰੋ।"
 }

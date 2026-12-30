@@ -217,7 +217,13 @@ export const ForgotPasswordScreen: React.FC<Props> = ({
                 keyboardType="phone-pad"
                 maxLength={10}
                 editable={!resetToken}
-                style={[styles.input, styles.flexInput]}
+                multiline={false}
+                numberOfLines={1}
+                style={[
+                  styles.input,
+                  styles.flexInput,
+                  !mobile && styles.mobilePlaceholder,
+                ]}
               />
               {!resetToken ? (
                 <TouchableOpacity
@@ -476,17 +482,17 @@ const styles = StyleSheet.create({
   },
   mobilePrefixBox: {
     height: 48,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     borderRadius: borderRadius.xl,
     borderWidth: 1.2,
     borderColor: colors.border,
     backgroundColor: '#F8FAFC',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 3,
   },
   mobilePrefixText: {
-    fontSize: typography.fontSize.sm + 1,
+    fontSize: typography.fontSize.xs + 1,
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
   },
@@ -504,10 +510,15 @@ const styles = StyleSheet.create({
   },
   flexInput: {
     flex: 1,
+    paddingHorizontal: 10,
+  },
+  mobilePlaceholder: {
+    fontSize: 12.5,
+    fontWeight: typography.fontWeight.medium,
   },
   otpBtn: {
     height: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: 11,
     borderRadius: borderRadius.xl,
     backgroundColor: colors.primary.DEFAULT,
     alignItems: 'center',

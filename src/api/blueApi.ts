@@ -13,6 +13,7 @@ import {
   DashboardResponse,
   DirectRequestItem,
   DirectRequestStatus,
+  EducationOption,
   FileUploadAsset,
   JobApplication,
   JobListing,
@@ -20,6 +21,7 @@ import {
   ListJobsResponse,
   LocationMode,
   MessageReferenceDoctype,
+  MyWorkResponse,
   NotificationsResponse,
   PayUnit,
   RequestMessageItem,
@@ -46,8 +48,12 @@ export { API_DOMAIN, API_METHOD_BASE };
 
 export const BLUE_ENDPOINTS = {
   // 3. Master Lookups
+  GET_EDUCATION_OPTIONS:
+    'stridenex_app.stridenex_blue.doctype.trade_category.trade_category.get_education_options',
   GET_TRADE_CATEGORIES:
     'stridenex_app.stridenex_blue.doctype.trade_category.trade_category.get_trade_categories',
+  CREATE_TRADE_CATEGORY:
+    'stridenex_app.stridenex_blue.doctype.trade_category.trade_category.create_trade_category',
   GET_CITIES:
     'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.get_cities',
   // 4. Auth
@@ -106,6 +112,10 @@ export const BLUE_ENDPOINTS = {
     'stridenex_app.stridenex_blue.doctype.industry_direct_request.industry_direct_request.send_request_message',
   GET_REQUEST_MESSAGES:
     'stridenex_app.stridenex_blue.doctype.industry_direct_request.industry_direct_request.get_request_messages',
+  GET_MY_WORK:
+    'stridenex_app.stridenex_blue.doctype.worker_job_application.worker_job_application.get_my_work',
+  RESPOND_TO_OFFER:
+    'stridenex_app.stridenex_blue.doctype.worker_job_application.worker_job_application.respond_to_offer',
   // Phase 4: Password Management, Helpdesk Tickets & Account Email
   FORGOT_PASSWORD_SEND_OTP:
     'stridenex_app.stridenex_blue.auth.forgot_password_send_otp',
@@ -359,46 +369,111 @@ function unwrapEnvelope<T>(raw: unknown): FrappeEnvelope<T> {
   return envelope;
 }
 
-let cachedTradeCategories: TradeCategoryOption[] | null = null;
-let tradeCategoriesInFlight: Promise<TradeCategoryOption[]> | null = null;
-let lastTradeFetchAttemptAt = 0;
-const TRADE_CATEGORIES_MIN_INTERVAL_MS = 60_000;
+const educationOptionsCache = new Map<string, EducationOption[]>();
+const educationOptionsInFlight = new Map<string, Promise<EducationOption[]>>();
+const tradeCategoriesCache = new Map<string, TradeCategoryOption[]>();
+const tradeCategoriesInFlightMap = new Map<
+  string,
+  Promise<TradeCategoryOption[]>
+>();
 const citiesCache = new Map<string, CityOption[]>();
 const citiesInFlight = new Map<string, Promise<CityOption[]>>();
 
-// 3.1 Get Active Trade Categories (Guest) - cached, deduplicated & rate-limited
-export async function getTradeCategories(
+// 3.0 Get Education Qualification & Specialization Options (Guest)
+export async function getEducationOptions(
   forceRefresh = false,
-): Promise<TradeCategoryOption[]> {
-  if (!forceRefresh && cachedTradeCategories !== null) {
-    return cachedTradeCategories;
+): Promise<EducationOption[]> {
+  const lang = getActiveLanguage();
+  if (!forceRefresh && educationOptionsCache.has(lang)) {
+    return educationOptionsCache.get(lang) || [];
   }
-  if (tradeCategoriesInFlight) {
-    return tradeCategoriesInFlight;
-  }
-
-  const now = Date.now();
-  if (now - lastTradeFetchAttemptAt < TRADE_CATEGORIES_MIN_INTERVAL_MS) {
-    return cachedTradeCategories ?? [];
-  }
-  lastTradeFetchAttemptAt = now;
+  const existing = educationOptionsInFlight.get(lang);
+  if (existing) return existing;
 
   const req = (async () => {
     try {
-      const res = await api.get(BLUE_ENDPOINTS.GET_TRADE_CATEGORIES);
-      const env = unwrapEnvelope<TradeCategoryOption[]>(res.data);
+      const res = await api.get(BLUE_ENDPOINTS.GET_EDUCATION_OPTIONS);
+      const env = unwrapEnvelope<EducationOption[]>(res.data);
       const list = Array.isArray(env.data) ? env.data : [];
-      cachedTradeCategories = list;
+      educationOptionsCache.set(lang, list);
       return list;
     } catch (err) {
       throw new Error(extractApiError(err));
     } finally {
-      tradeCategoriesInFlight = null;
+      educationOptionsInFlight.delete(lang);
     }
   })();
 
-  tradeCategoriesInFlight = req;
+  educationOptionsInFlight.set(lang, req);
   return req;
+}
+
+// 3.1 Get Active Trade Categories (Guest) - supports optional qualification & specialization filtering
+export async function getTradeCategories(
+  options?:
+    | boolean
+    | {
+        forceRefresh?: boolean;
+        qualification?: string;
+        specialization?: string;
+      },
+): Promise<TradeCategoryOption[]> {
+  const forceRefresh =
+    typeof options === 'boolean' ? options : Boolean(options?.forceRefresh);
+  const qualification =
+    typeof options === 'object' ? (options?.qualification || '').trim() : '';
+  const specialization =
+    typeof options === 'object' ? (options?.specialization || '').trim() : '';
+  const lang = getActiveLanguage();
+  const cacheKey = `${lang}::${qualification.toLowerCase()}::${specialization.toLowerCase()}`;
+
+  if (!forceRefresh && tradeCategoriesCache.has(cacheKey)) {
+    return tradeCategoriesCache.get(cacheKey) || [];
+  }
+  const inFlight = tradeCategoriesInFlightMap.get(cacheKey);
+  if (inFlight) {
+    return inFlight;
+  }
+
+  const params: Record<string, string> = {};
+  if (qualification) params.qualification = qualification;
+  if (specialization) params.specialization = specialization;
+
+  const req = (async () => {
+    try {
+      const res =
+        Object.keys(params).length > 0
+          ? await api.get(BLUE_ENDPOINTS.GET_TRADE_CATEGORIES, { params })
+          : await api.get(BLUE_ENDPOINTS.GET_TRADE_CATEGORIES);
+      const env = unwrapEnvelope<TradeCategoryOption[]>(res.data);
+      const list = Array.isArray(env.data) ? env.data : [];
+      tradeCategoriesCache.set(cacheKey, list);
+      return list;
+    } catch (err) {
+      throw new Error(extractApiError(err));
+    } finally {
+      tradeCategoriesInFlightMap.delete(cacheKey);
+    }
+  })();
+
+  tradeCategoriesInFlightMap.set(cacheKey, req);
+  return req;
+}
+
+// 3.1b Create Custom Trade Category (Authenticated)
+export async function createTradeCategory(payload: {
+  trade_name: string;
+  trade_code?: string;
+  icon_name?: string;
+}): Promise<TradeCategoryOption> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.CREATE_TRADE_CATEGORY, payload);
+    const env = unwrapEnvelope<TradeCategoryOption>(res.data);
+    tradeCategoriesCache.clear();
+    return env.data;
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
 }
 
 // 3.2 Search Cities (Guest) - cached & deduplicated by search + limit
@@ -635,6 +710,8 @@ export async function uploadFrappeFile(
 
 export interface UpdateProfilePayload {
   full_name?: string;
+  highest_qualification?: string;
+  specialization?: string;
   primary_trade?: string;
   secondary_trades?: string;
   years_of_experience?: number;
@@ -1034,8 +1111,10 @@ const jobDetailInFlight = new Map<string, Promise<BlueJobDetailItem>>();
 
 // Phase 2 - 5.3 Get Job Detail
 export function clearLocalizedApiCaches(): void {
-  cachedTradeCategories = null;
-  lastTradeFetchAttemptAt = 0;
+  educationOptionsCache.clear();
+  educationOptionsInFlight.clear();
+  tradeCategoriesCache.clear();
+  tradeCategoriesInFlightMap.clear();
   citiesCache.clear();
   citiesInFlight.clear();
   jobDetailInFlight.clear();
@@ -1308,6 +1387,46 @@ export async function getRequestMessagesApi(params: {
     });
     const env = unwrapEnvelope<RequestMessageItem[]>(res.data);
     return Array.isArray(env.data) ? env.data : [];
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Phase 3b - My Work (Job Offers + Selected / Active Work)
+export async function getMyWorkApi(): Promise<MyWorkResponse> {
+  try {
+    const res = await api.get(BLUE_ENDPOINTS.GET_MY_WORK);
+    const env = unwrapEnvelope<MyWorkResponse>(res.data);
+    return {
+      job_offers: Array.isArray(env.data?.job_offers) ? env.data.job_offers : [],
+      active_work: Array.isArray(env.data?.active_work)
+        ? env.data.active_work
+        : [],
+    };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+export async function respondToOfferApi(
+  application_id: string,
+  action: 'Accept' | 'Decline',
+): Promise<{
+  application_id?: string;
+  status?: string;
+  message?: string;
+}> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.RESPOND_TO_OFFER, {
+      application_id,
+      action,
+    });
+    const env = unwrapEnvelope<{
+      application_id?: string;
+      status?: string;
+      message?: string;
+    }>(res.data);
+    return env.data || {};
   } catch (err) {
     throw new Error(extractApiError(err));
   }

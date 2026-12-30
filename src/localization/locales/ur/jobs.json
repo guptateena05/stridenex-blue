@@ -29,7 +29,9 @@
     "workTypeFullTime": "فل ٹائم",
     "workTypeContract": "معاہدہ",
     "workTypeDailyWage": "روزانہ اجرت",
-    "withinKm": "{{km}} کلومیٹر کے اندر"
+    "withinKm": "{{km}} کلومیٹر کے اندر",
+    "matchMyPayChip": "میری تنخواہ کے مطابق (₹{{amount}}+)",
+    "salaryMatchBadge": "تنخواہ کے مطابق"
   },
   "categories": {
     "title": "کام کے تمام شعبے",

@@ -58,5 +58,14 @@
   "errCityRequired": "మీ నగరాన్ని ఎంచుకోండి.",
   "errGpsRequired": "GPS స్థానం గుర్తించండి లేదా నగరాన్ని ఎంచుకోండి.",
   "errInvalidTravel": "ప్రయాణ దూరం 0 కంటే ఎక్కువ ఉండాలి.",
-  "gpsEmulatorHint": "వర్చువల్ GPS డిఫాల్ట్ పరీక్ష స్థానాన్ని చూపవచ్చు. అసలు GPS కోసం ఫోన్‌లో తనిఖీ చేయండి లేదా నగరాన్ని ఎంచుకోండి."
+  "gpsEmulatorHint": "వర్చువల్ GPS డిఫాల్ట్ పరీక్ష స్థానాన్ని చూపవచ్చు. అసలు GPS కోసం ఫోన్‌లో తనిఖీ చేయండి లేదా నగరాన్ని ఎంచుకోండి.",
+  "highestQualificationLabel": "అత్యధిక విద్యార్హత",
+  "highestQualificationPh": "అత్యధిక అర్హతను ఎంచుకోండి...",
+  "specializationLabel": "ప్రత్యేకత / విభాగం",
+  "specializationPh": "ప్రత్యేకతను ఎంచుకోండి...",
+  "addCustomTradeBtn": "కస్టమ్ ట్రేడ్ జోడించండి",
+  "customTradePh": "కస్టమ్ ట్రేడ్ పేరు నమోదు చేయండి...",
+  "errQualificationRequired": "దయచేసి మీ అత్యధిక విద్యార్హతను ఎంచుకోండి.",
+  "errSpecializationRequired": "దయచేసి మీ ప్రత్యేకతను ఎంచుకోండి.",
+  "errCustomTradeEmpty": "దయచేసి కస్టమ్ ట్రేడ్ పేరును నమోదు చేయండి."
 }

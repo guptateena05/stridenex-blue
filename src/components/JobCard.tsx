@@ -54,10 +54,24 @@ export const JobCard: React.FC<JobCardProps> = ({
   onPress,
   compact = false,
 }) => {
-  const { t } = useTranslation('common');
-  const { language, isJobSaved, toggleSaveJob, hasAppliedToJob } = useApp();
+  const {
+    t,
+  } = useTranslation(['common', 'jobs']);
+  const { language, userProfile, isJobSaved, toggleSaveJob, hasAppliedToJob } =
+    useApp();
   const saved = isJobSaved(job.id) || Boolean(job.isSaved);
   const applied = hasAppliedToJob(job.id) || Boolean(job.isApplied);
+
+  const expectedMonthly =
+    userProfile.expectedSalary > 0
+      ? userProfile.expectedPayUnit === 'Per Day'
+        ? userProfile.expectedSalary * 26
+        : userProfile.expectedSalary
+      : 0;
+  const rawMax = job.salaryMax || job.salaryMin;
+  const jobMonthly = job.salaryPeriod === 'day' ? rawMax * 26 : rawMax;
+  const matchesUserPay =
+    expectedMonthly > 0 && jobMonthly > 0 && jobMonthly >= expectedMonthly;
 
   const title = job.titleEn || job.titleHi;
   const company = job.companyEn || job.companyHi;
@@ -159,6 +173,13 @@ export const JobCard: React.FC<JobCardProps> = ({
           {experience?.trim() ? (
             <View style={styles.expTag}>
               <Text style={styles.expTagText}>{experience.trim()}</Text>
+            </View>
+          ) : null}
+          {matchesUserPay ? (
+            <View style={styles.payMatchTag}>
+              <Text style={styles.payMatchTagText}>
+                {t('jobs:findJobs.salaryMatchBadge')}
+              </Text>
             </View>
           ) : null}
         </View>
@@ -342,6 +363,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: typography.fontWeight.medium,
     color: colors.text.secondary,
+  },
+  payMatchTag: {
+    backgroundColor: colors.status.successBg,
+    borderWidth: 1,
+    borderColor: colors.status.successBorder,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: borderRadius.md,
+  },
+  payMatchTagText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.status.successText,
   },
   applyPill: {
     backgroundColor: colors.primary.DEFAULT,

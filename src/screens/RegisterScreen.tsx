@@ -23,7 +23,6 @@ import {
 import Logo from '@/assets/images/Logo.png';
 import { AuthStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
-import { translateTradeCode } from '@/localization';
 import {
   sendRegistrationOtp,
   verifyRegistrationOtp,
@@ -36,11 +35,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
 
 export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
-  const {
-    tradeCategories,
-    tradeCategoriesLoading,
-    completeRegistration,
-  } = useApp();
+  const { completeRegistration } = useApp();
   const { t } = useTranslation(['auth', 'common']);
 
   const [firstName, setFirstName] = useState('');
@@ -52,7 +47,6 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedTrade, setSelectedTrade] = useState('');
 
   const [otpCooldown, setOtpCooldown] = useState(0);
   const [sendingOtp, setSendingOtp] = useState(false);
@@ -62,21 +56,10 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (tradeCategories.length > 0) {
-      setSelectedTrade(prev => prev || tradeCategories[0].name);
-    }
-  }, [tradeCategories]);
-
-  useEffect(() => {
     if (verifiedToken || otpCooldown <= 0) return;
     const id = setTimeout(() => setOtpCooldown(c => c - 1), 1000);
     return () => clearTimeout(id);
   }, [otpCooldown, verifiedToken]);
-
-  const tradeOptions = tradeCategories.map(item => ({
-    value: item.name,
-    label: translateTradeCode(item.name, item.trade_name || item.name),
-  }));
 
   const cleanMobile = mobile.replace(/\D/g, '');
   const isMobileValid = INDIAN_MOBILE_REGEX.test(cleanMobile);
@@ -159,7 +142,6 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
         email: email.trim() || undefined,
         password,
         confirm_password: confirmPassword,
-        primary_trade: selectedTrade || tradeOptions[0]?.value,
       });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : t('auth:signup.errSignupFailed'));
@@ -268,7 +250,10 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                   maxLength={10}
                   multiline={false}
                   numberOfLines={1}
-                  style={styles.phoneInput}
+                  style={[
+                    styles.phoneInput,
+                    !mobile && styles.phoneInputPlaceholder,
+                  ]}
                 />
               </View>
 
@@ -391,38 +376,6 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               numberOfLines={1}
               style={styles.input}
             />
-
-            {/* Primary Trade Selector */}
-            <Text style={styles.label}>{t('auth:signup.primaryTrade')}</Text>
-            {tradeCategoriesLoading && tradeOptions.length === 0 ? (
-              <ActivityIndicator
-                size="small"
-                color={colors.primary.DEFAULT}
-                style={styles.inlineLoader}
-              />
-            ) : (
-              <View style={styles.tradeChipsWrap}>
-                {tradeOptions.map(opt => {
-                  const active = selectedTrade === opt.value;
-                  return (
-                    <TouchableOpacity
-                      key={opt.value}
-                      onPress={() => setSelectedTrade(opt.value)}
-                      style={[styles.chip, active && styles.chipActive]}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          active && styles.chipTextActive,
-                        ]}
-                      >
-                        {opt.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
 
             {/* Register Submit */}
             <TouchableOpacity
@@ -597,27 +550,31 @@ const styles = StyleSheet.create({
   countryBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 3,
     height: '100%',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     backgroundColor: colors.primary.light,
     borderRightWidth: 1,
     borderRightColor: colors.border,
   },
   countryCode: {
-    fontSize: typography.fontSize.sm,
+    fontSize: typography.fontSize.xs + 1,
     fontWeight: typography.fontWeight.bold,
     color: colors.primary.DEFAULT,
   },
   phoneInput: {
     flex: 1,
     height: '100%',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 0,
     textAlignVertical: 'center',
     fontSize: typography.fontSize.sm + 1,
     color: colors.text.primary,
     fontWeight: typography.fontWeight.semibold,
+  },
+  phoneInputPlaceholder: {
+    fontSize: 12.5,
+    fontWeight: typography.fontWeight.medium,
   },
   otpField: {
     flex: 1,
@@ -630,10 +587,10 @@ const styles = StyleSheet.create({
   },
   inlineBtn: {
     backgroundColor: colors.primary.DEFAULT,
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     height: 46,
     borderRadius: borderRadius.xl,
-    minWidth: 102,
+    minWidth: 84,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -681,36 +638,6 @@ const styles = StyleSheet.create({
   eyeBtn: {
     paddingHorizontal: 12,
     paddingVertical: 10,
-  },
-  tradeChipsWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 2,
-  },
-  inlineLoader: {
-    alignSelf: 'flex-start',
-    marginVertical: 8,
-  },
-  chip: {
-    backgroundColor: '#F1F5F9',
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: borderRadius.full,
-  },
-  chipActive: {
-    backgroundColor: colors.primary.DEFAULT,
-    borderColor: colors.primary.DEFAULT,
-  },
-  chipText: {
-    fontSize: 12,
-    fontWeight: typography.fontWeight.semibold,
-    color: colors.text.primary,
-  },
-  chipTextActive: {
-    color: colors.text.inverse,
   },
   primaryBtn: {
     marginTop: spacing.lg,

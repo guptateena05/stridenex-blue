@@ -22,7 +22,8 @@ export type MainTabParamList = {
     | undefined;
   WorkTab:
     | {
-        initialStage?: 'offers' | 'current' | 'upcoming' | 'completed';
+        initialStage?: 'offers' | 'active' | 'current' | 'upcoming' | 'completed';
+        initialOfferSubTab?: 'requests' | 'jobOffers';
       }
     | undefined;
   ProfileTab: undefined;

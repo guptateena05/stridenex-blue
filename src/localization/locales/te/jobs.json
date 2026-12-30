@@ -29,7 +29,9 @@
     "workTypeFullTime": "పూర్తి సమయం",
     "workTypeContract": "కాంట్రాక్ట్",
     "workTypeDailyWage": "దినసరి వేతనం",
-    "withinKm": "{{km}} కి.మీ లోపల"
+    "withinKm": "{{km}} కి.మీ లోపల",
+    "matchMyPayChip": "నా జీతానికి సరిపోయేవి (₹{{amount}}+)",
+    "salaryMatchBadge": "జీతం సరిపోతుంది"
   },
   "categories": {
     "title": "అన్ని పని విభాగాలు",

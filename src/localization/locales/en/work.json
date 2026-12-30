@@ -5,7 +5,11 @@
     "offers": "Direct Offers",
     "current": "Current Work",
     "history": "Work History",
-    "upcoming": "Upcoming"
+    "upcoming": "Upcoming",
+    "offersAndInvites": "Offers & Invites",
+    "activeWork": "Selected / Active Work",
+    "directRequests": "Direct Requests",
+    "jobOffers": "Job Offers"
   },
   "offers": {
     "emptyTitle": "No direct job offers yet",
@@ -49,5 +53,9 @@
   "history": {
     "emptyTitle": "No completed work history yet",
     "emptySubtitle": "Completed assignments will be recorded here."
+  },
+  "jobOffers": {
+    "emptyTitle": "No formal job offers yet",
+    "emptySubtitle": "When an employer selects you and sends an offer on your job application, it will appear here."
   }
 }

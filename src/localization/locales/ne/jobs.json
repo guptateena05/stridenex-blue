@@ -29,7 +29,9 @@
     "workTypeFullTime": "पूर्णकालीन",
     "workTypeContract": "करार",
     "workTypeDailyWage": "दैनिक ज्याला",
-    "withinKm": "{{km}} किमी भित्र"
+    "withinKm": "{{km}} किमी भित्र",
+    "matchMyPayChip": "मेरो तलबसँग मिल्ने (₹{{amount}}+)",
+    "salaryMatchBadge": "तलब मिल्ने"
   },
   "categories": {
     "title": "सबै कामका वर्गहरू",

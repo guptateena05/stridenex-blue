@@ -29,7 +29,9 @@
     "workTypeFullTime": "पूर्णकालिक",
     "workTypeContract": "अनुबंध (कॉन्ट्रैक्ट)",
     "workTypeDailyWage": "दैनिक वेतन",
-    "withinKm": "{{km}} किमी के भीतर"
+    "withinKm": "{{km}} किमी के भीतर",
+    "matchMyPayChip": "मेरे वेतन से मेल (₹{{amount}}+)",
+    "salaryMatchBadge": "वेतन से मेल"
   },
   "categories": {
     "title": "सभी कार्य श्रेणियाँ",

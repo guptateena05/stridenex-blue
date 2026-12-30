@@ -29,7 +29,9 @@
     "workTypeFullTime": "पूरा समां",
     "workTypeContract": "करार",
     "workTypeDailyWage": "दिहाड़ी",
-    "withinKm": "{{km}} किमी दे अंदर"
+    "withinKm": "{{km}} किमी दे अंदर",
+    "matchMyPayChip": "मेरी तनख्वाह कन्नै मेल (₹{{amount}}+)",
+    "salaryMatchBadge": "तनख्वाह मेल"
   },
   "categories": {
     "title": "सब कम्म श्रेणियां",

@@ -29,7 +29,9 @@
     "workTypeFullTime": "ফুল-টাইম",
     "workTypeContract": "চুক্তিভিত্তিক",
     "workTypeDailyWage": "দৈনিক মজুরি",
-    "withinKm": "{{km}} কিমির মধ্যে"
+    "withinKm": "{{km}} কিমির মধ্যে",
+    "matchMyPayChip": "আমার বেতনের সাথে মিল (₹{{amount}}+)",
+    "salaryMatchBadge": "বেতনের সাথে মিল"
   },
   "categories": {
     "title": "সব কাজের বিভাগ",

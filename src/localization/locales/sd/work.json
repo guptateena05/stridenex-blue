@@ -5,7 +5,11 @@
     "offers": "سڌيون آڇون",
     "current": "هلندڙ ڪم",
     "history": "ڪم جي تاريخ",
-    "upcoming": "ايندڙ"
+    "upcoming": "ايندڙ",
+    "offersAndInvites": "آفرون ۽ دعوتون",
+    "activeWork": "چونڊيل / جاري ڪم",
+    "directRequests": "سڌيون درخواستون",
+    "jobOffers": "نوڪري آفرون"
   },
   "offers": {
     "emptyTitle": "اڃا ڪابه سڌي آڇ ناهي",
@@ -49,5 +53,9 @@
   "history": {
     "emptyTitle": "اڃا ڪو مڪمل ڪم رڪارڊ ناهي",
     "emptySubtitle": "مڪمل ڪيل ڪم هتي محفوظ رهندا."
+  },
+  "jobOffers": {
+    "emptyTitle": "اڃا تائين ڪا به نوڪري آفر ناهي",
+    "emptySubtitle": "جڏهن ڪو ملازم ڏيندڙ توهان کي چونڊي آفر موڪليندو، ته اها هتي نظر ايندي."
   }
 }

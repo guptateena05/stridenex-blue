@@ -29,7 +29,9 @@
     "workTypeFullTime": "পূৰ্ণকালীন",
     "workTypeContract": "চুক্তিভিত্তিক",
     "workTypeDailyWage": "দৈনিক মজুৰি",
-    "withinKm": "{{km}} কিমিৰ ভিতৰত"
+    "withinKm": "{{km}} কিমিৰ ভিতৰত",
+    "matchMyPayChip": "মোৰ দৰমহাৰ সৈতে মিল (₹{{amount}}+)",
+    "salaryMatchBadge": "দৰমহাৰ মিল"
   },
   "categories": {
     "title": "সকলো কামৰ শ্ৰেণী",

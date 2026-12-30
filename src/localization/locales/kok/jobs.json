@@ -29,7 +29,9 @@
     "workTypeFullTime": "पूर्ण वेळ",
     "workTypeContract": "करार",
     "workTypeDailyWage": "रोजंदारी",
-    "withinKm": "{{km}} किमी भितर"
+    "withinKm": "{{km}} किमी भितर",
+    "matchMyPayChip": "म्हज्या पगारा प्रमाण (₹{{amount}}+)",
+    "salaryMatchBadge": "पगारा प्रमाण"
   },
   "categories": {
     "title": "सगळे कामाचे वर्ग",

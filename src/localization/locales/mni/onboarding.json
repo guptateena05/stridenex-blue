@@ -58,5 +58,14 @@
   "errCityRequired": "অদোমগী সহর খনবীয়ু।",
   "errGpsRequired": "GPS মফম থীয়ু নত্রগা সহর খনবীয়ু।",
   "errInvalidTravel": "অরাপ্পা অসি ০ দগী হেনগদবনি।",
-  "gpsEmulatorHint": "ভর্চুএল GPS না তেস্ত লোকেসন উহনবা য়াই। অশেংবা GPS গী ফোনদা চাংয়েং তৌ নত্ত্রগা শহর খল্লু।"
+  "gpsEmulatorHint": "ভর্চুএল GPS না তেস্ত লোকেসন উহনবা য়াই। অশেংবা GPS গী ফোনদা চাংয়েং তৌ নত্ত্রগা শহর খল্লু।",
+  "highestQualificationLabel": "খ্বাইদগী ৱাংবা মহৈগী থাক",
+  "highestQualificationPh": "খ্বাইদগী ৱাংবা থাক খনবিয়ু...",
+  "specializationLabel": "স্পেসিএলাইজেসন / হীরম",
+  "specializationPh": "স্পেসিএলাইজেসন খনবিয়ু...",
+  "addCustomTradeBtn": "কষ্টম ত্ৰেদ হাপচিনবিয়ু",
+  "customTradePh": "কষ্টম ত্ৰেদকী মিং ইবিয়ু...",
+  "errQualificationRequired": "চানবিদুনা অদোমগী খ্বাইদগী ৱাংবা থাক খনবিয়ু।",
+  "errSpecializationRequired": "চানবিদুনা অদোমগী স্পেসিএলাইজেসন খনবিয়ু।",
+  "errCustomTradeEmpty": "চানবিদুনা কষ্টম ত্ৰেদকী মিং ইবিয়ু।"
 }

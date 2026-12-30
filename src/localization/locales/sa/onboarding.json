@@ -58,5 +58,14 @@
   "errCityRequired": "कृपया स्वकीयं नगरं चिनुत।",
   "errGpsRequired": "GPS स्थानम् अन्विष्यत अथवा नगरं चिनुत।",
   "errInvalidTravel": "यात्रादूरं शून्यात् अधिकं भवेत्।",
-  "gpsEmulatorHint": "आभासी GPS पूर्वनिर्धारितं स्थानं दर्शयेत्। सत्याय GPS दूरभाषयन्त्रे परीक्षतु वा नगरं चिनोतु।"
+  "gpsEmulatorHint": "आभासी GPS पूर्वनिर्धारितं स्थानं दर्शयेत्। सत्याय GPS दूरभाषयन्त्रे परीक्षतु वा नगरं चिनोतु।",
+  "highestQualificationLabel": "उच्चतम योग्यता",
+  "highestQualificationPh": "उच्चतम योग्यतां चिनुत...",
+  "specializationLabel": "विशेषज्ञता / शाखा",
+  "specializationPh": "विशेषज्ञतां चिनुत...",
+  "addCustomTradeBtn": "नूतनवृत्तिं योजयतु",
+  "customTradePh": "नूतनवृत्तेः नाम लिखतु...",
+  "errQualificationRequired": "कृपया स्वकीयाम् उच्चतमयोग्यतां चिनुत।",
+  "errSpecializationRequired": "कृपया स्वकीयां विशेषज्ञतां चिनुत।",
+  "errCustomTradeEmpty": "कृपया नूतनवृत्तेः नाम लिखतु।"
 }

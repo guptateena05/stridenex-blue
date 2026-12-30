@@ -5,7 +5,11 @@
     "offers": "सोझ ऑफर",
     "current": "चालू काज",
     "history": "काजक इतिहास",
-    "upcoming": "आगामी"
+    "upcoming": "आगामी",
+    "offersAndInvites": "ऑफर आ आमंत्रण",
+    "activeWork": "चयनित / सक्रिय काज",
+    "directRequests": "सीधा अनुरोध",
+    "jobOffers": "नौकरीक ऑफर"
   },
   "offers": {
     "emptyTitle": "एखन कोनो सोझ ऑफर नहि अछि",
@@ -49,5 +53,9 @@
   "history": {
     "emptyTitle": "एखन कोनो पूरा काजक इतिहास नहि अछि",
     "emptySubtitle": "पूरा कएल काज एतय दर्ज रहत।"
+  },
+  "jobOffers": {
+    "emptyTitle": "एखन धरि कोनो नौकरीक ऑफर नहि",
+    "emptySubtitle": "जखन नियोक्ता अहाँ केँ चुनि कए ऑफर पठाओत, तँ ओ एतय देखायत।"
   }
 }

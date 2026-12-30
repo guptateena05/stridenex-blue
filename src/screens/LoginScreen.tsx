@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { CircleCheck, Eye, EyeOff } from 'lucide-react-native';
 import Logo from '@/assets/images/Logo.png';
 import { AuthStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
@@ -24,7 +24,11 @@ import { borderRadius, colors, spacing, typography } from '@/theme';
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
-  const { loginWithPassword } = useApp();
+  const {
+    loginWithPassword,
+    postOnboardingLoginNotice,
+    clearPostOnboardingLoginNotice,
+  } = useApp();
   const { t } = useTranslation(['auth', 'common']);
 
   const [usr, setUsr] = useState('');
@@ -44,6 +48,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       return;
     }
 
+    clearPostOnboardingLoginNotice();
     setLoading(true);
     try {
       await loginWithPassword(usr.trim(), password);
@@ -86,6 +91,15 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           </View>
 
           <View style={styles.formCard}>
+            {postOnboardingLoginNotice ? (
+              <View style={styles.successBanner}>
+                <CircleCheck size={17} color={colors.status.successText} />
+                <Text style={styles.successBannerText}>
+                  {t('auth:login.onboardingCompleteInfo')}
+                </Text>
+              </View>
+            ) : null}
+
             {errorMsg ? (
               <View style={styles.errorBanner}>
                 <Text style={styles.errorText}>{errorMsg}</Text>
@@ -253,6 +267,23 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.xl,
     padding: 10,
     marginBottom: 10,
+  },
+  successBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.status.successBg,
+    borderColor: colors.status.successBorder,
+    borderWidth: 1,
+    borderRadius: borderRadius.xl,
+    padding: 10,
+    marginBottom: 10,
+  },
+  successBannerText: {
+    flex: 1,
+    color: colors.status.successText,
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
   },
   errorText: {
     color: colors.status.dangerText,

@@ -29,7 +29,9 @@
     "workTypeFullTime": "पूर्णवेळ",
     "workTypeContract": "करारावर आधारित",
     "workTypeDailyWage": "रोजंदारी",
-    "withinKm": "{{km}} किमीच्या आत"
+    "withinKm": "{{km}} किमीच्या आत",
+    "matchMyPayChip": "माझ्या पगाराशी जुळणारे (₹{{amount}}+)",
+    "salaryMatchBadge": "पगाराशी जुळणारे"
   },
   "categories": {
     "title": "सर्व कामाच्या श्रेण्या",

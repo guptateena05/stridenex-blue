@@ -29,7 +29,9 @@
     "workTypeFullTime": "مکمل وقت",
     "workTypeContract": "معاہدٕ",
     "workTypeDailyWage": "روزانہ مزدوری",
-    "withinKm": "{{km}} کلومیٹر اندر"
+    "withinKm": "{{km}} کلومیٹر اندر",
+    "matchMyPayChip": "میٲنؠ تنخواہ مطابق (₹{{amount}}+)",
+    "salaryMatchBadge": "تنخواہ مطابق"
   },
   "categories": {
     "title": "سٲری کٲم شعبہٕ",

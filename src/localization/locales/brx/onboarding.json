@@ -58,5 +58,14 @@
   "errCityRequired": "नोंथांनि नोगोर सायख।",
   "errGpsRequired": "GPS जायगा नागिर एबा नोगोर सायख।",
   "errInvalidTravel": "दावबायनाय गोजानआ ० निफ्राय बांसिन जानांगौ।",
-  "gpsEmulatorHint": "भारसुवेल GPS आ दिफल्त जायगा दिन्थिखोबाय। थार GPS नि थाखाय फनाव नाय एबा नोगोर सायख।"
+  "gpsEmulatorHint": "भारसुवेल GPS आ दिफल्त जायगा दिन्थिखोबाय। थार GPS नि थाखाय फनाव नाय एबा नोगोर सायख।",
+  "highestQualificationLabel": "बयनिख्रुइ गोजौ रोंगौथि",
+  "highestQualificationPh": "गोजौ रोंगौथि सायख'...",
+  "specializationLabel": "थुनलाइ / बाहागो",
+  "specializationPh": "बाहागो सायख'...",
+  "addCustomTradeBtn": "गोदान खामानि दाजाब",
+  "customTradePh": "खामानिनि मुं लिर...",
+  "errQualificationRequired": "अननानै नोंथांनि गोजौ रोंगौथिखौ सायख'।",
+  "errSpecializationRequired": "अननानै नोंथांनि बाहागोखौ सायख'।",
+  "errCustomTradeEmpty": "अननानै खामानिनि मुं लिर।"
 }

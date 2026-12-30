@@ -29,7 +29,9 @@
     "workTypeFullTime": "முழு நேரம்",
     "workTypeContract": "ஒப்பந்தம்",
     "workTypeDailyWage": "தினக்கூலி",
-    "withinKm": "{{km}} கிமீக்குள்"
+    "withinKm": "{{km}} கிமீக்குள்",
+    "matchMyPayChip": "என் சம்பளத்திற்கு பொருந்தும் (₹{{amount}}+)",
+    "salaryMatchBadge": "சம்பளப் பொருத்தம்"
   },
   "categories": {
     "title": "அனைத்து வேலை பிரிவுகள்",

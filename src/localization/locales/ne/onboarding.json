@@ -58,5 +58,14 @@
   "errCityRequired": "कृपया सहर छान्नुहोस्।",
   "errGpsRequired": "GPS स्थान पत्ता लगाउनुहोस् वा सहर छान्नुहोस्।",
   "errInvalidTravel": "यात्रा दूरी ० भन्दा बढी हुनुपर्छ।",
-  "gpsEmulatorHint": "भर्चुअल GPS ले पूर्वनिर्धारित परीक्षण स्थान देखाउन सक्छ। वास्तविक GPS का लागि फोनमा जाँच गर्नुहोस् वा सहर छान्नुहोस्।"
+  "gpsEmulatorHint": "भर्चुअल GPS ले पूर्वनिर्धारित परीक्षण स्थान देखाउन सक्छ। वास्तविक GPS का लागि फोनमा जाँच गर्नुहोस् वा सहर छान्नुहोस्।",
+  "highestQualificationLabel": "उच्चतम शैक्षिक योग्यता",
+  "highestQualificationPh": "उच्चतम योग्यता छान्नुहोस्...",
+  "specializationLabel": "विशेषज्ञता / संकाय",
+  "specializationPh": "विशेषज्ञता छान्नुहोस्...",
+  "addCustomTradeBtn": "कस्टम ट्रेड थप्नुहोस्",
+  "customTradePh": "कस्टम ट्रेडको नाम लेख्नुहोस्...",
+  "errQualificationRequired": "कृपया आफ्नो उच्चतम योग्यता छान्नुहोस्।",
+  "errSpecializationRequired": "कृपया आफ्नो विशेषज्ञता छान्नुहोस्।",
+  "errCustomTradeEmpty": "कृपया कस्टम ट्रेडको नाम लेख्नुहोस्।"
 }

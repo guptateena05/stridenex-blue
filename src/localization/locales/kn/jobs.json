@@ -29,7 +29,9 @@
     "workTypeFullTime": "ಪೂರ್ಣ ಸಮಯ",
     "workTypeContract": "ಒಪ್ಪಂದ",
     "workTypeDailyWage": "ದಿನಗೂಲಿ",
-    "withinKm": "{{km}} ಕಿ.ಮೀ ಒಳಗೆ"
+    "withinKm": "{{km}} ಕಿ.ಮೀ ಒಳಗೆ",
+    "matchMyPayChip": "ನನ್ನ ವೇತನಕ್ಕೆ ಹೊಂದುವಂತಹದ್ದು (₹{{amount}}+)",
+    "salaryMatchBadge": "ವೇತನ ಹೊಂದುತ್ತದೆ"
   },
   "categories": {
     "title": "ಎಲ್ಲಾ ಕೆಲಸದ ವಿಭಾಗಗಳು",

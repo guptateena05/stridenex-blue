@@ -58,5 +58,14 @@
   "errCityRequired": "Please select your city.",
   "errGpsRequired": "Please detect your GPS location or switch to Manual City.",
   "errInvalidTravel": "Max travel distance must be greater than 0.",
-  "gpsEmulatorHint": "Virtual GPS may use a default test location. Test on a physical phone or update your city manually."
+  "gpsEmulatorHint": "Virtual GPS may use a default test location. Test on a physical phone or update your city manually.",
+  "highestQualificationLabel": "Highest Qualification",
+  "highestQualificationPh": "Select highest qualification...",
+  "specializationLabel": "Specialization / Stream",
+  "specializationPh": "Select specialization...",
+  "addCustomTradeBtn": "Add Custom Trade",
+  "customTradePh": "Enter custom trade name...",
+  "errQualificationRequired": "Please select your highest qualification.",
+  "errSpecializationRequired": "Please select your specialization.",
+  "errCustomTradeEmpty": "Please enter a custom trade name."
 }

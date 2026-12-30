@@ -58,5 +58,14 @@
   "errCityRequired": "پنُن شَہَر ژٲرِو۔",
   "errGpsRequired": "GPS جاے ژھانٛڈِو یا شَہَر ژٲرِو۔",
   "errInvalidTravel": "سفر دوری گژھہِ ۰ کھۄتہٕ زیادٕ آسٕنؠ۔",
-  "gpsEmulatorHint": "ورچوئل GPS ہیکہ ڈیفالٹ جاے ہاوِتھ۔ اصلی GPS باپت فون پیٹھ جانچ کٔرو یا شہر دستی طور ژارو۔"
+  "gpsEmulatorHint": "ورچوئل GPS ہیکہ ڈیفالٹ جاے ہاوِتھ۔ اصلی GPS باپت فون پیٹھ جانچ کٔرو یا شہر دستی طور ژارو۔",
+  "highestQualificationLabel": "اعلیٰ تعلیمی قابلیت",
+  "highestQualificationPh": "اعلیٰ قابلیت ژأریو...",
+  "specializationLabel": "خصوصیت / شعبہ",
+  "specializationPh": "خصوصیت ژأریو...",
+  "addCustomTradeBtn": "کسٹم ٹریڈ جمع کریو",
+  "customTradePh": "کسٹم ٹریڈُک ناو لکھیو...",
+  "errQualificationRequired": "مہربأنی کٔرتھ ژأریو پنٕنؠ اعلیٰ قابلیت۔",
+  "errSpecializationRequired": "مہربأنی کٔرتھ ژأریو پنٕنؠ خصوصیت۔",
+  "errCustomTradeEmpty": "مہربأنی کٔرتھ لکھیو کسٹم ٹریڈُک ناو۔"
 }

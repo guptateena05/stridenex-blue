@@ -29,7 +29,9 @@
     "workTypeFullTime": "ᱯᱩᱨᱟᱹ ᱚᱠᱛᱚ",
     "workTypeContract": "ᱴᱷᱤᱠᱟᱹ",
     "workTypeDailyWage": "ᱫᱤᱱᱟᱹᱢ ᱠᱩᱲᱟᱹᱭ",
-    "withinKm": "{{km}} ᱠᱤᱢᱤ ᱵᱷᱤᱛᱨᱤ ᱨᱮ"
+    "withinKm": "{{km}} ᱠᱤᱢᱤ ᱵᱷᱤᱛᱨᱤ ᱨᱮ",
+    "matchMyPayChip": "ᱤᱧᱟᱜ ᱠᱩᱲᱟᱹᱭ ᱥᱟᱶ ᱢᱤᱞᱟᱹᱣ (₹{{amount}}+)",
+    "salaryMatchBadge": "ᱠᱩᱲᱟᱹᱭ ᱢᱤᱞᱟᱹᱣ"
   },
   "categories": {
     "title": "ᱡᱚᱛᱚ ᱠᱟᱹᱢᱤ ᱦᱟᱹᱴᱤᱧ",
