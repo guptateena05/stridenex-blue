@@ -67,5 +67,9 @@
   "customTradePh": "কাস্টম ট্রেডের নাম লিখুন...",
   "errQualificationRequired": "অনুগ্রহ করে আপনার সর্বোচ্চ যোগ্যতা নির্বাচন করুন।",
   "errSpecializationRequired": "অনুগ্রহ করে আপনার বিশেষজ্ঞতা নির্বাচন করুন।",
-  "errCustomTradeEmpty": "অনুগ্রহ করে কাস্টম ট্রেডের নাম লিখুন।"
+  "errCustomTradeEmpty": "অনুগ্রহ করে কাস্টম ট্রেডের নাম লিখুন।",
+  "customPayBtn": "কাস্টম",
+  "kmOption": "{{km}} কিমি",
+  "customOption": "কাস্টম (দূরত্ব লিখুন)",
+  "customMaxKmPh": "সর্বোচ্চ দূরত্ব কিমিতে লিখুন (যেমন: 35)"
 }

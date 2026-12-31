@@ -67,5 +67,9 @@
   "customTradePh": "Enter custom trade name...",
   "errQualificationRequired": "Please select your highest qualification.",
   "errSpecializationRequired": "Please select your specialization.",
-  "errCustomTradeEmpty": "Please enter a custom trade name."
+  "errCustomTradeEmpty": "Please enter a custom trade name.",
+  "customPayBtn": "Custom",
+  "kmOption": "{{km}} km",
+  "customOption": "Custom (Enter distance)",
+  "customMaxKmPh": "Enter max distance in km (e.g. 35)"
 }

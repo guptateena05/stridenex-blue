@@ -67,5 +67,9 @@
   "customTradePh": "કસ્ટમ ટ્રેડનું નામ લખો...",
   "errQualificationRequired": "કૃપા કરીને તમારી ઉચ્ચતમ લાયકાત પસંદ કરો.",
   "errSpecializationRequired": "કૃપા કરીને તમારી વિશેષતા પસંદ કરો.",
-  "errCustomTradeEmpty": "કૃપા કરીને કસ્ટમ ટ્રેડનું નામ દાખલ કરો."
+  "errCustomTradeEmpty": "કૃપા કરીને કસ્ટમ ટ્રેડનું નામ દાખલ કરો.",
+  "customPayBtn": "કસ્ટમ",
+  "kmOption": "{{km}} કિમી",
+  "customOption": "કસ્ટમ (અંતર લખો)",
+  "customMaxKmPh": "મહત્તમ અંતર કિમીમાં લખો (દા.ત. 35)"
 }

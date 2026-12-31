@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   CircleCheck,
   GraduationCap,
+  IndianRupee,
   MapPin,
   Navigation,
   Plus,
@@ -36,6 +37,9 @@ import { SearchableDropdown } from '@/components/SearchableDropdown';
 import { SkillsEditor } from '@/components/SkillsEditor';
 import { LocationMode, TradeCategoryOption, WorkerSkillRow } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
+
+const PRESET_EXPECTED_PAYS = ['10000', '15000', '20000', '25000', '30000'] as const;
+const PRESET_MAX_KMS = ['5', '10', '15', '25', '50', '100'] as const;
 
 export const OnboardingScreen: React.FC = () => {
   const {
@@ -82,6 +86,8 @@ export const OnboardingScreen: React.FC = () => {
   const [expectedPay, setExpectedPay] = useState(
     userProfile.expectedSalary > 0 ? String(userProfile.expectedSalary) : '',
   );
+  const [useCustomPay, setUseCustomPay] = useState(false);
+  const expectedPayInputRef = useRef<TextInput>(null);
   const [skills, setSkills] = useState<WorkerSkillRow[]>(
     userProfile.skills || [],
   );
@@ -103,6 +109,7 @@ export const OnboardingScreen: React.FC = () => {
   const [maxTravelKm, setMaxTravelKm] = useState(
     String(userProfile.maxTravelKm || 25),
   );
+  const [useCustomTravelKm, setUseCustomTravelKm] = useState(false);
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
 
@@ -671,38 +678,83 @@ export const OnboardingScreen: React.FC = () => {
                   style={styles.input}
                 />
 
-                <View style={styles.row2}>
-                  <View style={styles.col}>
-                    <Text style={styles.label}>
-                      {t('onboarding:experienceLabel')}
-                    </Text>
-                    <TextInput
-                      value={yearsExp}
-                      onChangeText={v => setYearsExp(v.replace(/\D/g, ''))}
-                      placeholder={t('onboarding:experiencePh')}
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="number-pad"
-                      multiline={false}
-                      numberOfLines={1}
-                      style={styles.input}
-                    />
-                  </View>
-                  <View style={styles.col}>
-                    <Text style={styles.label}>
-                      {t('onboarding:expectedSalaryLabel')}
-                    </Text>
-                    <TextInput
-                      value={expectedPay}
-                      onChangeText={v => setExpectedPay(v.replace(/\D/g, ''))}
-                      placeholder={t('onboarding:expectedSalaryPh')}
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="number-pad"
-                      multiline={false}
-                      numberOfLines={1}
-                      style={styles.input}
-                    />
-                  </View>
-                </View>
+                <Text style={styles.label}>
+                  {t('onboarding:experienceLabel')}
+                </Text>
+                <TextInput
+                  value={yearsExp}
+                  onChangeText={v => setYearsExp(v.replace(/\D/g, ''))}
+                  placeholder={t('onboarding:experiencePh')}
+                  placeholderTextColor={colors.text.muted}
+                  keyboardType="number-pad"
+                  multiline={false}
+                  numberOfLines={1}
+                  style={styles.input}
+                />
+
+                <Text style={styles.label}>
+                  {t('onboarding:expectedSalaryLabel')}
+                </Text>
+                <SearchableDropdown
+                  value={
+                    useCustomPay ||
+                    (expectedPay.trim() !== '' &&
+                      !PRESET_EXPECTED_PAYS.includes(
+                        expectedPay.trim() as (typeof PRESET_EXPECTED_PAYS)[number],
+                      ))
+                      ? '__custom__'
+                      : expectedPay.trim()
+                  }
+                  options={[
+                    ...PRESET_EXPECTED_PAYS.map(amt => ({
+                      value: amt,
+                      label: `₹${Number(amt).toLocaleString('en-IN')}`,
+                    })),
+                    {
+                      value: '__custom__',
+                      label: t('onboarding:customPayBtn'),
+                    },
+                  ]}
+                  onSelect={val => {
+                    if (val === '__custom__') {
+                      setUseCustomPay(true);
+                      if (
+                        PRESET_EXPECTED_PAYS.includes(
+                          expectedPay.trim() as (typeof PRESET_EXPECTED_PAYS)[number],
+                        )
+                      ) {
+                        setExpectedPay('');
+                      }
+                      setTimeout(() => expectedPayInputRef.current?.focus(), 60);
+                    } else {
+                      setUseCustomPay(false);
+                      setExpectedPay(val);
+                    }
+                  }}
+                  placeholder={t('onboarding:expectedSalaryPh')}
+                  searchPlaceholder={t('common:labels.searchPlaceholder')}
+                  modalTitle={t('onboarding:expectedSalaryLabel')}
+                  leftIcon={
+                    <IndianRupee size={16} color={colors.primary.DEFAULT} />
+                  }
+                />
+                {useCustomPay ||
+                (expectedPay.trim() !== '' &&
+                  !PRESET_EXPECTED_PAYS.includes(
+                    expectedPay.trim() as (typeof PRESET_EXPECTED_PAYS)[number],
+                  )) ? (
+                  <TextInput
+                    ref={expectedPayInputRef}
+                    value={expectedPay}
+                    onChangeText={v => setExpectedPay(v.replace(/\D/g, ''))}
+                    placeholder={t('onboarding:expectedSalaryPh')}
+                    placeholderTextColor={colors.text.muted}
+                    keyboardType="number-pad"
+                    multiline={false}
+                    numberOfLines={1}
+                    style={[styles.input, styles.customFieldInput]}
+                  />
+                ) : null}
 
                 <SkillsEditor
                   label={t('onboarding:skillsLabel')}
@@ -909,14 +961,64 @@ export const OnboardingScreen: React.FC = () => {
                 />
 
                 <Text style={styles.label}>{t('onboarding:maxTravelLabel')}</Text>
-                <TextInput
-                  value={maxTravelKm}
-                  onChangeText={v => setMaxTravelKm(v.replace(/\D/g, ''))}
-                  keyboardType="number-pad"
-                  multiline={false}
-                  numberOfLines={1}
-                  style={styles.input}
+                <SearchableDropdown
+                  value={
+                    useCustomTravelKm ||
+                    (maxTravelKm.trim() !== '' &&
+                      !PRESET_MAX_KMS.includes(
+                        maxTravelKm.trim() as (typeof PRESET_MAX_KMS)[number],
+                      ))
+                      ? '__custom__'
+                      : maxTravelKm
+                  }
+                  options={[
+                    ...PRESET_MAX_KMS.map(km => ({
+                      value: km,
+                      label: t('onboarding:kmOption', { km }),
+                    })),
+                    {
+                      value: '__custom__',
+                      label: t('onboarding:customOption'),
+                    },
+                  ]}
+                  onSelect={val => {
+                    if (val === '__custom__') {
+                      setUseCustomTravelKm(true);
+                      if (
+                        PRESET_MAX_KMS.includes(
+                          maxTravelKm.trim() as (typeof PRESET_MAX_KMS)[number],
+                        )
+                      ) {
+                        setMaxTravelKm('');
+                      }
+                    } else {
+                      setUseCustomTravelKm(false);
+                      setMaxTravelKm(val);
+                    }
+                  }}
+                  placeholder={t('onboarding:maxTravelPh')}
+                  searchPlaceholder={t('common:labels.searchPlaceholder')}
+                  modalTitle={t('onboarding:maxTravelLabel')}
+                  leftIcon={
+                    <Navigation size={16} color={colors.primary.DEFAULT} />
+                  }
                 />
+                {useCustomTravelKm ||
+                (maxTravelKm.trim() !== '' &&
+                  !PRESET_MAX_KMS.includes(
+                    maxTravelKm.trim() as (typeof PRESET_MAX_KMS)[number],
+                  )) ? (
+                  <TextInput
+                    value={maxTravelKm}
+                    onChangeText={v => setMaxTravelKm(v.replace(/\D/g, ''))}
+                    placeholder={t('onboarding:customMaxKmPh')}
+                    placeholderTextColor={colors.text.muted}
+                    keyboardType="number-pad"
+                    multiline={false}
+                    numberOfLines={1}
+                    style={[styles.input, styles.customFieldInput]}
+                  />
+                ) : null}
 
                 <TouchableOpacity
                   onPress={handleSaveLocation}
@@ -1054,6 +1156,9 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
     fontSize: typography.fontSize.sm + 1,
     color: colors.text.primary,
+  },
+  customFieldInput: {
+    marginTop: 8,
   },
   row2: {
     flexDirection: 'row',

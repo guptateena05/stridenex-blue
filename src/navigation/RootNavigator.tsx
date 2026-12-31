@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -162,6 +162,15 @@ const MainTabNavigator: React.FC = () => {
   );
 };
 
+const RegisterLanguageStep: React.FC<
+  NativeStackScreenProps<AuthStackParamList, 'RegisterLanguage'>
+> = ({ navigation }) => (
+  <LanguageSelectScreen
+    onBack={() => navigation.goBack()}
+    onContinue={() => navigation.navigate('Register')}
+  />
+);
+
 const RootNavigator: React.FC = () => {
   const {
     hydrated,
@@ -191,6 +200,10 @@ const RootNavigator: React.FC = () => {
           screenOptions={{ headerShown: false }}
         >
           <AuthStack.Screen name="Login" component={LoginScreen} />
+          <AuthStack.Screen
+            name="RegisterLanguage"
+            component={RegisterLanguageStep}
+          />
           <AuthStack.Screen name="Register" component={RegisterScreen} />
           <AuthStack.Screen
             name="ForgotPassword"

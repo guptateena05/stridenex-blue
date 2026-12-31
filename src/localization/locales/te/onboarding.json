@@ -67,5 +67,9 @@
   "customTradePh": "కస్టమ్ ట్రేడ్ పేరు నమోదు చేయండి...",
   "errQualificationRequired": "దయచేసి మీ అత్యధిక విద్యార్హతను ఎంచుకోండి.",
   "errSpecializationRequired": "దయచేసి మీ ప్రత్యేకతను ఎంచుకోండి.",
-  "errCustomTradeEmpty": "దయచేసి కస్టమ్ ట్రేడ్ పేరును నమోదు చేయండి."
+  "errCustomTradeEmpty": "దయచేసి కస్టమ్ ట్రేడ్ పేరును నమోదు చేయండి.",
+  "customPayBtn": "ఇతర మొత్తం",
+  "kmOption": "{{km}} కి.మీ",
+  "customOption": "కస్టమ్ (దూరం నమోదు చేయండి)",
+  "customMaxKmPh": "గరిష్ట దూరం కి.మీ.లో నమోదు చేయండి (ఉదా. 35)"
 }

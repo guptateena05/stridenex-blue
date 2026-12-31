@@ -67,5 +67,9 @@
   "customTradePh": "ಕಸ್ಟಮ್ ವೃತ್ತಿಯ ಹೆಸರು ನಮೂದಿಸಿ...",
   "errQualificationRequired": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಅತ್ಯುನ್ನತ ವಿದ್ಯಾರ್ಹತೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "errSpecializationRequired": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ವಿಶೇಷತೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
-  "errCustomTradeEmpty": "ದಯವಿಟ್ಟು ಕಸ್ಟಮ್ ವೃತ್ತಿಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ."
+  "errCustomTradeEmpty": "ದಯವಿಟ್ಟು ಕಸ್ಟಮ್ ವೃತ್ತಿಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.",
+  "customPayBtn": "ಇತರ ಮೊತ್ತ",
+  "kmOption": "{{km}} ಕಿ.ಮೀ",
+  "customOption": "ಕಸ್ಟಮ್ (ದೂರ ನಮೂದಿಸಿ)",
+  "customMaxKmPh": "ಗರಿಷ್ಠ ದೂರವನ್ನು ಕಿ.ಮೀ.ನಲ್ಲಿ ನಮೂದಿಸಿ (ಉದಾ. 35)"
 }

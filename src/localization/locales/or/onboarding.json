@@ -67,5 +67,9 @@
   "customTradePh": "କଷ୍ଟମ୍ ଟ୍ରେଡ୍ ନାମ ଲେଖନ୍ତୁ...",
   "errQualificationRequired": "ଦୟାକରି ଆପଣଙ୍କ ସର୍ବୋଚ୍ଚ ଯୋଗ୍ୟତା ବାଛନ୍ତୁ।",
   "errSpecializationRequired": "ଦୟାକରି ଆପଣଙ୍କ ବିଶେଷଜ୍ଞତା ବାଛନ୍ତୁ।",
-  "errCustomTradeEmpty": "ଦୟାକରି କଷ୍ଟମ୍ ଟ୍ରେଡ୍ ନାମ ଲେଖନ୍ତୁ।"
+  "errCustomTradeEmpty": "ଦୟାକରି କଷ୍ଟମ୍ ଟ୍ରେଡ୍ ନାମ ଲେଖନ୍ତୁ।",
+  "customPayBtn": "କଷ୍ଟମ୍",
+  "kmOption": "{{km}} କିମି",
+  "customOption": "କଷ୍ଟମ୍ (ଦୂରତା ଲେଖନ୍ତୁ)",
+  "customMaxKmPh": "ସର୍ବାଧିକ ଦୂରତା କିମିରେ ଲେଖନ୍ତୁ (ଯେପରି 35)"
 }

@@ -67,5 +67,9 @@
   "customTradePh": "اپنے پیشے کا نام لکھیں...",
   "errQualificationRequired": "براہ کرم اپنی اعلیٰ ترین قابلیت منتخب کریں۔",
   "errSpecializationRequired": "براہ کرم اپنا تخصص منتخب کریں۔",
-  "errCustomTradeEmpty": "براہ کرم پیشے کا نام درج کریں۔"
+  "errCustomTradeEmpty": "براہ کرم پیشے کا نام درج کریں۔",
+  "customPayBtn": "دیگر رقم",
+  "kmOption": "{{km}} کلومیٹر",
+  "customOption": "کسٹم (فاصلہ لکھیں)",
+  "customMaxKmPh": "زیادہ سے زیادہ فاصلہ کلومیٹر میں لکھیں (مثلاً 35)"
 }

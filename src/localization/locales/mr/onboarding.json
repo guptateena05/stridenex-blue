@@ -67,5 +67,9 @@
   "customTradePh": "कस्टम ट्रेडचे नाव टाका...",
   "errQualificationRequired": "कृपया तुमची सर्वोच्च पात्रता निवडा.",
   "errSpecializationRequired": "कृपया तुमचे विशेषीकरण निवडा.",
-  "errCustomTradeEmpty": "कृपया कस्टम ट्रेडचे नाव प्रविष्ट करा."
+  "errCustomTradeEmpty": "कृपया कस्टम ट्रेडचे नाव प्रविष्ट करा.",
+  "customPayBtn": "इतर रक्कम",
+  "kmOption": "{{km}} किमी",
+  "customOption": "कस्टम (अंतर लिहा)",
+  "customMaxKmPh": "कमाल अंतर किमी मध्ये लिहा (उदा. 35)"
 }

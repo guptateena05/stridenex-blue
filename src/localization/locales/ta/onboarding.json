@@ -67,5 +67,9 @@
   "customTradePh": "தொழில் பெயரை உள்ளிடவும்...",
   "errQualificationRequired": "உங்கள் உயர் கல்வித் தகுதியைத் தேர்ந்தெடுக்கவும்.",
   "errSpecializationRequired": "உங்கள் சிறப்புப் பிரிவைத் தேர்ந்தெடுக்கவும்.",
-  "errCustomTradeEmpty": "தனிப்பயன் தொழில் பெயரை உள்ளிடவும்."
+  "errCustomTradeEmpty": "தனிப்பயன் தொழில் பெயரை உள்ளிடவும்.",
+  "customPayBtn": "பிற தொகை",
+  "kmOption": "{{km}} கி.மீ",
+  "customOption": "தனிப்பயன் (தூரத்தை உள்ளிடவும்)",
+  "customMaxKmPh": "அதிகபட்ச தூரத்தை கி.மீ. இல் உள்ளிடவும் (எ.கா. 35)"
 }

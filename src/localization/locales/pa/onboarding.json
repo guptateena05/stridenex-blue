@@ -67,5 +67,9 @@
   "customTradePh": "ਕਸਟਮ ਟ੍ਰੇਡ ਦਾ ਨਾਮ ਲਿਖੋ...",
   "errQualificationRequired": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਉੱਚਤਮ ਯੋਗਤਾ ਚੁਣੋ।",
   "errSpecializationRequired": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਵਿਸ਼ੇਸ਼ਤਾ ਚੁਣੋ।",
-  "errCustomTradeEmpty": "ਕਿਰਪਾ ਕਰਕੇ ਕਸਟਮ ਟ੍ਰੇਡ ਦਾ ਨਾਮ ਦਰਜ ਕਰੋ।"
+  "errCustomTradeEmpty": "ਕਿਰਪਾ ਕਰਕੇ ਕਸਟਮ ਟ੍ਰੇਡ ਦਾ ਨਾਮ ਦਰਜ ਕਰੋ।",
+  "customPayBtn": "ਹੋਰ ਰਕਮ",
+  "kmOption": "{{km}} ਕਿਮੀ",
+  "customOption": "ਕਸਟਮ (ਦੂਰੀ ਲਿਖੋ)",
+  "customMaxKmPh": "ਵੱਧ ਤੋਂ ਵੱਧ ਦੂਰੀ ਕਿਮੀ ਵਿੱਚ ਲਿਖੋ (ਜਿਵੇਂ 35)"
 }

@@ -67,5 +67,9 @@
   "customTradePh": "कस्टम ट्रेड दा नां लिखो...",
   "errQualificationRequired": "कृपया अपनी उच्चतम योग्यता चुनो।",
   "errSpecializationRequired": "कृपया अपनी विशेषज्ञता चुनो।",
-  "errCustomTradeEmpty": "कृपया कस्टम ट्रेड दा नां दर्ज करो।"
+  "errCustomTradeEmpty": "कृपया कस्टम ट्रेड दा नां दर्ज करो।",
+  "customPayBtn": "कस्टम",
+  "kmOption": "{{km}} किमी",
+  "customOption": "कस्टम (दूरी लिखो)",
+  "customMaxKmPh": "हद तगर दूरी किमी च लिखो (जिआं 35)"
 }

@@ -67,5 +67,9 @@
   "customTradePh": "कस्टम ट्रेडाचें नांव घालात...",
   "errQualificationRequired": "उपकार करून तुमची उच्चतम पात्रता निवडात.",
   "errSpecializationRequired": "उपकार करून तुमची विशेशज्ञता निवडात.",
-  "errCustomTradeEmpty": "उपकार करून कस्टम ट्रेडाचें नांव घालात."
+  "errCustomTradeEmpty": "उपकार करून कस्टम ट्रेडाचें नांव घालात.",
+  "customPayBtn": "हेर रक्कम",
+  "kmOption": "{{km}} किमी",
+  "customOption": "कस्टम (अंतर बरयात)",
+  "customMaxKmPh": "कमाल अंतर किमींत बरयात (देखीक 35)"
 }

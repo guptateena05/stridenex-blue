@@ -67,5 +67,9 @@
   "customTradePh": "नूतनवृत्तेः नाम लिखतु...",
   "errQualificationRequired": "कृपया स्वकीयाम् उच्चतमयोग्यतां चिनुत।",
   "errSpecializationRequired": "कृपया स्वकीयां विशेषज्ञतां चिनुत।",
-  "errCustomTradeEmpty": "कृपया नूतनवृत्तेः नाम लिखतु।"
+  "errCustomTradeEmpty": "कृपया नूतनवृत्तेः नाम लिखतु।",
+  "customPayBtn": "अन्यराशिः",
+  "kmOption": "{{km}} कि.मी.",
+  "customOption": "स्वनिर्मितम् (दूरं लिखतु)",
+  "customMaxKmPh": "अधिकतमं दूरं कि.मी. मध्ये लिखतु (यथा 35)"
 }

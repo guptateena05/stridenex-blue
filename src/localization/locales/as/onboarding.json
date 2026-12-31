@@ -67,5 +67,9 @@
   "customTradePh": "কাষ্টম ট্ৰেডৰ নাম লিখক...",
   "errQualificationRequired": "অনুগ্ৰহ কৰি আপোনাৰ সৰ্বোচ্চ অৰ্হতা বাছক।",
   "errSpecializationRequired": "অনুগ্ৰহ কৰি আপোনাৰ বিশেষজ্ঞতা বাছক।",
-  "errCustomTradeEmpty": "অনুগ্ৰহ কৰি কাষ্টম ট্ৰেডৰ নাম লিখক।"
+  "errCustomTradeEmpty": "অনুগ্ৰহ কৰি কাষ্টম ট্ৰেডৰ নাম লিখক।",
+  "customPayBtn": "কাষ্টম",
+  "kmOption": "{{km}} কিমি",
+  "customOption": "কাষ্টম (দূৰত্ব লিখক)",
+  "customMaxKmPh": "সৰ্বাধিক দূৰত্ব কিমিত লিখক (যেনে 35)"
 }

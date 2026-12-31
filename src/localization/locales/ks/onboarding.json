@@ -67,5 +67,9 @@
   "customTradePh": "کسٹم ٹریڈُک ناو لکھیو...",
   "errQualificationRequired": "مہربأنی کٔرتھ ژأریو پنٕنؠ اعلیٰ قابلیت۔",
   "errSpecializationRequired": "مہربأنی کٔرتھ ژأریو پنٕنؠ خصوصیت۔",
-  "errCustomTradeEmpty": "مہربأنی کٔرتھ لکھیو کسٹم ٹریڈُک ناو۔"
+  "errCustomTradeEmpty": "مہربأنی کٔرتھ لکھیو کسٹم ٹریڈُک ناو۔",
+  "customPayBtn": "کسٹم",
+  "kmOption": "{{km}} کلومیٹر",
+  "customOption": "کسٹم (فٲصلہٕ لکھیو)",
+  "customMaxKmPh": "زیادہ کھۄتہٕ زیادہ فٲصلہٕ کلومیٹرس منز لکھیو (مثلاً 35)"
 }

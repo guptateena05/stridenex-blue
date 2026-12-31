@@ -67,5 +67,9 @@
   "customTradePh": "ڪم جو نالو لکو...",
   "errQualificationRequired": "مهرباني ڪري پنهنجي اعليٰ قابليت چونڊيو.",
   "errSpecializationRequired": "مهرباني ڪري پنهنجي خاصيت چونڊيو.",
-  "errCustomTradeEmpty": "مهرباني ڪري ڪم جو نالو داخل ڪريو."
+  "errCustomTradeEmpty": "مهرباني ڪري ڪم جو نالو داخل ڪريو.",
+  "customPayBtn": "ڪسٽم",
+  "kmOption": "{{km}} ڪلوميٽر",
+  "customOption": "ڪسٽم (فاصلو لکو)",
+  "customMaxKmPh": "وڌ ۾ وڌ فاصلو ڪلوميٽر ۾ لکو (مثال طور 35)"
 }

@@ -67,5 +67,9 @@
   "customTradePh": "ᱠᱟᱹᱢᱤ ᱨᱮᱱᱟᱜ ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ...",
   "errQualificationRequired": "ᱟᱢᱟᱜ ᱪᱮᱛᱟᱱ ᱥᱮᱪᱮᱫ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾",
   "errSpecializationRequired": "ᱟᱢᱟᱜ ᱵᱤᱥᱮᱥ ᱦᱟᱹᱴᱤᱧ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾",
-  "errCustomTradeEmpty": "ᱠᱟᱹᱢᱤ ᱨᱮᱱᱟᱜ ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ᱾"
+  "errCustomTradeEmpty": "ᱠᱟᱹᱢᱤ ᱨᱮᱱᱟᱜ ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ᱾",
+  "customPayBtn": "ᱮᱴᱟᱜ ᱴᱟᱠᱟ",
+  "kmOption": "{{km}} ᱠᱤ.ᱢᱤ.",
+  "customOption": "ᱠᱟᱥᱴᱚᱢ (ᱥᱟᱺᱜᱤᱧ ᱚᱞ ᱢᱮ)",
+  "customMaxKmPh": "ᱡᱟᱹᱥᱛᱤ ᱥᱟᱺᱜᱤᱧ ᱠᱤ.ᱢᱤ. ᱛᱮ ᱚᱞ ᱢᱮ (ᱡᱮᱞᱮᱠᱟ 35)"
 }

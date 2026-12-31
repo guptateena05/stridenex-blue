@@ -67,5 +67,9 @@
   "customTradePh": "കസ്റ്റം ട്രേഡിന്റെ പേര് നൽകുക...",
   "errQualificationRequired": "ദയവായി നിങ്ങളുടെ ഉയർന്ന യോഗ്യത തിരഞ്ഞെടുക്കുക.",
   "errSpecializationRequired": "ദയവായി നിങ്ങളുടെ സ്പെഷ്യലൈസേഷൻ തിരഞ്ഞെടുക്കുക.",
-  "errCustomTradeEmpty": "ദയവായി കസ്റ്റം ട്രേഡിന്റെ പേര് നൽകുക."
+  "errCustomTradeEmpty": "ദയവായി കസ്റ്റം ട്രേഡിന്റെ പേര് നൽകുക.",
+  "customPayBtn": "മറ്റൊരു തുക",
+  "kmOption": "{{km}} കി.മീ",
+  "customOption": "കസ്റ്റം (ദൂരം നൽകുക)",
+  "customMaxKmPh": "പരമാവധി ദൂരം കി.മീ.ൽ നൽകുക (ഉദാ. 35)"
 }

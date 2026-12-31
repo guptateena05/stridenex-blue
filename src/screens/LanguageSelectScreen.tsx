@@ -10,14 +10,22 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowRight, CircleCheck, Search, X } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, CircleCheck, Search, X } from 'lucide-react-native';
 import circularLogo from '@/assets/images/circularLogo.jpg';
 import Logo from '@/assets/images/Logo.png';
 import { useApp } from '@/context/AppContext';
 import { getLanguageOption, SUPPORTED_LANGUAGES } from '@/localization';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
-export const LanguageSelectScreen: React.FC = () => {
+interface LanguageSelectScreenProps {
+  onContinue?: () => void;
+  onBack?: () => void;
+}
+
+export const LanguageSelectScreen: React.FC<LanguageSelectScreenProps> = ({
+  onContinue,
+  onBack,
+}) => {
   const { language, setLanguage, confirmInitialLanguage } = useApp();
   const { t } = useTranslation(['settings', 'common']);
   const [searchQuery, setSearchQuery] = useState('');
@@ -42,6 +50,17 @@ export const LanguageSelectScreen: React.FC = () => {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {onBack ? (
+          <TouchableOpacity
+            onPress={onBack}
+            style={styles.backBtn}
+            hitSlop={10}
+            activeOpacity={0.8}
+          >
+            <ArrowLeft size={20} color={colors.text.primary} />
+          </TouchableOpacity>
+        ) : null}
+
         <View style={styles.topBrandRow}>
           <View style={styles.logoCircle}>
             <Image
@@ -143,7 +162,10 @@ export const LanguageSelectScreen: React.FC = () => {
         </View>
 
         <TouchableOpacity
-          onPress={() => confirmInitialLanguage(language)}
+          onPress={() => {
+            confirmInitialLanguage(language);
+            onContinue?.();
+          }}
           activeOpacity={0.88}
           style={styles.continueBtn}
         >
@@ -172,6 +194,18 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: spacing.md,
     paddingBottom: spacing.md,
+  },
+  backBtn: {
+    alignSelf: 'flex-start',
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
   },
   topBrandRow: {
     alignItems: 'center',

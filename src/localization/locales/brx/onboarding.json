@@ -67,5 +67,9 @@
   "customTradePh": "खामानिनि मुं लिर...",
   "errQualificationRequired": "अननानै नोंथांनि गोजौ रोंगौथिखौ सायख'।",
   "errSpecializationRequired": "अननानै नोंथांनि बाहागोखौ सायख'।",
-  "errCustomTradeEmpty": "अननानै खामानिनि मुं लिर।"
+  "errCustomTradeEmpty": "अननानै खामानिनि मुं लिर।",
+  "customPayBtn": "गुबुन रां",
+  "kmOption": "{{km}} किमि",
+  "customOption": "कास्टम (जानथाय लिर)",
+  "customMaxKmPh": "बयनिख्रुइ बांसिन जानथाय किमिआव लिर (जेरै 35)"
 }

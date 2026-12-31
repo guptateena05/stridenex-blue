@@ -67,5 +67,9 @@
   "customTradePh": "কষ্টম ত্ৰেদকী মিং ইবিয়ু...",
   "errQualificationRequired": "চানবিদুনা অদোমগী খ্বাইদগী ৱাংবা থাক খনবিয়ু।",
   "errSpecializationRequired": "চানবিদুনা অদোমগী স্পেসিএলাইজেসন খনবিয়ু।",
-  "errCustomTradeEmpty": "চানবিদুনা কষ্টম ত্ৰেদকী মিং ইবিয়ু।"
+  "errCustomTradeEmpty": "চানবিদুনা কষ্টম ত্ৰেদকী মিং ইবিয়ু।",
+  "customPayBtn": "কষ্টম",
+  "kmOption": "{{km}} কিমি",
+  "customOption": "কষ্টম (মপং ইবিয়ু)",
+  "customMaxKmPh": "খ্বাইদগী য়াম্বা মপং কিমিদা ইবিয়ু (খুদম ওইনা 35)"
 }

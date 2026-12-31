@@ -178,7 +178,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.switchRow}>
               <Text style={styles.switchText}>{t('auth:login.noAccount')}</Text>
               <TouchableOpacity
-                onPress={() => navigation.navigate('Register')}
+                onPress={() => navigation.navigate('RegisterLanguage')}
               >
                 <Text style={styles.switchLink}>{t('auth:login.goToRegister')}</Text>
               </TouchableOpacity>
