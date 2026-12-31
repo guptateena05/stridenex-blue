@@ -103,6 +103,7 @@ import {
 const STORAGE_KEYS = {
   AUTH: '@stridenex_blue_auth',
   LANG_SELECTED: '@stridenex_blue_lang_selected',
+  PRE_AUTH_LANG_DIRTY: '@stridenex_blue_pre_auth_lang_dirty',
   NEEDS_ONBOARDING: '@stridenex_blue_needs_onboarding',
   LANGUAGE: '@stridenex_blue_language',
   PROFILE: '@stridenex_blue_profile',
@@ -255,6 +256,8 @@ interface AppContextValue {
     worker_id: string;
     message: string;
   }>;
+  scrubAuthCredentialsOnly: () => Promise<void>;
+  clearDeletedAccountSession: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -581,6 +584,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [settings, setSettingsState] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [postOnboardingLoginNotice, setPostOnboardingLoginNotice] =
     useState(false);
+  const preAuthLanguageDirtyRef = useRef(false);
+  const pendingLanguageSyncRef = useRef<Language | null>(null);
+  const activeLanguageRef = useRef<Language>('en');
   const educationOptionsRef = useRef<EducationOption[]>([]);
   const tradeCategoriesRef = useRef<TradeCategoryOption[]>([]);
   const profileRefreshPromiseRef = useRef<Promise<void> | null>(null);
@@ -592,6 +598,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       console.warn(`Failed saving ${key}:`, err),
     );
   }, []);
+
+  const syncUiLanguageFromServerRef = useRef<
+    (remoteLang?: string | null) => Promise<void>
+  >(async () => {});
 
   const refreshProfileFromServer = useCallback(
     async (force = false) => {
@@ -618,6 +628,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
             persistItem(STORAGE_KEYS.PROFILE, mapped);
             return mapped;
           });
+          if (
+            !preAuthLanguageDirtyRef.current &&
+            !pendingLanguageSyncRef.current &&
+            apiProfile.preferred_language
+          ) {
+            await syncUiLanguageFromServerRef.current(
+              apiProfile.preferred_language,
+            );
+          }
         } catch (err) {
           console.warn('Could not refresh worker profile:', err);
         } finally {
@@ -650,6 +669,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         const resolvedLang = storedLang
           ? normalizeLanguage(storedLang)
           : initialLang;
+        activeLanguageRef.current = resolvedLang;
         setLanguageState(resolvedLang);
 
         if (
@@ -666,6 +686,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         if (storedAuth && apiKey && apiSecret) {
           setAuthTokenHeader(`token ${apiKey.trim()}:${apiSecret.trim()}`);
           setIsAuthenticated(true);
+          preAuthLanguageDirtyRef.current = false;
+        } else {
+          preAuthLanguageDirtyRef.current =
+            map.get(STORAGE_KEYS.PRE_AUTH_LANG_DIRTY) === 'true';
         }
 
         if (map.get(STORAGE_KEYS.NEEDS_ONBOARDING) === 'true') {
@@ -806,10 +830,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const refreshAfterLangChangeRef = useRef<() => void>(() => {});
 
+  const applyServerPreferredLanguage = useCallback(
+    async (remoteLang?: string | null) => {
+      if (!remoteLang || typeof remoteLang !== 'string') return;
+      const clean = remoteLang.trim().toLowerCase();
+      if (!isValidLanguage(clean)) return;
+      const normalized = normalizeLanguage(clean);
+      if (normalized === activeLanguageRef.current) return;
+
+      activeLanguageRef.current = normalized;
+      setLanguageState(normalized);
+      try {
+        await changeAppLanguage(normalized, {
+          persist: true,
+          markSelected: true,
+        });
+        clearLocalizedApiCaches();
+        loadEducationOptions(true).catch(() => {});
+        loadTradeCategories({ forceRefresh: true }).catch(() => {});
+        getCities('', 20)
+          .then(list => setCities(list))
+          .catch(() => {});
+        refreshAfterLangChangeRef.current();
+      } catch (err) {
+        console.warn('Server language sync error:', err);
+      }
+    },
+    [loadEducationOptions, loadTradeCategories],
+  );
+
+  syncUiLanguageFromServerRef.current = applyServerPreferredLanguage;
+
   const setLanguage = useCallback(
     (lang: Language) => {
       const normalized = normalizeLanguage(lang);
+      activeLanguageRef.current = normalized;
       setLanguageState(normalized);
+      if (!isAuthenticated) {
+        preAuthLanguageDirtyRef.current = true;
+        AsyncStorage.setItem(STORAGE_KEYS.PRE_AUTH_LANG_DIRTY, 'true').catch(
+          () => {},
+        );
+      } else {
+        preAuthLanguageDirtyRef.current = false;
+        pendingLanguageSyncRef.current = normalized;
+        AsyncStorage.removeItem(STORAGE_KEYS.PRE_AUTH_LANG_DIRTY).catch(
+          () => {},
+        );
+      }
       changeAppLanguage(normalized)
         .then(() => {
           clearLocalizedApiCaches();
@@ -824,9 +892,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         })
         .catch(err => console.warn('Language switch error:', err));
       if (isAuthenticated) {
-        updateWorkerLanguage(normalized).catch(err =>
-          console.warn('Remote language sync skipped:', err),
-        );
+        updateWorkerLanguage(normalized)
+          .catch(err => console.warn('Remote language sync skipped:', err))
+          .finally(() => {
+            if (pendingLanguageSyncRef.current === normalized) {
+              pendingLanguageSyncRef.current = null;
+            }
+          });
       }
     },
     [isAuthenticated, loadEducationOptions, loadTradeCategories],
@@ -835,15 +907,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const confirmInitialLanguage = useCallback(
     (lang: Language) => {
       const normalized = normalizeLanguage(lang);
+      activeLanguageRef.current = normalized;
       setLanguageState(normalized);
       setHasSelectedLanguage(true);
+      if (!isAuthenticated) {
+        preAuthLanguageDirtyRef.current = true;
+        AsyncStorage.setItem(STORAGE_KEYS.PRE_AUTH_LANG_DIRTY, 'true').catch(
+          () => {},
+        );
+      } else {
+        preAuthLanguageDirtyRef.current = false;
+        pendingLanguageSyncRef.current = normalized;
+        AsyncStorage.removeItem(STORAGE_KEYS.PRE_AUTH_LANG_DIRTY).catch(
+          () => {},
+        );
+      }
       changeAppLanguage(normalized, { persist: true, markSelected: true })
         .then(() => {
           clearLocalizedApiCaches();
         })
         .catch(err => console.warn('Initial language confirm error:', err));
       if (isAuthenticated) {
-        updateWorkerLanguage(normalized).catch(() => {});
+        updateWorkerLanguage(normalized)
+          .catch(() => {})
+          .finally(() => {
+            if (pendingLanguageSyncRef.current === normalized) {
+              pendingLanguageSyncRef.current = null;
+            }
+          });
       }
     },
     [isAuthenticated],
@@ -880,15 +971,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setUserProfile(initialProfile);
       persistItem(STORAGE_KEYS.PROFILE, initialProfile);
 
-      // Sync language only when different from backend default (Section 6.4.3)
-      if ((auth.preferred_language || 'en') !== language) {
-        updateWorkerLanguage(language).catch(() => {});
+      const chosenLang = activeLanguageRef.current;
+      const serverLang = auth.preferred_language
+        ? normalizeLanguage(auth.preferred_language)
+        : 'en';
+      const wasDirty = preAuthLanguageDirtyRef.current;
+      preAuthLanguageDirtyRef.current = false;
+      AsyncStorage.removeItem(STORAGE_KEYS.PRE_AUTH_LANG_DIRTY).catch(() => {});
+      if (wasDirty || !auth.preferred_language || serverLang !== chosenLang) {
+        try {
+          await updateWorkerLanguage(chosenLang);
+        } catch (err) {
+          console.warn('Post-register language sync skipped:', err);
+        }
       }
       await refreshProfileFromServer(true);
       setNeedsOnboarding(true);
       setIsAuthenticated(true);
     },
-    [language, persistItem, refreshProfileFromServer],
+    [persistItem, refreshProfileFromServer],
   );
 
   const loginWithPassword = useCallback(
@@ -914,12 +1015,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setUserProfile(initialProfile);
       persistItem(STORAGE_KEYS.PROFILE, initialProfile);
 
-      if (auth.preferred_language && isValidLanguage(auth.preferred_language)) {
-        const normalized = normalizeLanguage(auth.preferred_language);
-        setLanguageState(normalized);
-        changeAppLanguage(normalized, { persist: true, markSelected: true }).catch(
+      const chosenLang = activeLanguageRef.current;
+      const serverLang = auth.preferred_language
+        ? normalizeLanguage(auth.preferred_language)
+        : 'en';
+
+      if (preAuthLanguageDirtyRef.current) {
+        preAuthLanguageDirtyRef.current = false;
+        AsyncStorage.removeItem(STORAGE_KEYS.PRE_AUTH_LANG_DIRTY).catch(
           () => {},
         );
+        if (!auth.preferred_language || chosenLang !== serverLang) {
+          try {
+            await updateWorkerLanguage(chosenLang);
+          } catch (err) {
+            console.warn('Post-login language sync skipped:', err);
+          }
+        }
+      } else if (
+        auth.preferred_language &&
+        isValidLanguage(auth.preferred_language.trim().toLowerCase())
+      ) {
+        await applyServerPreferredLanguage(auth.preferred_language);
       }
 
       setNeedsOnboarding(false);
@@ -927,7 +1044,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setIsAuthenticated(true);
       await refreshProfileFromServer(true);
     },
-    [persistItem, refreshProfileFromServer],
+    [applyServerPreferredLanguage, persistItem, refreshProfileFromServer],
   );
 
   const registerPushDevice = useCallback(async (customToken?: string) => {
@@ -1077,6 +1194,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     refreshJobs({ limit: 20, offset: 0 }).catch(() => {});
     refreshRecommendedJobs().catch(() => {});
     refreshMyWork().catch(() => {});
+    refreshApplications('All').catch(() => {});
+    refreshNotifications().catch(() => {});
   };
 
   const refreshSavedJobs = useCallback(
@@ -1820,6 +1939,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     [persistItem],
   );
 
+  const scrubAuthCredentialsOnly = useCallback(async () => {
+    await AsyncStorage.multiRemove([
+      CREDENTIAL_KEYS.API_KEY,
+      CREDENTIAL_KEYS.API_SECRET,
+      CREDENTIAL_KEYS.WORKER_ID,
+      STORAGE_KEYS.NEEDS_ONBOARDING,
+      STORAGE_KEYS.FCM_TOKEN,
+      STORAGE_KEYS.SAVED,
+      STORAGE_KEYS.APPLICATIONS,
+      STORAGE_KEYS.WORK,
+      STORAGE_KEYS.NOTIFICATIONS,
+      STORAGE_KEYS.PRE_AUTH_LANG_DIRTY,
+    ]);
+    await AsyncStorage.setItem(STORAGE_KEYS.AUTH, 'false');
+    setAuthTokenHeader(null);
+  }, []);
+
+  const clearDeletedAccountSession = useCallback(async () => {
+    await scrubAuthCredentialsOnly();
+    setUserProfile(EMPTY_AUTHENTICATED_PROFILE);
+    persistItem(STORAGE_KEYS.PROFILE, EMPTY_AUTHENTICATED_PROFILE);
+    setDashboard(null);
+    setJobs([]);
+    setRecommendedJobs([]);
+    setSavedJobs([]);
+    setSavedJobIds([]);
+    setApplications([]);
+    setDirectRequests([]);
+    setMyWorkOffers([]);
+    setActiveWorkItems([]);
+    setWorkItems([]);
+    setNotifications([]);
+    setUnreadCount(0);
+    setNeedsOnboarding(false);
+    setPostOnboardingLoginNotice(false);
+    preAuthLanguageDirtyRef.current = false;
+    pendingLanguageSyncRef.current = null;
+    setIsAuthenticated(false);
+  }, [persistItem, scrubAuthCredentialsOnly]);
+
   const logout = useCallback(async () => {
     const fcmToken = await AsyncStorage.getItem(STORAGE_KEYS.FCM_TOKEN);
     try {
@@ -1858,6 +2017,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     setNotifications([]);
     setUnreadCount(0);
     setNeedsOnboarding(false);
+    preAuthLanguageDirtyRef.current = false;
+    pendingLanguageSyncRef.current = null;
+    AsyncStorage.removeItem(STORAGE_KEYS.PRE_AUTH_LANG_DIRTY).catch(() => {});
     setIsAuthenticated(false);
   }, [persistItem]);
 
@@ -1987,6 +2149,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       updateSettings,
       changePassword,
       updateAccountEmail,
+      scrubAuthCredentialsOnly,
+      clearDeletedAccountSession,
       logout,
     }),
     [
@@ -2071,6 +2235,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       updateSettings,
       changePassword,
       updateAccountEmail,
+      scrubAuthCredentialsOnly,
+      clearDeletedAccountSession,
       logout,
     ],
   );

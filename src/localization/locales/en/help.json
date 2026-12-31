@@ -42,6 +42,11 @@
     "q2": "Are my uploaded documents safe?",
     "a2": "Yes. Your Document Locker files stay private and are shared only when you explicitly select them while applying.",
     "q3": "How do I change my app language?",
-    "a3": "Go to Profile → Language & App Settings or tap the language pill at the top of the screen."
+    "a3": "Go to Profile → Language & App Settings or tap the language pill at the top of the screen.",
+    "categoryPlatform": "Platform & App",
+    "categorySecurity": "Account & Security",
+    "qAccountDelete": "How do I permanently delete my StrideNex Blue account?",
+    "aAccountDelete": "If you wish to permanently close your worker account and remove your profile and saved jobs, review the terms of account deletion and confirm your request on the account deletion page.",
+    "deleteAccountBtn": "Request Account Deletion"
   }
 }

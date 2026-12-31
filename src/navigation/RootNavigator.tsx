@@ -33,6 +33,7 @@ import { NotificationsScreen } from '@/screens/NotificationsScreen';
 import { EditProfileScreen } from '@/screens/EditProfileScreen';
 import { HelpSupportScreen } from '@/screens/HelpSupportScreen';
 import { SettingsScreen } from '@/screens/SettingsScreen';
+import { DeleteAccountScreen } from '@/screens/DeleteAccountScreen';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const OnboardingStack =
@@ -242,6 +243,10 @@ const RootNavigator: React.FC = () => {
           <MainStack.Screen name="EditProfile" component={EditProfileScreen} />
           <MainStack.Screen name="HelpSupport" component={HelpSupportScreen} />
           <MainStack.Screen name="Settings" component={SettingsScreen} />
+          <MainStack.Screen
+            name="DeleteAccount"
+            component={DeleteAccountScreen}
+          />
         </MainStack.Navigator>
       )}
     </NavigationContainer>

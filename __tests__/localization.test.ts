@@ -36,7 +36,12 @@ import {
   translateShift,
   translateStatus,
 } from '../src/localization';
-import { blueApiClient, listJobs } from '../src/api/blueApi';
+import {
+  BLUE_ENDPOINTS,
+  blueApiClient,
+  listJobs,
+  updateWorkerLanguage,
+} from '../src/api/blueApi';
 
 describe('StrideNex Blue Multilingual Localization System', () => {
   beforeEach(async () => {
@@ -159,6 +164,40 @@ describe('StrideNex Blue Multilingual Localization System', () => {
       expect(capturedConfig).not.toBeNull();
       expect(capturedConfig.params.language).toBe('ta');
       expect(capturedConfig.headers['Accept-Language']).toBe('ta');
+    } finally {
+      blueApiClient.defaults.adapter = prevAdapter;
+    }
+  });
+
+  test('updateWorkerLanguage posts lowercase preferred_language to update_language endpoint', async () => {
+    let capturedConfig: any = null;
+    const prevAdapter = blueApiClient.defaults.adapter;
+    blueApiClient.defaults.adapter = async config => {
+      capturedConfig = config;
+      return {
+        data: {
+          message: {
+            status: 'success',
+            message: 'Language updated',
+            data: { preferred_language: 'mr' },
+          },
+        },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      };
+    };
+
+    try {
+      const result = await updateWorkerLanguage('MR' as any);
+      expect(capturedConfig).not.toBeNull();
+      expect(capturedConfig.method?.toLowerCase()).toBe('post');
+      expect(capturedConfig.url).toBe(BLUE_ENDPOINTS.UPDATE_LANGUAGE);
+      expect(JSON.parse(capturedConfig.data)).toEqual({
+        preferred_language: 'mr',
+      });
+      expect(result.preferred_language).toBe('mr');
     } finally {
       blueApiClient.defaults.adapter = prevAdapter;
     }

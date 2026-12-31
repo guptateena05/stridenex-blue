@@ -47,4 +47,5 @@ export type MainStackParamList = {
   EditProfile: undefined;
   HelpSupport: undefined;
   Settings: undefined;
+  DeleteAccount: undefined;
 };

@@ -19,9 +19,11 @@ import { useTranslation } from 'react-i18next';
 import {
   ChevronRight,
   ExternalLink,
+  HelpCircle,
   MessageSquarePlus,
   Paperclip,
   Send,
+  ShieldAlert,
   Ticket,
   X,
 } from 'lucide-react-native';
@@ -51,7 +53,7 @@ import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'HelpSupport'>;
 
-type HelpTab = 'raise' | 'tickets';
+type HelpTab = 'raise' | 'tickets' | 'faqs';
 
 const PRIORITIES: TicketPriority[] = ['Low', 'Medium', 'High', 'Urgent'];
 
@@ -322,9 +324,25 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
               styles.tabText,
               activeTab === 'tickets' && styles.tabTextActive,
             ]}
-            numberOfLines={1}
+            numberOfLines={2}
           >
             {`${t('help:tabs.myTickets')}${tickets.length > 0 ? ` (${tickets.length})` : ''}`}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => handleTabChange('faqs')}
+          activeOpacity={0.85}
+          style={[styles.tabPill, activeTab === 'faqs' && styles.tabPillActive]}
+        >
+          <Text
+            style={[
+              styles.tabText,
+              activeTab === 'faqs' && styles.tabTextActive,
+            ]}
+            numberOfLines={2}
+          >
+            {t('help:tabs.faqs')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -561,6 +579,83 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                 );
               })
             )}
+          </ScrollView>
+        ) : null}
+        {activeTab === 'faqs' ? (
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={styles.sectionTitle}>{t('help:faqs.title')}</Text>
+
+            {[
+              {
+                id: 'q1',
+                category: t('help:faqs.categoryPlatform'),
+                q: t('help:faqs.q1'),
+                a: t('help:faqs.a1'),
+              },
+              {
+                id: 'q2',
+                category: t('help:faqs.categoryPlatform'),
+                q: t('help:faqs.q2'),
+                a: t('help:faqs.a2'),
+              },
+              {
+                id: 'q3',
+                category: t('help:faqs.categoryPlatform'),
+                q: t('help:faqs.q3'),
+                a: t('help:faqs.a3'),
+              },
+              {
+                id: 'acc-del',
+                category: t('help:faqs.categorySecurity'),
+                q: t('help:faqs.qAccountDelete'),
+                a: t('help:faqs.aAccountDelete'),
+                isAccountDelete: true,
+              },
+            ].map(item => (
+              <View key={item.id} style={styles.faqCard}>
+                <View style={styles.faqHeaderRow}>
+                  <View
+                    style={[
+                      styles.faqCategoryPill,
+                      item.isAccountDelete && styles.faqCategoryPillDanger,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.faqCategoryText,
+                        item.isAccountDelete && styles.faqCategoryTextDanger,
+                      ]}
+                    >
+                      {item.category}
+                    </Text>
+                  </View>
+                  {item.isAccountDelete ? (
+                    <ShieldAlert size={16} color="#DC2626" />
+                  ) : (
+                    <HelpCircle size={16} color={colors.primary.DEFAULT} />
+                  )}
+                </View>
+
+                <Text style={styles.faqQuestion}>{item.q}</Text>
+                <Text style={styles.faqAnswer}>{item.a}</Text>
+
+                {item.isAccountDelete ? (
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('DeleteAccount')}
+                    activeOpacity={0.85}
+                    style={styles.faqActionBtn}
+                  >
+                    <Text style={styles.faqActionText}>
+                      {t('help:faqs.deleteAccountBtn')}
+                    </Text>
+                    <ChevronRight size={15} color="#DC2626" />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            ))}
           </ScrollView>
         ) : null}
       </KeyboardAvoidingView>
@@ -842,7 +937,84 @@ export const HelpSupportScreen: React.FC<Props> = ({ navigation }) => {
                 </View>
               </>
             ) : null}
-          </KeyboardAvoidingView>
+            {activeTab === 'faqs' ? (
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={styles.sectionTitle}>{t('help:faqs.title')}</Text>
+
+            {[
+              {
+                id: 'q1',
+                category: t('help:faqs.categoryPlatform'),
+                q: t('help:faqs.q1'),
+                a: t('help:faqs.a1'),
+              },
+              {
+                id: 'q2',
+                category: t('help:faqs.categoryPlatform'),
+                q: t('help:faqs.q2'),
+                a: t('help:faqs.a2'),
+              },
+              {
+                id: 'q3',
+                category: t('help:faqs.categoryPlatform'),
+                q: t('help:faqs.q3'),
+                a: t('help:faqs.a3'),
+              },
+              {
+                id: 'acc-del',
+                category: t('help:faqs.categorySecurity'),
+                q: t('help:faqs.qAccountDelete'),
+                a: t('help:faqs.aAccountDelete'),
+                isAccountDelete: true,
+              },
+            ].map(item => (
+              <View key={item.id} style={styles.faqCard}>
+                <View style={styles.faqHeaderRow}>
+                  <View
+                    style={[
+                      styles.faqCategoryPill,
+                      item.isAccountDelete && styles.faqCategoryPillDanger,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.faqCategoryText,
+                        item.isAccountDelete && styles.faqCategoryTextDanger,
+                      ]}
+                    >
+                      {item.category}
+                    </Text>
+                  </View>
+                  {item.isAccountDelete ? (
+                    <ShieldAlert size={16} color="#DC2626" />
+                  ) : (
+                    <HelpCircle size={16} color={colors.primary.DEFAULT} />
+                  )}
+                </View>
+
+                <Text style={styles.faqQuestion}>{item.q}</Text>
+                <Text style={styles.faqAnswer}>{item.a}</Text>
+
+                {item.isAccountDelete ? (
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('DeleteAccount')}
+                    activeOpacity={0.85}
+                    style={styles.faqActionBtn}
+                  >
+                    <Text style={styles.faqActionText}>
+                      {t('help:faqs.deleteAccountBtn')}
+                    </Text>
+                    <ChevronRight size={15} color="#DC2626" />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            ))}
+          </ScrollView>
+        ) : null}
+      </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
     </SafeAreaView>
@@ -883,9 +1055,10 @@ const styles = StyleSheet.create({
     borderColor: colors.primary.DEFAULT,
   },
   tabText: {
-    fontSize: typography.fontSize.sm,
+    fontSize: typography.fontSize.xs + 1,
     fontWeight: typography.fontWeight.bold,
     color: colors.text.secondary,
+    textAlign: 'center',
   },
   tabTextActive: {
     color: colors.text.inverse,
@@ -1326,5 +1499,66 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary.DEFAULT,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  faqCard: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: 12,
+  },
+  faqHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  faqCategoryPill: {
+    backgroundColor: colors.primary.light,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: borderRadius.full,
+  },
+  faqCategoryPillDanger: {
+    backgroundColor: '#FEF2F2',
+  },
+  faqCategoryText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  faqCategoryTextDanger: {
+    color: '#DC2626',
+  },
+  faqQuestion: {
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginBottom: 6,
+    lineHeight: 20,
+  },
+  faqAnswer: {
+    fontSize: typography.fontSize.xs + 1,
+    color: colors.text.secondary,
+    lineHeight: 19,
+  },
+  faqActionBtn: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  faqActionText: {
+    flex: 1,
+    fontSize: typography.fontSize.xs + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: '#DC2626',
   },
 });

@@ -600,3 +600,69 @@ export interface UpdateWorkerEmailData {
   worker_id: string;
   message: string;
 }
+
+// Account Deletion APIs
+export interface AccountDeletionUserSummary {
+  email?: string;
+  mobile_no?: string;
+  full_name?: string;
+  user_types?: string[];
+}
+
+export interface AccountDeletionPreview {
+  user?: AccountDeletionUserSummary;
+  can_delete?: boolean;
+  blockers?: unknown;
+  warnings?: unknown;
+  will_be_deleted?: unknown;
+  will_be_retained?: unknown;
+}
+
+export interface RequestWebDeletionOtpPayload {
+  mobile_no?: string;
+  email?: string;
+}
+
+export interface RequestWebDeletionOtpResponse {
+  success?: boolean;
+  message?: string;
+  email?: string;
+  mobile_no?: string;
+  expires_in_minutes?: number;
+  expires_in_seconds?: number;
+}
+
+export interface VerifyWebDeletionOtpPayload {
+  mobile_no?: string;
+  email?: string;
+  otp: string;
+}
+
+export interface VerifyWebDeletionOtpResponse {
+  success: boolean;
+  deletion_token: string;
+  expires_in_seconds?: number;
+  email?: string;
+  mobile_no?: string;
+  preview?: AccountDeletionPreview;
+  message?: string;
+}
+
+export interface ConfirmAccountDeletionPayload {
+  mobile_no?: string;
+  email?: string;
+  deletion_token?: string;
+  confirm_text: 'DELETE' | string;
+  reason?: string;
+}
+
+export interface ConfirmAccountDeletionResponse {
+  success?: boolean;
+  message?: string;
+  deleted_at?: string;
+  user_types?: string[];
+  deleted_summary?: Record<string, unknown>;
+  retained_summary?: Record<string, unknown>;
+  retention_policy_note?: string;
+  receipt?: Record<string, unknown>;
+}

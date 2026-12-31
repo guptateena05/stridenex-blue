@@ -1,6 +1,7 @@
 import axios, { AxiosError } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  AccountDeletionPreview,
   ApplicationStatus,
   AppNotification,
   ApplyToJobPayload,
@@ -10,6 +11,8 @@ import {
   BlueJobItem,
   BlueNotificationItem,
   CityOption,
+  ConfirmAccountDeletionPayload,
+  ConfirmAccountDeletionResponse,
   DashboardResponse,
   DirectRequestItem,
   DirectRequestStatus,
@@ -25,12 +28,16 @@ import {
   NotificationsResponse,
   PayUnit,
   RequestMessageItem,
+  RequestWebDeletionOtpPayload,
+  RequestWebDeletionOtpResponse,
   ShiftType,
   TicketDetail,
   TicketPriority,
   TicketSummary,
   TradeCategoryOption,
   UpdateWorkerEmailData,
+  VerifyWebDeletionOtpPayload,
+  VerifyWebDeletionOtpResponse,
   WorkerApplicationDetail,
   WorkerApplicationSummary,
   WorkerCertificationRow,
@@ -43,6 +50,7 @@ import {
 import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { API_DOMAIN, API_METHOD_BASE } from '@/config/env';
 import i18n, { getActiveLanguage } from '@/localization/i18n';
+import { normalizeLanguage } from '@/localization/languageConfig';
 
 export { API_DOMAIN, API_METHOD_BASE };
 
@@ -131,6 +139,15 @@ export const BLUE_ENDPOINTS = {
     'stridenex_app.api_stridenex_app.ticket.add_ticket_comment',
   UPDATE_EMAIL:
     'stridenex_app.stridenex_blue.doctype.worker_profile.worker_profile.update_email',
+  // Account Deletion
+  GET_ACCOUNT_DELETION_PREVIEW:
+    'stridenex_app.api_stridenex_app.account_deletion.get_account_deletion_preview',
+  REQUEST_WEB_DELETION_OTP:
+    'stridenex_app.api_stridenex_app.account_deletion.request_web_deletion_otp',
+  VERIFY_WEB_DELETION_OTP:
+    'stridenex_app.api_stridenex_app.account_deletion.verify_web_deletion_otp',
+  CONFIRM_ACCOUNT_DELETION:
+    'stridenex_app.api_stridenex_app.account_deletion.confirm_account_deletion',
 } as const;
 
 export const CREDENTIAL_KEYS = {
@@ -149,6 +166,8 @@ const GUEST_ROUTES = new Set<string>([
   BLUE_ENDPOINTS.FORGOT_PASSWORD_SEND_OTP,
   BLUE_ENDPOINTS.FORGOT_PASSWORD_VERIFY_OTP,
   BLUE_ENDPOINTS.RESET_PASSWORD,
+  BLUE_ENDPOINTS.REQUEST_WEB_DELETION_OTP,
+  BLUE_ENDPOINTS.VERIFY_WEB_DELETION_OTP,
 ]);
 
 export interface FrappeEnvelope<T> {
@@ -217,6 +236,7 @@ export function resolveFrappeFileUrl(filePath?: string | null): string {
 }
 
 const LOCALIZED_GET_ROUTES = new Set<string>([
+  BLUE_ENDPOINTS.GET_EDUCATION_OPTIONS,
   BLUE_ENDPOINTS.GET_TRADE_CATEGORIES,
   BLUE_ENDPOINTS.GET_CITIES,
   BLUE_ENDPOINTS.GET_PROFILE,
@@ -229,6 +249,7 @@ const LOCALIZED_GET_ROUTES = new Set<string>([
   BLUE_ENDPOINTS.GET_APPLICATION_DETAIL,
   BLUE_ENDPOINTS.GET_DIRECT_REQUESTS,
   BLUE_ENDPOINTS.GET_REQUEST_MESSAGES,
+  BLUE_ENDPOINTS.GET_MY_WORK,
   BLUE_ENDPOINTS.GET_MY_TICKETS,
   BLUE_ENDPOINTS.GET_TICKET_DETAILS,
 ]);
@@ -253,7 +274,15 @@ api.interceptors.request.use(async config => {
     }
   }
 
-  if (!GUEST_ROUTES.has(url)) {
+  const isGuestDeletionConfirm =
+    url === BLUE_ENDPOINTS.CONFIRM_ACCOUNT_DELETION &&
+    Boolean(
+      config.data &&
+        typeof config.data === 'object' &&
+        (config.data as Record<string, unknown>).deletion_token,
+    );
+
+  if (!GUEST_ROUTES.has(url) && !isGuestDeletionConfirm) {
     const authHeader = await getAuthHeader();
     if (authHeader) {
       config.headers.Authorization = authHeader;
@@ -763,8 +792,9 @@ export async function updateWorkerLanguage(
   preferred_language: Language,
 ): Promise<{ preferred_language: Language }> {
   try {
+    const code = normalizeLanguage(preferred_language);
     const res = await api.post(BLUE_ENDPOINTS.UPDATE_LANGUAGE, {
-      preferred_language,
+      preferred_language: code,
     });
     const env = unwrapEnvelope<{ preferred_language: Language }>(res.data);
     return env.data;
@@ -1726,6 +1756,106 @@ export async function updateWorkerEmailApi(
       ...env.data,
       message: env.message || 'Email updated successfully',
     };
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+function unwrapAccountDeletionPayload<T = Record<string, unknown>>(
+  raw: unknown,
+): T {
+  const root = raw as Record<string, unknown> | null | undefined;
+  const level1 =
+    root && root.message !== undefined && typeof root.message === 'object'
+      ? (root.message as Record<string, unknown>)
+      : (root as Record<string, unknown> | undefined);
+
+  if (level1 && level1.status === 'error') {
+    throw new Error(
+      typeof level1.message === 'string' && level1.message.trim()
+        ? level1.message
+        : 'Account deletion request failed.',
+    );
+  }
+
+  if (
+    level1 &&
+    typeof level1 === 'object' &&
+    level1.data &&
+    typeof level1.data === 'object' &&
+    !Array.isArray(level1.data)
+  ) {
+    const inner = level1.data as Record<string, unknown>;
+    return {
+      ...inner,
+      status: level1.status,
+      message:
+        typeof level1.message === 'string'
+          ? level1.message
+          : (inner.message as string | undefined),
+    } as T;
+  }
+
+  return (level1 ?? {}) as T;
+}
+
+// Account Deletion - In-App Preview (Authenticated)
+export async function getAccountDeletionPreview(): Promise<AccountDeletionPreview> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.GET_ACCOUNT_DELETION_PREVIEW, {});
+    return unwrapAccountDeletionPayload<AccountDeletionPreview>(res.data);
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Account Deletion - Step 1: Request OTP (Guest / Mobile or Email)
+export async function requestWebDeletionOtp(
+  payload: RequestWebDeletionOtpPayload,
+): Promise<RequestWebDeletionOtpResponse> {
+  try {
+    const body: RequestWebDeletionOtpPayload = {};
+    if (payload.mobile_no?.trim()) {
+      body.mobile_no = payload.mobile_no.trim();
+    }
+    if (payload.email?.trim()) {
+      body.email = payload.email.trim().toLowerCase();
+    }
+    const res = await api.post(BLUE_ENDPOINTS.REQUEST_WEB_DELETION_OTP, body);
+    return unwrapAccountDeletionPayload<RequestWebDeletionOtpResponse>(res.data);
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Account Deletion - Step 2: Verify OTP & Get Preview (Guest / Mobile or Email)
+export async function verifyWebDeletionOtp(
+  payload: VerifyWebDeletionOtpPayload,
+): Promise<VerifyWebDeletionOtpResponse> {
+  try {
+    const body: VerifyWebDeletionOtpPayload = {
+      otp: payload.otp.trim(),
+    };
+    if (payload.mobile_no?.trim()) {
+      body.mobile_no = payload.mobile_no.trim();
+    }
+    if (payload.email?.trim()) {
+      body.email = payload.email.trim().toLowerCase();
+    }
+    const res = await api.post(BLUE_ENDPOINTS.VERIFY_WEB_DELETION_OTP, body);
+    return unwrapAccountDeletionPayload<VerifyWebDeletionOtpResponse>(res.data);
+  } catch (err) {
+    throw new Error(extractApiError(err));
+  }
+}
+
+// Account Deletion - Confirm Deletion (In-App & Guest)
+export async function confirmAccountDeletion(
+  payload: ConfirmAccountDeletionPayload,
+): Promise<ConfirmAccountDeletionResponse> {
+  try {
+    const res = await api.post(BLUE_ENDPOINTS.CONFIRM_ACCOUNT_DELETION, payload);
+    return unwrapAccountDeletionPayload<ConfirmAccountDeletionResponse>(res.data);
   } catch (err) {
     throw new Error(extractApiError(err));
   }
