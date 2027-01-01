@@ -19,19 +19,29 @@ import {
   Award,
   Bell,
   Bookmark,
+  Briefcase,
   Camera,
   ChevronRight,
-  CircleCheck,
   CircleQuestionMark,
+  Clock,
   Eye,
   FileText,
   FolderLock,
+  GraduationCap,
+  IndianRupee,
+  Languages,
   Lock,
   LogOut,
   Mail,
+  MapPin,
   Pencil,
+  Phone,
   Settings,
+  ShieldCheck,
+  Sparkles,
   Trash2,
+  User,
+  Wrench,
 } from 'lucide-react-native';
 import { MainStackParamList, MainTabParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
@@ -51,6 +61,12 @@ import {
   ChangePasswordModal,
   UpdateEmailModal,
 } from '@/components/AccountSecurityModals';
+import {
+  CircularProgressRing,
+  GradientSurface,
+  InteractiveScaleCard,
+  PulseStatusDot,
+} from '@/components/VisualKit';
 import { pickUploadAsset } from '@/utils/filePicker';
 import { AppAlert } from '@/utils/appAlert';
 import { isUnsetOrDummyEmail } from '@/utils/email';
@@ -98,6 +114,28 @@ export const ProfileScreen: React.FC = () => {
     () => workItems.filter(w => w.stage === 'completed').length,
     [workItems],
   );
+
+  const profileCompleteness = useMemo(() => {
+    const checks = [
+      Boolean(userProfile.firstName?.trim()),
+      Boolean(userProfile.primaryTrade?.trim()),
+      Boolean(userProfile.city?.trim() || userProfile.areaLocality?.trim()),
+      Boolean(userProfile.expectedSalary > 0),
+      Boolean(userProfile.skills && userProfile.skills.length > 0),
+      Boolean(userProfile.documents && userProfile.documents.length > 0),
+      Boolean(userProfile.profilePhoto),
+    ];
+    return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+  }, [
+    userProfile.areaLocality,
+    userProfile.city,
+    userProfile.documents,
+    userProfile.expectedSalary,
+    userProfile.firstName,
+    userProfile.primaryTrade,
+    userProfile.profilePhoto,
+    userProfile.skills,
+  ]);
 
   const initials = `${userProfile.firstName.charAt(0)}${userProfile.lastName.charAt(0)}`.toUpperCase();
 
@@ -150,6 +188,43 @@ export const ProfileScreen: React.FC = () => {
     userProfile.skillsListEn,
     userProfile.skillsListHi,
   ]);
+
+  const skillChips = useMemo(() => {
+    if (userProfile.skills && userProfile.skills.length > 0) {
+      return userProfile.skills
+        .filter(s => Boolean(s.skill_name?.trim()))
+        .map(s => ({
+          label: s.skill_name.trim(),
+          proficiency: s.proficiency
+            ? translateProficiency(s.proficiency)
+            : undefined,
+        }));
+    }
+    const raw = userProfile.skillsListEn || userProfile.skillsListHi || '';
+    return raw
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean)
+      .map(label => ({ label, proficiency: undefined }));
+  }, [userProfile.skills, userProfile.skillsListEn, userProfile.skillsListHi]);
+
+  const secondaryTradeChips = useMemo(
+    () =>
+      (userProfile.secondaryTrades || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean),
+    [userProfile.secondaryTrades],
+  );
+
+  const languageChips = useMemo(
+    () =>
+      (userProfile.languagesSpoken || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean),
+    [userProfile.languagesSpoken],
+  );
 
   const payUnitDisplay =
     translatePayUnit(userProfile.expectedPayUnit) ||
@@ -301,8 +376,8 @@ export const ProfileScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Featured Blue Digital Profile Card */}
-        <View style={styles.blueCard}>
+        {/* Featured Gradient Digital Profile Card */}
+        <GradientSurface variant="blue" style={styles.blueCard}>
           <View style={styles.identityRow}>
             <TouchableOpacity
               onPress={handleAvatarPress}
@@ -353,30 +428,40 @@ export const ProfileScreen: React.FC = () => {
                 </Text>
               </View>
             </View>
+
+            <CircularProgressRing
+              percent={profileCompleteness}
+              size={52}
+              strokeWidth={5}
+              fillColor="#34D399"
+              trackColor="rgba(255,255,255,0.25)"
+            />
           </View>
 
-          {/* Interactive Availability Status Pill (PDF 5.3) */}
-          <TouchableOpacity
-            onPress={handleToggleAvailability}
-            disabled={togglingAvailability}
-            activeOpacity={0.85}
-            style={[
-              styles.availabilityPill,
-              isAvailable ? styles.availOnline : styles.availBusy,
-            ]}
-          >
-            {togglingAvailability ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <CircleCheck
-                size={15}
-                color={isAvailable ? '#A7F3D0' : '#FDE68A'}
-              />
-            )}
-            <Text style={styles.availabilityText}>
-              {translateAvailability(userProfile.availabilityStatus)}
+          <View style={styles.availRow}>
+            {/* Interactive Availability Status Pill (PDF 5.3) */}
+            <TouchableOpacity
+              onPress={handleToggleAvailability}
+              disabled={togglingAvailability}
+              activeOpacity={0.85}
+              style={[
+                styles.availabilityPill,
+                isAvailable ? styles.availOnline : styles.availBusy,
+              ]}
+            >
+              {togglingAvailability ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <PulseStatusDot active={isAvailable} />
+              )}
+              <Text style={styles.availabilityText}>
+                {translateAvailability(userProfile.availabilityStatus)}
+              </Text>
+            </TouchableOpacity>
+            <Text style={styles.completenessLabel}>
+              {t('profile:completeness', { percent: profileCompleteness })}
             </Text>
-          </TouchableOpacity>
+          </View>
 
           <View style={styles.blueDivider} />
 
@@ -408,57 +493,130 @@ export const ProfileScreen: React.FC = () => {
               <Text style={styles.statLabel}>{t('profile:stats.completed')}</Text>
             </TouchableOpacity>
           </View>
+        </GradientSurface>
+
+        {/* Quick Graphical Action Row */}
+        <View style={styles.quickActionRow}>
+          <InteractiveScaleCard
+            onPress={() => navigation.navigate('EditProfile')}
+            style={styles.quickActionTileWrap}
+          >
+            <View style={styles.quickActionTile}>
+              <View style={[styles.quickActionIcon, styles.iconHaloBlue]}>
+                <Pencil size={17} color={colors.primary.DEFAULT} />
+              </View>
+              <Text style={styles.quickActionLabel} numberOfLines={2}>
+                {t('profile:menu.editProfile')}
+              </Text>
+            </View>
+          </InteractiveScaleCard>
+
+          <InteractiveScaleCard
+            onPress={() => navigation.navigate('Settings')}
+            style={styles.quickActionTileWrap}
+          >
+            <View style={styles.quickActionTile}>
+              <View style={[styles.quickActionIcon, styles.iconHaloPurple]}>
+                <Settings size={17} color={colors.status.purpleText} />
+              </View>
+              <Text style={styles.quickActionLabel} numberOfLines={2}>
+                {t('profile:menu.settings')}
+              </Text>
+            </View>
+          </InteractiveScaleCard>
+
+          <InteractiveScaleCard
+            onPress={() => navigation.navigate('HelpSupport')}
+            style={styles.quickActionTileWrap}
+          >
+            <View style={styles.quickActionTile}>
+              <View style={[styles.quickActionIcon, styles.iconHaloAmber]}>
+                <CircleQuestionMark size={17} color={colors.accent.DEFAULT} />
+              </View>
+              <Text style={styles.quickActionLabel} numberOfLines={2}>
+                {t('profile:menu.help')}
+              </Text>
+            </View>
+          </InteractiveScaleCard>
         </View>
 
         {/* Personal Information Card */}
         <View style={styles.infoCard}>
           <View style={styles.infoHeaderRow}>
-            <Text style={styles.infoCardTitle}>
-              {t('profile:sections.personalInfo')}
-            </Text>
+            <View style={styles.sectionTitleGroup}>
+              <View style={[styles.sectionIconBox, styles.iconHaloBlue]}>
+                <User size={16} color={colors.primary.DEFAULT} />
+              </View>
+              <Text style={styles.infoCardTitle}>
+                {t('profile:sections.personalInfo')}
+              </Text>
+            </View>
             <TouchableOpacity
               onPress={() => navigation.navigate('EditProfile')}
               activeOpacity={0.75}
+              style={styles.editPillBtn}
             >
+              <Pencil size={12} color={colors.primary.DEFAULT} />
               <Text style={styles.editLinkText}>
-                {t('profile:menu.editProfile')}
+                {t('common:actions.edit')}
               </Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.cardDivider} />
 
-          <View style={styles.gridRow}>
-            <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t('profile:sections.firstName')}</Text>
-              <Text style={styles.fieldValue}>{userProfile.firstName}</Text>
+          <View style={styles.tileGrid}>
+            <View style={styles.subTile}>
+              <Text style={styles.fieldLabel}>
+                {t('profile:sections.firstName')}
+              </Text>
+              <Text style={styles.fieldValue} numberOfLines={1}>
+                {userProfile.firstName}
+              </Text>
             </View>
-            <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t('profile:sections.lastName')}</Text>
-              <Text style={styles.fieldValue}>
+            <View style={styles.subTile}>
+              <Text style={styles.fieldLabel}>
+                {t('profile:sections.lastName')}
+              </Text>
+              <Text style={styles.fieldValue} numberOfLines={1}>
                 {userProfile.lastName || '—'}
               </Text>
             </View>
           </View>
 
-          <View style={[styles.gridRow, styles.gridRowGap]}>
-            <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t('profile:sections.mobile')}</Text>
-              <Text style={styles.fieldValue}>+91 {userProfile.mobile}</Text>
+          <View style={[styles.tileGrid, styles.tileGridGap]}>
+            <View style={styles.subTile}>
+              <View style={styles.subTileIconRow}>
+                <Phone size={12} color={colors.primary.DEFAULT} />
+                <Text style={styles.fieldLabel}>
+                  {t('profile:sections.mobile')}
+                </Text>
+              </View>
+              <Text style={styles.fieldValue} numberOfLines={1}>
+                +91 {userProfile.mobile}
+              </Text>
             </View>
-            <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t('profile:sections.location')}</Text>
-              <Text style={styles.fieldValue}>{personalLocationDetail}</Text>
+            <View style={styles.subTile}>
+              <View style={styles.subTileIconRow}>
+                <MapPin size={12} color={colors.primary.DEFAULT} />
+                <Text style={styles.fieldLabel}>
+                  {t('profile:sections.location')}
+                </Text>
+              </View>
+              <Text style={styles.fieldValue} numberOfLines={2}>
+                {personalLocationDetail}
+              </Text>
             </View>
           </View>
 
-          <View style={styles.skillsDivider} />
-          <View style={styles.infoHeaderRow}>
+          <View style={styles.emailStrip}>
             {hasUpdatedEmail ? (
               <View style={styles.emailInfoCol}>
                 <View style={styles.docTitleRow}>
-                  <Mail size={14} color={colors.text.muted} />
-                  <Text style={styles.fieldLabel}>{t('settings:security.emailLabel')}</Text>
+                  <Mail size={14} color={colors.primary.DEFAULT} />
+                  <Text style={styles.fieldLabel}>
+                    {t('settings:security.emailLabel')}
+                  </Text>
                 </View>
                 <Text style={styles.fieldValue} numberOfLines={1}>
                   {userProfile.userEmail}
@@ -467,7 +625,9 @@ export const ProfileScreen: React.FC = () => {
             ) : (
               <View style={styles.docTitleRow}>
                 <Mail size={15} color={colors.text.muted} />
-                <Text style={styles.fieldLabel}>{t('settings:security.emailLabel')}</Text>
+                <Text style={styles.fieldLabel}>
+                  {t('settings:security.emailLabel')}
+                </Text>
               </View>
             )}
             <TouchableOpacity
@@ -484,90 +644,161 @@ export const ProfileScreen: React.FC = () => {
 
         {/* Work Information Card */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoCardTitle}>{t('profile:sections.workInfo')}</Text>
+          <View style={styles.sectionTitleGroup}>
+            <View style={[styles.sectionIconBox, styles.iconHaloEmerald]}>
+              <Briefcase size={16} color={colors.status.successText} />
+            </View>
+            <Text style={styles.infoCardTitle}>
+              {t('profile:sections.workInfo')}
+            </Text>
+          </View>
 
           <View style={styles.cardDivider} />
 
-          <View style={styles.gridRow}>
-            <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>
-                {t('onboarding:highestQualificationLabel')}
-              </Text>
-              <Text style={styles.fieldValue}>
+          <View style={styles.tileGrid}>
+            <View style={styles.subTile}>
+              <View style={styles.subTileIconRow}>
+                <GraduationCap size={12} color={colors.primary.DEFAULT} />
+                <Text style={styles.fieldLabel}>
+                  {t('onboarding:highestQualificationLabel')}
+                </Text>
+              </View>
+              <Text style={styles.fieldValue} numberOfLines={2}>
                 {userProfile.highestQualification || '—'}
               </Text>
             </View>
             {userProfile.specialization ? (
-              <View style={styles.gridCol}>
+              <View style={styles.subTile}>
                 <Text style={styles.fieldLabel}>
                   {t('onboarding:specializationLabel')}
                 </Text>
-                <Text style={styles.fieldValue}>
+                <Text style={styles.fieldValue} numberOfLines={2}>
                   {userProfile.specialization}
                 </Text>
               </View>
             ) : null}
           </View>
 
-          <View style={[styles.gridRow, styles.gridRowGap]}>
-            <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>
-                {t('profile:sections.primaryTrade')}
+          <View style={[styles.tileGrid, styles.tileGridGap]}>
+            <View style={styles.subTile}>
+              <View style={styles.subTileIconRow}>
+                <Wrench size={12} color={colors.accent.DEFAULT} />
+                <Text style={styles.fieldLabel}>
+                  {t('profile:sections.primaryTrade')}
+                </Text>
+              </View>
+              <Text style={styles.fieldValue} numberOfLines={2}>
+                {tradeDisplay}
               </Text>
-              <Text style={styles.fieldValue}>{tradeDisplay}</Text>
             </View>
-            <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>{t('profile:stats.experience')}</Text>
-              <Text style={styles.fieldValue}>{experienceLabel}</Text>
+            <View style={styles.subTile}>
+              <View style={styles.subTileIconRow}>
+                <Clock size={12} color={colors.primary.DEFAULT} />
+                <Text style={styles.fieldLabel}>
+                  {t('profile:stats.experience')}
+                </Text>
+              </View>
+              <Text style={styles.fieldValue} numberOfLines={1}>
+                {experienceLabel}
+              </Text>
             </View>
           </View>
 
-          <View style={[styles.gridRow, styles.gridRowGap]}>
-            <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>
-                {t('profile:sections.preferredLocation')}
+          <View style={[styles.tileGrid, styles.tileGridGap]}>
+            <View style={styles.subTile}>
+              <View style={styles.subTileIconRow}>
+                <MapPin size={12} color={colors.primary.DEFAULT} />
+                <Text style={styles.fieldLabel}>
+                  {t('profile:sections.preferredLocation')}
+                </Text>
+              </View>
+              <Text style={styles.fieldValue} numberOfLines={2}>
+                {preferredCityValue}
               </Text>
-              <Text style={styles.fieldValue}>{preferredCityValue}</Text>
             </View>
-            <View style={styles.gridCol}>
-              <Text style={styles.fieldLabel}>
-                {t('profile:stats.expectedPay')}
+            <View style={[styles.subTile, styles.salarySubTile]}>
+              <View style={styles.subTileIconRow}>
+                <IndianRupee size={12} color={colors.status.successText} />
+                <Text style={styles.fieldLabel}>
+                  {t('profile:stats.expectedPay')}
+                </Text>
+              </View>
+              <Text style={styles.salaryValue} numberOfLines={2}>
+                {formattedExpectedSalary}
               </Text>
-              <Text style={styles.salaryValue}>{formattedExpectedSalary}</Text>
             </View>
           </View>
 
           <View style={styles.skillsDivider} />
-          <Text style={styles.fieldLabel}>{t('profile:sections.skills')}</Text>
-          <Text style={styles.skillsValue}>{skillsText || '—'}</Text>
-          {userProfile.secondaryTrades ? (
+          <View style={styles.subTileIconRow}>
+            <Sparkles size={13} color={colors.primary.DEFAULT} />
+            <Text style={styles.fieldLabel}>
+              {t('profile:sections.skills')}
+            </Text>
+          </View>
+          {skillChips.length > 0 ? (
+            <View style={styles.chipWrap}>
+              {skillChips.map((chip, idx) => (
+                <View key={`${chip.label}-${idx}`} style={styles.skillPill}>
+                  <Text style={styles.skillPillText}>{chip.label}</Text>
+                  {chip.proficiency ? (
+                    <Text style={styles.skillPillSub}>
+                      • {chip.proficiency}
+                    </Text>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.skillsValue}>{skillsText || '—'}</Text>
+          )}
+
+          {secondaryTradeChips.length > 0 ? (
             <>
               <View style={styles.skillsDivider} />
               <Text style={styles.fieldLabel}>
                 {t('profile:sections.secondaryTrades')}
               </Text>
-              <Text style={styles.skillsValue}>
-                {userProfile.secondaryTrades}
-              </Text>
+              <View style={styles.chipWrap}>
+                {secondaryTradeChips.map((item, idx) => (
+                  <View key={`${item}-${idx}`} style={styles.neutralPill}>
+                    <Text style={styles.neutralPillText}>{item}</Text>
+                  </View>
+                ))}
+              </View>
             </>
           ) : null}
-          {userProfile.languagesSpoken ? (
+
+          {languageChips.length > 0 ? (
             <>
               <View style={styles.skillsDivider} />
-              <Text style={styles.fieldLabel}>
-                {t('profile:sections.languagesSpoken')}
-              </Text>
-              <Text style={styles.skillsValue}>
-                {userProfile.languagesSpoken}
-              </Text>
+              <View style={styles.subTileIconRow}>
+                <Languages size={13} color={colors.status.purpleText} />
+                <Text style={styles.fieldLabel}>
+                  {t('profile:sections.languagesSpoken')}
+                </Text>
+              </View>
+              <View style={styles.chipWrap}>
+                {languageChips.map((lang, idx) => (
+                  <View key={`${lang}-${idx}`} style={styles.langPill}>
+                    <Text style={styles.langPillText}>{lang}</Text>
+                  </View>
+                ))}
+              </View>
             </>
           ) : null}
+
           {userProfile.resumeUrl ? (
             <>
               <View style={styles.skillsDivider} />
-              <View style={styles.docRow}>
+              <View style={styles.docItemTile}>
+                <View style={[styles.docMiniIcon, styles.iconHaloBlue]}>
+                  <FileText size={16} color={colors.primary.DEFAULT} />
+                </View>
                 <View style={styles.docInfoCol}>
-                  <Text style={styles.fieldLabel}>{t('profile:sections.resume')}</Text>
+                  <Text style={styles.fieldLabel}>
+                    {t('profile:sections.resume')}
+                  </Text>
                   <Text style={styles.docNum} numberOfLines={1}>
                     {userProfile.resumeUrl.split('/').pop() ||
                       userProfile.resumeUrl}
@@ -585,7 +816,9 @@ export const ProfileScreen: React.FC = () => {
                   activeOpacity={0.8}
                 >
                   <Eye size={14} color={colors.primary.DEFAULT} />
-                  <Text style={styles.docViewBtnText}>{t('common:actions.view')}</Text>
+                  <Text style={styles.docViewBtnText}>
+                    {t('common:actions.view')}
+                  </Text>
                 </TouchableOpacity>
               </View>
             </>
@@ -595,12 +828,23 @@ export const ProfileScreen: React.FC = () => {
         {/* Certifications Card (PDF 5.1 / 5.2) */}
         {userProfile.certifications.length > 0 ? (
           <View style={styles.infoCard}>
-            <Text style={styles.infoCardTitle}>
-              {t('profile:sections.certifications')}
-            </Text>
+            <View style={styles.sectionTitleGroup}>
+              <View style={[styles.sectionIconBox, styles.iconHaloAmber]}>
+                <Award size={16} color={colors.accent.DEFAULT} />
+              </View>
+              <Text style={styles.infoCardTitle}>
+                {t('profile:sections.certifications')}
+              </Text>
+            </View>
             <View style={styles.cardDivider} />
             {userProfile.certifications.map((cert, idx) => (
-              <View key={`${cert.certificate_name}-${idx}`} style={styles.docRow}>
+              <View
+                key={`${cert.certificate_name}-${idx}`}
+                style={styles.docItemTile}
+              >
+                <View style={[styles.docMiniIcon, styles.iconHaloAmber]}>
+                  <ShieldCheck size={15} color={colors.accent.DEFAULT} />
+                </View>
                 <View style={styles.docInfoCol}>
                   <Text style={styles.docType}>{cert.certificate_name}</Text>
                   <Text style={styles.docNum}>
@@ -624,7 +868,9 @@ export const ProfileScreen: React.FC = () => {
                     activeOpacity={0.8}
                   >
                     <Eye size={14} color={colors.primary.DEFAULT} />
-                    <Text style={styles.docViewBtnText}>{t('common:actions.view')}</Text>
+                    <Text style={styles.docViewBtnText}>
+                      {t('common:actions.view')}
+                    </Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -635,25 +881,33 @@ export const ProfileScreen: React.FC = () => {
         {/* Work History Card (PDF 5.1 / 5.2) */}
         {userProfile.workHistory.length > 0 ? (
           <View style={styles.infoCard}>
-            <Text style={styles.infoCardTitle}>
-              {t('profile:sections.workHistory')}
-            </Text>
+            <View style={styles.sectionTitleGroup}>
+              <View style={[styles.sectionIconBox, styles.iconHaloPurple]}>
+                <Clock size={16} color={colors.status.purpleText} />
+              </View>
+              <Text style={styles.infoCardTitle}>
+                {t('profile:sections.workHistory')}
+              </Text>
+            </View>
             <View style={styles.cardDivider} />
             {userProfile.workHistory.map((item, idx) => (
               <View
                 key={`${item.company_name}-${item.start_date}-${idx}`}
-                style={styles.historyRow}
+                style={styles.historyItemCard}
               >
-                <Text style={styles.docType}>
-                  {item.role_title} • {item.company_name}
-                </Text>
-                <Text style={styles.docNum}>
-                  {item.start_date} –{' '}
-                  {item.employment_status === 'Currently Working'
-                    ? translateEmploymentStatus('Currently Working')
-                    : item.end_date || translateEmploymentStatus('Past Job')}
-                  {item.location ? ` • ${item.location}` : ''}
-                </Text>
+                <View style={styles.historyTimelineDot} />
+                <View style={styles.docInfoCol}>
+                  <Text style={styles.docType}>
+                    {item.role_title} • {item.company_name}
+                  </Text>
+                  <Text style={styles.docNum}>
+                    {item.start_date} –{' '}
+                    {item.employment_status === 'Currently Working'
+                      ? translateEmploymentStatus('Currently Working')
+                      : item.end_date || translateEmploymentStatus('Past Job')}
+                    {item.location ? ` • ${item.location}` : ''}
+                  </Text>
+                </View>
               </View>
             ))}
           </View>
@@ -662,8 +916,10 @@ export const ProfileScreen: React.FC = () => {
         {/* Document Locker Summary Card (PDF 5.6) */}
         <View style={styles.infoCard}>
           <View style={styles.infoHeaderRow}>
-            <View style={styles.docTitleRow}>
-              <FolderLock size={17} color={colors.primary.DEFAULT} />
+            <View style={styles.sectionTitleGroup}>
+              <View style={[styles.sectionIconBox, styles.iconHaloBlue]}>
+                <FolderLock size={16} color={colors.primary.DEFAULT} />
+              </View>
               <Text style={styles.infoCardTitle}>
                 {t('profile:sections.documentLocker')}
               </Text>
@@ -671,6 +927,7 @@ export const ProfileScreen: React.FC = () => {
             <TouchableOpacity
               onPress={() => navigation.navigate('EditProfile')}
               activeOpacity={0.75}
+              style={styles.editPillBtn}
             >
               <Text style={styles.editLinkText}>
                 {t('profile:sections.addDocumentBtn')}
@@ -685,7 +942,10 @@ export const ProfileScreen: React.FC = () => {
               const isDeleting = Boolean(doc.name && deletingDocId === doc.name);
               const translatedDocType = translateDocType(doc.document_type);
               return (
-                <View key={doc.name || idx} style={styles.docRow}>
+                <View key={doc.name || idx} style={styles.docItemTile}>
+                  <View style={[styles.docMiniIcon, styles.iconHaloEmerald]}>
+                    <FileText size={15} color={colors.status.successText} />
+                  </View>
                   <View style={styles.docInfoCol}>
                     <Text style={styles.docType}>{translatedDocType}</Text>
                     <Text style={styles.docNum} numberOfLines={1}>
@@ -904,14 +1164,13 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   blueCard: {
-    backgroundColor: colors.primary.DEFAULT,
     borderRadius: borderRadius['2xl'],
     padding: spacing.md + 2,
     shadowColor: colors.primary.DEFAULT,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowOpacity: 0.24,
+    shadowRadius: 14,
+    elevation: 5,
   },
   identityRow: {
     flexDirection: 'row',
@@ -987,15 +1246,27 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.semibold,
     color: colors.text.inverse,
   },
-  availabilityPill: {
+  availRow: {
     marginTop: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  availabilityPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: borderRadius.full,
+  },
+  completenessLabel: {
+    fontSize: 11,
+    color: '#DBEAFE',
+    fontWeight: typography.fontWeight.bold,
   },
   availOnline: {
     backgroundColor: 'rgba(16, 185, 129, 0.28)',
@@ -1038,11 +1309,91 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  quickActionRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: spacing.md,
+  },
+  quickActionTileWrap: {
+    flex: 1,
+  },
+  quickActionTile: {
+    height: 92,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius['2xl'],
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 8,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  quickActionIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickActionLabel: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    textAlign: 'center',
+    lineHeight: 14,
+  },
+  iconHaloBlue: {
+    backgroundColor: colors.primary.light,
+  },
+  iconHaloEmerald: {
+    backgroundColor: colors.status.successBg,
+  },
+  iconHaloAmber: {
+    backgroundColor: colors.accent.light,
+  },
+  iconHaloPurple: {
+    backgroundColor: colors.status.purpleBg,
+  },
+  sectionTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  sectionIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editPillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primary.light,
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.full,
   },
   infoHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
   docTitleRow: {
     flexDirection: 'row',
@@ -1064,15 +1415,40 @@ const styles = StyleSheet.create({
     backgroundColor: colors.divider,
     marginVertical: 12,
   },
-  gridRow: {
+  tileGrid: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
   },
-  gridRowGap: {
-    marginTop: 14,
+  tileGridGap: {
+    marginTop: 10,
   },
-  gridCol: {
+  subTile: {
     flex: 1,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#EEF2F6',
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+  },
+  salarySubTile: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#A7F3D0',
+  },
+  subTileIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  emailStrip: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
   },
   emailInfoCol: {
     flex: 1,
@@ -1113,6 +1489,95 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
     marginTop: 4,
     lineHeight: 20,
+  },
+  chipWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 7,
+    marginTop: 8,
+  },
+  skillPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primary.light,
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.full,
+  },
+  skillPillText: {
+    fontSize: 12,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  skillPillSub: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.primary.dark,
+  },
+  neutralPill: {
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.full,
+  },
+  neutralPillText: {
+    fontSize: 12,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.primary,
+  },
+  langPill: {
+    backgroundColor: colors.status.purpleBg,
+    borderWidth: 1,
+    borderColor: colors.status.purpleBorder,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.full,
+  },
+  langPillText: {
+    fontSize: 12,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.status.purpleText,
+  },
+  docItemTile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#EEF2F6',
+    borderRadius: borderRadius.xl,
+    padding: 10,
+    marginBottom: 8,
+  },
+  docMiniIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  historyItemCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#EEF2F6',
+    borderRadius: borderRadius.xl,
+    padding: 10,
+    marginBottom: 8,
+  },
+  historyTimelineDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.status.purpleText,
+    marginTop: 5,
   },
   docRow: {
     flexDirection: 'row',

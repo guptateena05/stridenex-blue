@@ -42,5 +42,24 @@
   "badges": {
     "withinKm": "{{km}} km away",
     "verifiedEmployer": "Verified"
+  },
+  "carousel": {
+    "trustTitle": "100% Verified Employers",
+    "trustSub": "Zero registration or agent fees. Apply directly to trusted companies.",
+    "trustCta": "Explore Jobs",
+    "nearbyTitle": "Jobs Near You",
+    "nearbySub": "Browse active openings around {{city}}",
+    "nearbyCta": "See Nearby",
+    "profileTitle": "Boost Your Profile ({{percent}}%)",
+    "profileSub": "Workers with skills & ID get faster direct job offers.",
+    "profileCta": "Complete Profile",
+    "salaryTitle": "High-Paying Trade Shifts",
+    "salarySub": "Discover top monthly & daily wage jobs matched to your trade.",
+    "salaryCta": "Top Salary Jobs"
+  },
+  "trustStrip": {
+    "verified": "Verified Employers",
+    "freeApply": "100% Free Apply",
+    "directCalls": "Direct Job Offers"
   }
 }

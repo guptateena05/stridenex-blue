@@ -35,6 +35,7 @@ import {
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { formatSalaryRange } from '@/components/JobCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { GradientSurface, InteractiveScaleCard } from '@/components/VisualKit';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'JobDetails'>;
@@ -155,10 +156,15 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Top Overview Card */}
-        <View style={styles.heroCard}>
+        {/* Top Gradient Overview Card */}
+        <GradientSurface variant="blue" style={styles.heroCard}>
           <View style={styles.heroTop}>
-            <CategoryIcon category={job.category} size={28} boxSize={58} />
+            <CategoryIcon
+              category={job.category}
+              tradeName={job.tradeCategory}
+              size={28}
+              boxSize={58}
+            />
             <View style={styles.heroTextCol}>
               <Text style={styles.companyName}>{company}</Text>
               <Text style={styles.jobTitle}>{title}</Text>
@@ -177,12 +183,12 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
 
           {/* Verified Strip */}
           <View style={styles.verifiedStrip}>
-            <ShieldCheck size={16} color={colors.status.successText} />
+            <ShieldCheck size={16} color="#A7F3D0" />
             <Text style={styles.verifiedStripText}>
               {t('jobs:details.verifiedNote')}
             </Text>
           </View>
-        </View>
+        </GradientSurface>
 
         {/* Salary Highlight */}
         <View style={styles.salaryCard}>
@@ -349,13 +355,14 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
             </Text>
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity
+          <InteractiveScaleCard
             onPress={() => navigation.navigate('ApplyJob', { jobId: job.id })}
-            activeOpacity={0.88}
-            style={styles.applyBtn}
+            style={styles.applyBtnWrap}
           >
-            <Text style={styles.applyBtnText}>{t('common:actions.applyNow')}</Text>
-          </TouchableOpacity>
+            <View style={styles.applyBtn}>
+              <Text style={styles.applyBtnText}>{t('common:actions.applyNow')}</Text>
+            </View>
+          </InteractiveScaleCard>
         )}
       </View>
     </SafeAreaView>
@@ -386,11 +393,13 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   heroCard: {
-    backgroundColor: colors.surface,
     borderRadius: borderRadius['2xl'],
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    padding: spacing.md + 2,
+    shadowColor: colors.primary.DEFAULT,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
+    elevation: 4,
   },
   heroTop: {
     flexDirection: 'row',
@@ -403,12 +412,12 @@ const styles = StyleSheet.create({
   companyName: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semibold,
-    color: colors.text.secondary,
+    color: '#DBEAFE',
   },
   jobTitle: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: colors.text.inverse,
     marginTop: 4,
     lineHeight: 26,
   },
@@ -419,7 +428,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   categoryBadge: {
-    backgroundColor: colors.primary.light,
+    backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: borderRadius.lg,
@@ -427,10 +436,10 @@ const styles = StyleSheet.create({
   categoryBadgeText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.bold,
-    color: colors.primary.DEFAULT,
+    color: colors.text.inverse,
   },
   vacanciesBadge: {
-    backgroundColor: colors.accent.light,
+    backgroundColor: 'rgba(255,122,0,0.9)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: borderRadius.lg,
@@ -438,14 +447,16 @@ const styles = StyleSheet.create({
   vacanciesText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.bold,
-    color: colors.accent.dark,
+    color: colors.text.inverse,
   },
   verifiedStrip: {
     marginTop: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.status.successBg,
+    backgroundColor: 'rgba(16,185,129,0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(167,243,208,0.4)',
     borderRadius: borderRadius.xl,
     paddingHorizontal: 12,
     paddingVertical: 9,
@@ -454,7 +465,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: typography.fontSize.xs + 1,
     fontWeight: typography.fontWeight.semibold,
-    color: colors.status.successText,
+    color: colors.text.inverse,
   },
   salaryCard: {
     marginTop: spacing.md,
@@ -591,13 +602,20 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm + 1,
     fontWeight: typography.fontWeight.bold,
   },
-  applyBtn: {
+  applyBtnWrap: {
     flex: 1.4,
+  },
+  applyBtn: {
     backgroundColor: colors.primary.DEFAULT,
     borderRadius: borderRadius.xl,
     paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: colors.primary.DEFAULT,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 3,
   },
   applyBtnText: {
     color: colors.text.inverse,

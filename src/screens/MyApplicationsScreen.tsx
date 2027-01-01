@@ -54,6 +54,7 @@ import { FilePickerField } from '@/components/FilePickerField';
 import { RequestMessagesModal } from '@/components/RequestMessagesModal';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { WorkerDocumentViewerModal } from '@/components/WorkerDocumentViewerModal';
+import { EmptyStateArtwork } from '@/components/VisualKit';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'MyApplications'>;
@@ -548,9 +549,7 @@ export const MyApplicationsScreen: React.FC<Props> = ({ navigation }) => {
           </>
         ) : (
           <View style={styles.emptyBox}>
-            <View style={styles.emptyIcon}>
-              <FileText size={34} color={colors.primary.DEFAULT} />
-            </View>
+            <EmptyStateArtwork kind="apps" size={88} />
             <Text style={styles.emptyTitle}>{t('applications:emptyTitle')}</Text>
             <Text style={styles.emptySub}>{t('applications:emptySubtitle')}</Text>
             <TouchableOpacity

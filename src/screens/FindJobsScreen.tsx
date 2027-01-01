@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -19,7 +20,15 @@ import {
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpDown, Funnel, MapPin, Navigation, Search, X } from 'lucide-react-native';
+import {
+  ArrowUpDown,
+  Funnel,
+  MapPin,
+  Navigation,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react-native';
 import { MainStackParamList, MainTabParamList } from '@/navigation/types';
 import { JobCategoryId, JobListing } from '@/types';
 import { useApp } from '@/context/AppContext';
@@ -29,6 +38,7 @@ import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { JobCard } from '@/components/JobCard';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
+import { EmptyStateArtwork } from '@/components/VisualKit';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type FindNavProp = CompositeNavigationProp<
@@ -69,7 +79,7 @@ export const FindJobsScreen: React.FC = () => {
   const [minSalary, setMinSalary] = useState<SalaryFilter>(0);
   const [matchExpectedPay, setMatchExpectedPay] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('newest');
-  const [showFilters, setShowFilters] = useState(true);
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
 
   const [serverJobs, setServerJobs] = useState<JobListing[]>([]);
   const [totalJobs, setTotalJobs] = useState(0);
@@ -218,16 +228,51 @@ export const FindJobsScreen: React.FC = () => {
     return sorted;
   }, [serverJobs, minSalary, matchExpectedPay, expectedMonthlyPay, sortBy]);
 
-  const hasActiveFilters =
-    query.trim() !== '' ||
-    selectedCity !== 'All' ||
-    selectedTrade !== 'all' ||
-    selectedCategory !== 'all' ||
-    workType !== 'all' ||
-    shiftFilter !== 'all' ||
-    useGpsRadius ||
-    minSalary !== 0 ||
-    matchExpectedPay;
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (selectedCity !== 'All') count++;
+    if (selectedTrade !== 'all' || selectedCategory !== 'all') count++;
+    if (workType !== 'all') count++;
+    if (shiftFilter !== 'all') count++;
+    if (useGpsRadius) count++;
+    if (minSalary !== 0) count++;
+    if (matchExpectedPay) count++;
+    return count;
+  }, [
+    matchExpectedPay,
+    minSalary,
+    selectedCategory,
+    selectedCity,
+    selectedTrade,
+    shiftFilter,
+    useGpsRadius,
+    workType,
+  ]);
+
+  const hasActiveFilters = query.trim() !== '' || activeFilterCount > 0;
+
+  const selectedTradeLabel = useMemo(() => {
+    if (selectedTrade === 'all') return null;
+    const found = tradeCategories.find(item => item.name === selectedTrade);
+    if (!found) return selectedTrade;
+    return translateTradeCode(
+      found.trade_code || found.name,
+      found.trade_name || found.name,
+    );
+  }, [selectedTrade, tradeCategories]);
+
+  const sortLabel =
+    sortBy === 'salary'
+      ? t('jobs:findJobs.sortSalaryHigh')
+      : sortBy === 'nearby'
+        ? t('jobs:findJobs.sortNearby')
+        : t('jobs:findJobs.sortNewest');
+
+  const cycleSort = () => {
+    setSortBy(prev =>
+      prev === 'newest' ? 'salary' : prev === 'salary' ? 'nearby' : 'newest',
+    );
+  };
 
   const clearAllFilters = () => {
     setQuery('');
@@ -244,21 +289,43 @@ export const FindJobsScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* Clean White Header + Search */}
+      {/* Clean White Header + Search + Compact Quick-Filter Bar */}
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <Text style={styles.headerTitle}>{t('jobs:findJobs.title')}</Text>
           <View style={styles.headerActions}>
             <LanguageToggle compactPill />
             <TouchableOpacity
-              onPress={() => setShowFilters(s => !s)}
-              activeOpacity={0.8}
-              style={styles.filterToggleBtn}
+              onPress={() => setFilterModalOpen(true)}
+              activeOpacity={0.85}
+              style={[
+                styles.filterToggleBtn,
+                activeFilterCount > 0 && styles.filterToggleBtnActive,
+              ]}
             >
-              <Funnel size={15} color={colors.primary.DEFAULT} />
-              <Text style={styles.filterToggleText}>
+              <Funnel
+                size={15}
+                color={
+                  activeFilterCount > 0
+                    ? colors.text.inverse
+                    : colors.primary.DEFAULT
+                }
+              />
+              <Text
+                style={[
+                  styles.filterToggleText,
+                  activeFilterCount > 0 && styles.filterToggleTextActive,
+                ]}
+              >
                 {t('common:actions.filter')}
               </Text>
+              {activeFilterCount > 0 ? (
+                <View style={styles.filterCountBadge}>
+                  <Text style={styles.filterCountText}>
+                    {activeFilterCount}
+                  </Text>
+                </View>
+              ) : null}
             </TouchableOpacity>
           </View>
         </View>
@@ -275,11 +342,201 @@ export const FindJobsScreen: React.FC = () => {
             style={styles.searchInput}
           />
           {query ? (
-            <TouchableOpacity onPress={() => setQuery('')}>
+            <TouchableOpacity onPress={() => setQuery('')} hitSlop={8}>
               <X size={18} color={colors.text.muted} />
             </TouchableOpacity>
           ) : null}
         </View>
+
+        {/* Single Sleek Quick-Filter Bar */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.quickBarScroll}
+          style={styles.quickBarWrap}
+        >
+          <TouchableOpacity
+            onPress={cycleSort}
+            activeOpacity={0.85}
+            style={styles.quickSortChip}
+          >
+            <ArrowUpDown size={13} color={colors.primary.DEFAULT} />
+            <Text style={styles.quickSortText}>{sortLabel}</Text>
+          </TouchableOpacity>
+
+          {selectedCity !== 'All' ? (
+            <View style={styles.activePillWrap}>
+              <TouchableOpacity
+                onPress={() => setFilterModalOpen(true)}
+                style={styles.activePillLeft}
+              >
+                <MapPin size={12} color={colors.text.inverse} />
+                <Text style={styles.activePillText}>{selectedCity}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setSelectedCity('All')}
+                hitSlop={6}
+                style={styles.activePillClose}
+              >
+                <X size={12} color={colors.text.inverse} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={() => setFilterModalOpen(true)}
+              style={styles.quickChip}
+            >
+              <MapPin size={12} color={colors.text.secondary} />
+              <Text style={styles.quickChipText}>
+                {t('jobs:findJobs.filterCity')}
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          {selectedTradeLabel ? (
+            <View style={styles.activePillWrap}>
+              <TouchableOpacity
+                onPress={() => setFilterModalOpen(true)}
+                style={styles.activePillLeft}
+              >
+                <Text style={styles.activePillText}>{selectedTradeLabel}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setSelectedTrade('all');
+                  setSelectedCategory('all');
+                }}
+                hitSlop={6}
+                style={styles.activePillClose}
+              >
+                <X size={12} color={colors.text.inverse} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={() => setFilterModalOpen(true)}
+              style={styles.quickChip}
+            >
+              <Text style={styles.quickChipText}>
+                {t('jobs:findJobs.filterCategory')}
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          {expectedMonthlyPay > 0 ? (
+            <TouchableOpacity
+              onPress={() => setMatchExpectedPay(v => !v)}
+              style={[
+                styles.quickChip,
+                matchExpectedPay && styles.quickChipActive,
+              ]}
+            >
+              <Sparkles
+                size={12}
+                color={
+                  matchExpectedPay
+                    ? colors.text.inverse
+                    : colors.status.successText
+                }
+              />
+              <Text
+                style={[
+                  styles.quickChipText,
+                  matchExpectedPay && styles.quickChipTextActive,
+                ]}
+              >
+                {t('jobs:findJobs.matchMyPayChip', {
+                  amount: expectedMonthlyPay.toLocaleString('en-IN'),
+                })}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+
+          {hasGpsCoords ? (
+            <TouchableOpacity
+              onPress={() => setUseGpsRadius(v => !v)}
+              style={[
+                styles.quickChip,
+                useGpsRadius && styles.quickChipActive,
+              ]}
+            >
+              <Navigation
+                size={12}
+                color={
+                  useGpsRadius ? colors.text.inverse : colors.primary.DEFAULT
+                }
+              />
+              <Text
+                style={[
+                  styles.quickChipText,
+                  useGpsRadius && styles.quickChipTextActive,
+                ]}
+              >
+                {t('jobs:findJobs.withinKm', {
+                  km: userProfile.maxTravelKm || 25,
+                })}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+
+          {workType !== 'all' ? (
+            <View style={styles.activePillWrap}>
+              <TouchableOpacity
+                onPress={() => setFilterModalOpen(true)}
+                style={styles.activePillLeft}
+              >
+                <Text style={styles.activePillText}>{workType}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setWorkType('all')}
+                hitSlop={6}
+                style={styles.activePillClose}
+              >
+                <X size={12} color={colors.text.inverse} />
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
+          {shiftFilter !== 'all' ? (
+            <View style={styles.activePillWrap}>
+              <TouchableOpacity
+                onPress={() => setFilterModalOpen(true)}
+                style={styles.activePillLeft}
+              >
+                <Text style={styles.activePillText}>
+                  {translateShift(shiftFilter)}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setShiftFilter('all')}
+                hitSlop={6}
+                style={styles.activePillClose}
+              >
+                <X size={12} color={colors.text.inverse} />
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
+          {minSalary !== 0 ? (
+            <View style={styles.activePillWrap}>
+              <TouchableOpacity
+                onPress={() => setFilterModalOpen(true)}
+                style={styles.activePillLeft}
+              >
+                <Text style={styles.activePillText}>
+                  ₹{minSalary.toLocaleString('en-IN')}+
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setMinSalary(0)}
+                hitSlop={6}
+                style={styles.activePillClose}
+              >
+                <X size={12} color={colors.text.inverse} />
+              </TouchableOpacity>
+            </View>
+          ) : null}
+        </ScrollView>
       </View>
 
       <ScrollView
@@ -293,284 +550,6 @@ export const FindJobsScreen: React.FC = () => {
           />
         }
       >
-        {/* Expandable Filter Panel */}
-        {showFilters ? (
-          <View style={styles.filterPanel}>
-            {/* City Filter (searchable dropdown from get_cities API) */}
-            <Text style={styles.filterHeading}>{t('jobs:findJobs.filterCity')}</Text>
-            <SearchableDropdown
-              value={selectedCity}
-              options={cityDropdown.options}
-              onSelect={val => setSelectedCity(val)}
-              onSearchChange={cityDropdown.onSearchChange}
-              loading={cityDropdown.loading}
-              placeholder={t('common:labels.all')}
-              searchPlaceholder={t('onboarding:searchCityPh')}
-              modalTitle={t('jobs:findJobs.filterCity')}
-              leftIcon={<MapPin size={16} color={colors.primary.DEFAULT} />}
-              allowClear={selectedCity !== 'All'}
-              onClear={() => setSelectedCity('All')}
-              containerStyle={styles.cityDropdownWrap}
-            />
-
-            {/* Category Filter */}
-            <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
-              {t('jobs:findJobs.filterCategory')}
-            </Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}
-            >
-              <TouchableOpacity
-                onPress={() => {
-                  setSelectedTrade('all');
-                  setSelectedCategory('all');
-                }}
-                style={[
-                  styles.chip,
-                  selectedTrade === 'all' &&
-                    selectedCategory === 'all' &&
-                    styles.chipActive,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    selectedTrade === 'all' &&
-                      selectedCategory === 'all' &&
-                      styles.chipTextActive,
-                  ]}
-                >
-                  {t('common:labels.all')}
-                </Text>
-              </TouchableOpacity>
-
-              {tradeCategories.map(item => {
-                const rawTradeLabel = item.trade_name || item.name;
-                const tradeLabel = translateTradeCode(
-                  item.trade_code || item.name,
-                  rawTradeLabel,
-                );
-                const mappedCat = tradeOptionToCategoryId(
-                  rawTradeLabel,
-                  item.trade_code,
-                );
-                const active =
-                  selectedTrade === item.name ||
-                  (selectedTrade === 'all' && selectedCategory === mappedCat);
-                return (
-                  <TouchableOpacity
-                    key={item.name}
-                    onPress={() => {
-                      setSelectedTrade(item.name);
-                      setSelectedCategory(mappedCat);
-                    }}
-                    style={[styles.chip, active && styles.chipActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        active && styles.chipTextActive,
-                      ]}
-                    >
-                      {tradeLabel}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-
-            {/* Work Type Filter (PDF 5.1) */}
-            <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
-              {t('jobs:details.workTypeLabel')}
-            </Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}
-            >
-              {(
-                [
-                  { value: 'all', label: t('common:labels.all') },
-                  { value: 'Full-Time', label: t('jobs:findJobs.workTypeFullTime') },
-                  { value: 'Contract', label: t('jobs:findJobs.workTypeContract') },
-                  { value: 'Daily Wage', label: t('jobs:findJobs.workTypeDailyWage') },
-                ] as const
-              ).map(opt => {
-                const active = workType === opt.value;
-                return (
-                  <TouchableOpacity
-                    key={opt.value}
-                    onPress={() => setWorkType(opt.value)}
-                    style={[styles.chip, active && styles.chipActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        active && styles.chipTextActive,
-                      ]}
-                    >
-                      {opt.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-
-            {/* Shift Filter (PDF 5.1) */}
-            <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
-              {t('jobs:findJobs.filterShift')}
-            </Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}
-            >
-              {(
-                [
-                  { value: 'all', label: t('common:labels.all') },
-                  { value: 'Day Shift', label: translateShift('Day Shift') },
-                  { value: 'Night Shift', label: translateShift('Night Shift') },
-                  { value: 'Rotational', label: translateShift('Rotational Shift') },
-                ] as const
-              ).map(opt => {
-                const active = shiftFilter === opt.value;
-                return (
-                  <TouchableOpacity
-                    key={opt.value}
-                    onPress={() => setShiftFilter(opt.value)}
-                    style={[styles.chip, active && styles.chipActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        active && styles.chipTextActive,
-                      ]}
-                    >
-                      {opt.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-
-              {hasGpsCoords ? (
-                <TouchableOpacity
-                  onPress={() => setUseGpsRadius(v => !v)}
-                  style={[
-                    styles.chip,
-                    styles.gpsChip,
-                    useGpsRadius && styles.chipActive,
-                  ]}
-                >
-                  <Navigation
-                    size={12}
-                    color={
-                      useGpsRadius ? colors.text.inverse : colors.primary.DEFAULT
-                    }
-                  />
-                  <Text
-                    style={[
-                      styles.chipText,
-                      useGpsRadius && styles.chipTextActive,
-                    ]}
-                  >
-                    {t('jobs:findJobs.withinKm', { km: userProfile.maxTravelKm || 25 })}
-                  </Text>
-                </TouchableOpacity>
-              ) : null}
-            </ScrollView>
-
-            {/* Salary Filter */}
-            <Text style={[styles.filterHeading, styles.filterHeadingGap]}>
-              {t('jobs:findJobs.salaryLabel')}
-            </Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}
-            >
-              {expectedMonthlyPay > 0 ? (
-                <TouchableOpacity
-                  onPress={() => setMatchExpectedPay(v => !v)}
-                  style={[styles.chip, matchExpectedPay && styles.chipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      matchExpectedPay && styles.chipTextActive,
-                    ]}
-                  >
-                    {t('jobs:findJobs.matchMyPayChip', {
-                      amount: expectedMonthlyPay.toLocaleString('en-IN'),
-                    })}
-                  </Text>
-                </TouchableOpacity>
-              ) : null}
-              {(
-                [
-                  { value: 0, label: t('jobs:findJobs.salaryAll') },
-                  { value: 15000, label: t('jobs:findJobs.salary15k') },
-                  { value: 20000, label: t('jobs:findJobs.salary20k') },
-                  { value: 25000, label: t('jobs:findJobs.salary25k') },
-                ] as const
-              ).map(opt => {
-                const active = minSalary === opt.value;
-                return (
-                  <TouchableOpacity
-                    key={opt.value}
-                    onPress={() => setMinSalary(opt.value)}
-                    style={[styles.chip, active && styles.chipActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        active && styles.chipTextActive,
-                      ]}
-                    >
-                      {opt.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-
-            {/* Sort Options */}
-            <View style={styles.sortRow}>
-              <View style={styles.sortLabelWrap}>
-                <ArrowUpDown size={14} color={colors.text.secondary} />
-                <Text style={styles.filterHeading}>{t('jobs:findJobs.sortLabel')}</Text>
-              </View>
-              <View style={styles.sortPills}>
-                {(
-                  [
-                    { id: 'newest', label: t('jobs:findJobs.sortNewest') },
-                    { id: 'salary', label: t('jobs:findJobs.sortSalaryHigh') },
-                    { id: 'nearby', label: t('jobs:findJobs.sortNearby') },
-                  ] as const
-                ).map(opt => {
-                  const active = sortBy === opt.id;
-                  return (
-                    <TouchableOpacity
-                      key={opt.id}
-                      onPress={() => setSortBy(opt.id)}
-                      style={[styles.sortChip, active && styles.sortChipActive]}
-                    >
-                      <Text
-                        style={[
-                          styles.sortChipText,
-                          active && styles.sortChipTextActive,
-                        ]}
-                      >
-                        {opt.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-        ) : null}
 
         {/* Results Count Bar */}
         <View style={styles.countBar}>
@@ -628,7 +607,7 @@ export const FindJobsScreen: React.FC = () => {
             </>
           ) : (
             <View style={styles.emptyBox}>
-              <Search size={36} color={colors.text.muted} />
+              <EmptyStateArtwork kind="jobs" size={88} />
               <Text style={styles.emptyTitle}>{t('jobs:findJobs.emptyTitle')}</Text>
               <Text style={styles.emptySub}>{t('jobs:findJobs.emptySubtitle')}</Text>
               <TouchableOpacity
@@ -643,6 +622,355 @@ export const FindJobsScreen: React.FC = () => {
           )}
         </View>
       </ScrollView>
+
+      {/* Organized Filter Bottom-Sheet Modal */}
+      <Modal
+        visible={filterModalOpen}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setFilterModalOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHandle} />
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {t('common:actions.filter')}
+              </Text>
+              <View style={styles.modalHeaderRight}>
+                {hasActiveFilters ? (
+                  <TouchableOpacity
+                    onPress={clearAllFilters}
+                    hitSlop={8}
+                    style={styles.modalResetBtn}
+                  >
+                    <Text style={styles.modalResetText}>
+                      {t('jobs:findJobs.clearFilters')}
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
+                <TouchableOpacity
+                  onPress={() => setFilterModalOpen(false)}
+                  style={styles.modalCloseBtn}
+                >
+                  <X size={18} color={colors.text.primary} />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.modalScrollContent}
+            >
+              {/* Sort By */}
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>
+                  {t('jobs:findJobs.sortLabel')}
+                </Text>
+                <View style={styles.wrapChips}>
+                  {(
+                    [
+                      { id: 'newest', label: t('jobs:findJobs.sortNewest') },
+                      { id: 'salary', label: t('jobs:findJobs.sortSalaryHigh') },
+                      { id: 'nearby', label: t('jobs:findJobs.sortNearby') },
+                    ] as const
+                  ).map(opt => {
+                    const active = sortBy === opt.id;
+                    return (
+                      <TouchableOpacity
+                        key={opt.id}
+                        onPress={() => setSortBy(opt.id)}
+                        style={[styles.chip, active && styles.chipActive]}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            active && styles.chipTextActive,
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* City */}
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>
+                  {t('jobs:findJobs.filterCity')}
+                </Text>
+                <SearchableDropdown
+                  value={selectedCity}
+                  options={cityDropdown.options}
+                  onSelect={val => setSelectedCity(val)}
+                  onSearchChange={cityDropdown.onSearchChange}
+                  loading={cityDropdown.loading}
+                  placeholder={t('common:labels.all')}
+                  searchPlaceholder={t('onboarding:searchCityPh')}
+                  modalTitle={t('jobs:findJobs.filterCity')}
+                  leftIcon={<MapPin size={16} color={colors.primary.DEFAULT} />}
+                  allowClear={selectedCity !== 'All'}
+                  onClear={() => setSelectedCity('All')}
+                />
+              </View>
+
+              {/* Trade */}
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>
+                  {t('jobs:findJobs.filterCategory')}
+                </Text>
+                <View style={styles.wrapChips}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSelectedTrade('all');
+                      setSelectedCategory('all');
+                    }}
+                    style={[
+                      styles.chip,
+                      selectedTrade === 'all' &&
+                        selectedCategory === 'all' &&
+                        styles.chipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        selectedTrade === 'all' &&
+                          selectedCategory === 'all' &&
+                          styles.chipTextActive,
+                      ]}
+                    >
+                      {t('common:labels.all')}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {tradeCategories.map(item => {
+                    const rawTradeLabel = item.trade_name || item.name;
+                    const tradeLabel = translateTradeCode(
+                      item.trade_code || item.name,
+                      rawTradeLabel,
+                    );
+                    const mappedCat = tradeOptionToCategoryId(
+                      rawTradeLabel,
+                      item.trade_code,
+                    );
+                    const active =
+                      selectedTrade === item.name ||
+                      (selectedTrade === 'all' &&
+                        selectedCategory === mappedCat);
+                    return (
+                      <TouchableOpacity
+                        key={item.name}
+                        onPress={() => {
+                          setSelectedTrade(item.name);
+                          setSelectedCategory(mappedCat);
+                        }}
+                        style={[styles.chip, active && styles.chipActive]}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            active && styles.chipTextActive,
+                          ]}
+                        >
+                          {tradeLabel}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Work Type */}
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>
+                  {t('jobs:details.workTypeLabel')}
+                </Text>
+                <View style={styles.wrapChips}>
+                  {(
+                    [
+                      { value: 'all', label: t('common:labels.all') },
+                      {
+                        value: 'Full-Time',
+                        label: t('jobs:findJobs.workTypeFullTime'),
+                      },
+                      {
+                        value: 'Contract',
+                        label: t('jobs:findJobs.workTypeContract'),
+                      },
+                      {
+                        value: 'Daily Wage',
+                        label: t('jobs:findJobs.workTypeDailyWage'),
+                      },
+                    ] as const
+                  ).map(opt => {
+                    const active = workType === opt.value;
+                    return (
+                      <TouchableOpacity
+                        key={opt.value}
+                        onPress={() => setWorkType(opt.value)}
+                        style={[styles.chip, active && styles.chipActive]}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            active && styles.chipTextActive,
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Shift & Radius */}
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>
+                  {t('jobs:findJobs.filterShift')}
+                </Text>
+                <View style={styles.wrapChips}>
+                  {(
+                    [
+                      { value: 'all', label: t('common:labels.all') },
+                      {
+                        value: 'Day Shift',
+                        label: translateShift('Day Shift'),
+                      },
+                      {
+                        value: 'Night Shift',
+                        label: translateShift('Night Shift'),
+                      },
+                      {
+                        value: 'Rotational',
+                        label: translateShift('Rotational Shift'),
+                      },
+                    ] as const
+                  ).map(opt => {
+                    const active = shiftFilter === opt.value;
+                    return (
+                      <TouchableOpacity
+                        key={opt.value}
+                        onPress={() => setShiftFilter(opt.value)}
+                        style={[styles.chip, active && styles.chipActive]}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            active && styles.chipTextActive,
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+
+                  {hasGpsCoords ? (
+                    <TouchableOpacity
+                      onPress={() => setUseGpsRadius(v => !v)}
+                      style={[
+                        styles.chip,
+                        styles.gpsChip,
+                        useGpsRadius && styles.chipActive,
+                      ]}
+                    >
+                      <Navigation
+                        size={12}
+                        color={
+                          useGpsRadius
+                            ? colors.text.inverse
+                            : colors.primary.DEFAULT
+                        }
+                      />
+                      <Text
+                        style={[
+                          styles.chipText,
+                          useGpsRadius && styles.chipTextActive,
+                        ]}
+                      >
+                        {t('jobs:findJobs.withinKm', {
+                          km: userProfile.maxTravelKm || 25,
+                        })}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              </View>
+
+              {/* Minimum Salary */}
+              <View style={styles.modalSection}>
+                <Text style={styles.modalSectionLabel}>
+                  {t('jobs:findJobs.salaryLabel')}
+                </Text>
+                <View style={styles.wrapChips}>
+                  {expectedMonthlyPay > 0 ? (
+                    <TouchableOpacity
+                      onPress={() => setMatchExpectedPay(v => !v)}
+                      style={[
+                        styles.chip,
+                        matchExpectedPay && styles.chipActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          matchExpectedPay && styles.chipTextActive,
+                        ]}
+                      >
+                        {t('jobs:findJobs.matchMyPayChip', {
+                          amount: expectedMonthlyPay.toLocaleString('en-IN'),
+                        })}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {(
+                    [
+                      { value: 0, label: t('jobs:findJobs.salaryAll') },
+                      { value: 15000, label: t('jobs:findJobs.salary15k') },
+                      { value: 20000, label: t('jobs:findJobs.salary20k') },
+                      { value: 25000, label: t('jobs:findJobs.salary25k') },
+                    ] as const
+                  ).map(opt => {
+                    const active = minSalary === opt.value;
+                    return (
+                      <TouchableOpacity
+                        key={opt.value}
+                        onPress={() => setMinSalary(opt.value)}
+                        style={[styles.chip, active && styles.chipActive]}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            active && styles.chipTextActive,
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            </ScrollView>
+
+            <View style={styles.modalFooter}>
+              <TouchableOpacity
+                onPress={() => setFilterModalOpen(false)}
+                activeOpacity={0.85}
+                style={styles.modalApplyBtn}
+              >
+                <Text style={styles.modalApplyText}>
+                  {t('common:actions.done')} ({filteredJobs.length})
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -687,10 +1015,101 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: borderRadius.full,
   },
+  filterToggleBtnActive: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderColor: colors.primary.DEFAULT,
+  },
   filterToggleText: {
     color: colors.primary.DEFAULT,
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.bold,
+  },
+  filterToggleTextActive: {
+    color: colors.text.inverse,
+  },
+  filterCountBadge: {
+    minWidth: 17,
+    height: 17,
+    borderRadius: 9,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  filterCountText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: colors.primary.DEFAULT,
+  },
+  quickBarWrap: {
+    marginTop: 10,
+  },
+  quickBarScroll: {
+    gap: 8,
+    alignItems: 'center',
+    paddingRight: 4,
+  },
+  quickSortChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.primary.light,
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+  },
+  quickSortText: {
+    fontSize: 12,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  quickChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+  },
+  quickChipActive: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderColor: colors.primary.DEFAULT,
+  },
+  quickChipText: {
+    fontSize: 12,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.primary,
+  },
+  quickChipTextActive: {
+    color: colors.text.inverse,
+  },
+  activePillWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: borderRadius.full,
+    paddingLeft: 10,
+    paddingRight: 6,
+    paddingVertical: 6,
+    gap: 4,
+  },
+  activePillLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  activePillText: {
+    fontSize: 12,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.inverse,
+  },
+  activePillClose: {
+    padding: 2,
   },
   searchWrap: {
     flexDirection: 'row',
@@ -882,6 +1301,104 @@ const styles = StyleSheet.create({
   loadMoreText: {
     color: colors.primary.DEFAULT,
     fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '84%',
+    paddingTop: 10,
+  },
+  modalHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#CBD5E1',
+    alignSelf: 'center',
+    marginBottom: 8,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
+  },
+  modalTitle: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  modalHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  modalResetBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: borderRadius.full,
+    backgroundColor: '#FEF2F2',
+  },
+  modalResetText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+    color: '#DC2626',
+  },
+  modalCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalScrollContent: {
+    paddingHorizontal: spacing.md,
+    paddingTop: 12,
+    paddingBottom: spacing.md,
+  },
+  modalSection: {
+    marginBottom: 18,
+  },
+  modalSectionLabel: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.secondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+    marginBottom: 8,
+  },
+  wrapChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  modalFooter: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  modalApplyBtn: {
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: borderRadius.xl,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalApplyText: {
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.bold,
   },
 });

@@ -52,6 +52,12 @@ import { tradeOptionToCategoryId } from '@/utils/tradeCategories';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { RequestMessagesModal } from '@/components/RequestMessagesModal';
+import {
+  EmptyStateArtwork,
+  GradientSurface,
+  InteractiveScaleCard,
+  SpotlightVectorArtwork,
+} from '@/components/VisualKit';
 import { AppAlert } from '@/utils/appAlert';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
@@ -475,6 +481,30 @@ export const MyWorkScreen: React.FC = () => {
           />
         }
       >
+        <GradientSurface variant="indigo" style={styles.workHeroBanner}>
+          <View style={styles.workHeroTextCol}>
+            <Text style={styles.workHeroTitle}>{t('work:title')}</Text>
+            <Text style={styles.workHeroSub} numberOfLines={2}>
+              {t('work:subtitle')}
+            </Text>
+            <View style={styles.workHeroStatsRow}>
+              <View style={styles.workHeroStatPill}>
+                <Sparkles size={12} color="#FDE68A" />
+                <Text style={styles.workHeroStatText}>
+                  {t('work:tabs.offersAndInvites')}: {totalOffersCount}
+                </Text>
+              </View>
+              <View style={styles.workHeroStatPill}>
+                <Briefcase size={12} color="#A7F3D0" />
+                <Text style={styles.workHeroStatText}>
+                  {t('work:tabs.activeWork')}: {activeWorkItems.length}
+                </Text>
+              </View>
+            </View>
+          </View>
+          <SpotlightVectorArtwork kind="verified" size={56} />
+        </GradientSurface>
+
         {mainTab === 'offers' && offerSubTab === 'requests' ? (
           <>
             {directRequestsLoading && filteredRequests.length === 0 ? (
@@ -492,7 +522,10 @@ export const MyWorkScreen: React.FC = () => {
                 const busy = respondingId === req.name;
 
                 return (
-                  <View key={req.name} style={styles.card}>
+                  <View
+                    key={req.name}
+                    style={[styles.card, { borderLeftColor: badge.text }]}
+                  >
                     <View style={styles.reqTopRow}>
                       <View style={styles.reqKindBadge}>
                         <Sparkles size={12} color={colors.primary.DEFAULT} />
@@ -526,35 +559,37 @@ export const MyWorkScreen: React.FC = () => {
                       </Text>
                     </View>
 
-                    <View style={styles.infoGrid}>
-                      {req.offered_pay_display || req.offered_pay_amount ? (
-                        <View style={styles.infoRow}>
+                    {req.offered_pay_display || req.offered_pay_amount ? (
+                      <View style={styles.payHighlightBox}>
+                        <View style={styles.payHalo}>
                           <IndianRupee
-                            size={15}
+                            size={14}
                             color={colors.status.successText}
                           />
-                          <Text style={styles.payText}>
-                            {req.offered_pay_display ||
-                              `₹${formatLocalizedNumber(
-                                Math.round(Number(req.offered_pay_amount)),
-                              )} ${req.pay_unit ? translatePayUnit(req.pay_unit) : ''}`}
-                          </Text>
                         </View>
-                      ) : null}
+                        <Text style={styles.payHighlightText}>
+                          {req.offered_pay_display ||
+                            `₹${formatLocalizedNumber(
+                              Math.round(Number(req.offered_pay_amount)),
+                            )} ${req.pay_unit ? translatePayUnit(req.pay_unit) : ''}`}
+                        </Text>
+                      </View>
+                    ) : null}
 
+                    <View style={styles.metaPillsWrap}>
                       {req.work_site ? (
-                        <View style={styles.infoRow}>
-                          <MapPin size={15} color={colors.primary.DEFAULT} />
-                          <Text style={styles.infoText}>
+                        <View style={styles.metaPillChip}>
+                          <MapPin size={13} color={colors.primary.DEFAULT} />
+                          <Text style={styles.metaPillText}>
                             {t('work:offers.workSite')}: {req.work_site}
                           </Text>
                         </View>
                       ) : null}
 
                       {req.start_date ? (
-                        <View style={styles.infoRow}>
-                          <Calendar size={15} color={colors.text.secondary} />
-                          <Text style={styles.infoText}>
+                        <View style={styles.metaPillChip}>
+                          <Calendar size={13} color={colors.text.secondary} />
+                          <Text style={styles.metaPillText}>
                             {t('work:offers.startDate')}: {req.start_date}
                             {req.duration_text ? ` (${req.duration_text})` : ''}
                           </Text>
@@ -562,9 +597,9 @@ export const MyWorkScreen: React.FC = () => {
                       ) : null}
 
                       {req.expires_on ? (
-                        <View style={styles.infoRow}>
-                          <Clock size={15} color={colors.text.muted} />
-                          <Text style={styles.infoText}>
+                        <View style={styles.metaPillChip}>
+                          <Clock size={13} color={colors.text.muted} />
+                          <Text style={styles.metaPillText}>
                             {t('work:offers.expiresOn', {
                               date: req.expires_on,
                             })}
@@ -662,13 +697,21 @@ export const MyWorkScreen: React.FC = () => {
               })
             ) : (
               <View style={styles.emptyBox}>
-                <Sparkles size={36} color={colors.primary.DEFAULT} />
+                <EmptyStateArtwork kind="offers" size={86} />
                 <Text style={styles.emptyTitle}>
                   {t('work:offers.emptyTitle')}
                 </Text>
                 <Text style={styles.emptyText}>
                   {t('work:offers.emptySubtitle')}
                 </Text>
+                <InteractiveScaleCard
+                  onPress={() => navigation.navigate('FindJobsTab')}
+                  style={styles.emptyCtaBtn}
+                >
+                  <Text style={styles.emptyCtaText}>
+                    {t('jobs:savedJobs.browseBtn')}
+                  </Text>
+                </InteractiveScaleCard>
               </View>
             )}
             {reqHasMore ? (
@@ -871,13 +914,21 @@ export const MyWorkScreen: React.FC = () => {
             })
           ) : (
             <View style={styles.emptyBox}>
-              <Briefcase size={36} color={colors.primary.DEFAULT} />
+              <EmptyStateArtwork kind="offers" size={86} />
               <Text style={styles.emptyTitle}>
                 {t('work:jobOffers.emptyTitle')}
               </Text>
               <Text style={styles.emptyText}>
                 {t('work:jobOffers.emptySubtitle')}
               </Text>
+              <InteractiveScaleCard
+                onPress={() => navigation.navigate('FindJobsTab')}
+                style={styles.emptyCtaBtn}
+              >
+                <Text style={styles.emptyCtaText}>
+                  {t('jobs:savedJobs.browseBtn')}
+                </Text>
+              </InteractiveScaleCard>
             </View>
           )
         ) : null}
@@ -909,7 +960,7 @@ export const MyWorkScreen: React.FC = () => {
               return (
                 <View
                   key={`${item.source_type}-${item.reference_name}`}
-                  style={styles.card}
+                  style={[styles.card, { borderLeftColor: badge.text }]}
                 >
                   <View style={styles.cardTop}>
                     <CategoryIcon category={category} size={22} boxSize={46} />
@@ -1042,13 +1093,21 @@ export const MyWorkScreen: React.FC = () => {
             })
           ) : (
             <View style={styles.emptyBox}>
-              <Briefcase size={36} color={colors.text.muted} />
+              <EmptyStateArtwork kind="apps" size={86} />
               <Text style={styles.emptyTitle}>
                 {t('work:current.emptyTitle')}
               </Text>
               <Text style={styles.emptyText}>
                 {t('work:current.emptySubtitle')}
               </Text>
+              <InteractiveScaleCard
+                onPress={() => navigation.navigate('FindJobsTab')}
+                style={styles.emptyCtaBtn}
+              >
+                <Text style={styles.emptyCtaText}>
+                  {t('jobs:savedJobs.browseBtn')}
+                </Text>
+              </InteractiveScaleCard>
             </View>
           )
         ) : null}
@@ -1194,12 +1253,136 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     minHeight: '100%',
   },
+  workHeroBanner: {
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    shadowColor: '#1E3A8A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  workHeroTextCol: {
+    flex: 1,
+  },
+  workHeroTitle: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.inverse,
+  },
+  workHeroSub: {
+    fontSize: typography.fontSize.xs + 1,
+    color: 'rgba(255,255,255,0.88)',
+    marginTop: 2,
+    lineHeight: 17,
+  },
+  workHeroStatsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 10,
+  },
+  workHeroStatPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.28)',
+    borderRadius: borderRadius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  workHeroStatText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.inverse,
+  },
+  payHighlightBox: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  payHalo: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  payHighlightText: {
+    flex: 1,
+    fontSize: typography.fontSize.sm + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.status.successText,
+  },
+  metaPillsWrap: {
+    marginTop: 10,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  metaPillChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#EEF2F6',
+    borderRadius: borderRadius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    maxWidth: '100%',
+  },
+  metaPillText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.medium,
+    color: colors.text.secondary,
+    flexShrink: 1,
+  },
+  emptyCtaBtn: {
+    marginTop: 14,
+    backgroundColor: colors.primary.DEFAULT,
+    paddingHorizontal: 20,
+    paddingVertical: 11,
+    borderRadius: borderRadius.xl,
+    shadowColor: colors.primary.DEFAULT,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.22,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  emptyCtaText: {
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+  },
   card: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius['2xl'],
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
+    borderLeftWidth: 3.5,
+    borderLeftColor: colors.primary.DEFAULT,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
     marginBottom: 12,
   },
   reqTopRow: {

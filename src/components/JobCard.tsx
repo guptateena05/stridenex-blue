@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -8,11 +7,14 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
+  ArrowRight,
   Bookmark,
   CircleCheck,
   Clock,
+  IndianRupee,
   MapPin,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react-native';
 import { JobListing } from '@/types';
 import { borderRadius, colors, spacing, typography } from '@/theme';
@@ -24,6 +26,7 @@ import {
   translateShift,
 } from '@/localization';
 import { CategoryIcon } from './CategoryIcon';
+import { InteractiveScaleCard } from './VisualKit';
 
 interface JobCardProps {
   job: JobListing;
@@ -96,16 +99,17 @@ export const JobCard: React.FC<JobCardProps> = ({
       : `${formatLocalizedNumber(job.postedDaysAgo, language)} ${t('labels.daysAgo')}`;
 
   return (
-    <Pressable
+    <InteractiveScaleCard
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        compact && styles.compactCard,
-        pressed && styles.cardPressed,
-      ]}
+      style={[styles.card, compact && styles.compactCard]}
     >
       <View style={styles.topRow}>
-        <CategoryIcon category={job.category} size={22} boxSize={46} />
+        <CategoryIcon
+          category={job.category}
+          tradeName={job.tradeCategory}
+          size={22}
+          boxSize={48}
+        />
 
         <View style={styles.headerMeta}>
           <View style={styles.companyRow}>
@@ -139,17 +143,24 @@ export const JobCard: React.FC<JobCardProps> = ({
       </View>
 
       <View style={styles.salaryBox}>
-        <Text
-          style={[styles.salaryText, compact && styles.salaryTextCompact]}
-        >
-          {formatSalaryRange(job, t('labels.perMonth'), t('labels.perDay'))}
-        </Text>
-        <Text style={styles.postedText}>{postedLabel}</Text>
+        <View style={styles.salaryLeft}>
+          <View style={styles.rupeeHalo}>
+            <IndianRupee size={13} color={colors.primary.DEFAULT} />
+          </View>
+          <Text
+            style={[styles.salaryText, compact && styles.salaryTextCompact]}
+          >
+            {formatSalaryRange(job, t('labels.perMonth'), t('labels.perDay'))}
+          </Text>
+        </View>
+        <View style={styles.postedPill}>
+          <Text style={styles.postedText}>{postedLabel}</Text>
+        </View>
       </View>
 
       <View style={styles.detailsRow}>
         <View style={styles.detailChip}>
-          <MapPin size={14} color={colors.primary.DEFAULT} />
+          <MapPin size={13} color={colors.primary.DEFAULT} />
           <Text style={styles.detailChipText} numberOfLines={1}>
             {locationText || '—'}
             {job.distanceKm != null
@@ -158,7 +169,7 @@ export const JobCard: React.FC<JobCardProps> = ({
           </Text>
         </View>
         <View style={styles.detailChip}>
-          <Clock size={14} color={colors.text.secondary} />
+          <Clock size={13} color={colors.accent.DEFAULT} />
           <Text style={styles.detailChipText} numberOfLines={1}>
             {job.workType ? `${job.workType} • ${shiftLabel}` : shiftLabel}
           </Text>
@@ -177,6 +188,7 @@ export const JobCard: React.FC<JobCardProps> = ({
           ) : null}
           {matchesUserPay ? (
             <View style={styles.payMatchTag}>
+              <Sparkles size={11} color={colors.status.successText} />
               <Text style={styles.payMatchTagText}>
                 {t('jobs:findJobs.salaryMatchBadge')}
               </Text>
@@ -196,10 +208,11 @@ export const JobCard: React.FC<JobCardProps> = ({
             style={styles.applyPill}
           >
             <Text style={styles.applyPillText}>{t('actions.applyNow')}</Text>
+            <ArrowRight size={13} color={colors.text.inverse} />
           </TouchableOpacity>
         )}
       </View>
-    </Pressable>
+    </InteractiveScaleCard>
   );
 };
 
@@ -210,21 +223,19 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
+    borderLeftWidth: 3.5,
+    borderLeftColor: colors.primary.DEFAULT,
     shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 3,
     marginBottom: spacing.sm + 4,
   },
   compactCard: {
     width: 312,
     marginRight: spacing.sm + 4,
     marginBottom: 4,
-  },
-  cardPressed: {
-    opacity: 0.94,
-    transform: [{ scale: 0.99 }],
   },
   topRow: {
     flexDirection: 'row',
@@ -281,15 +292,33 @@ const styles = StyleSheet.create({
   salaryBox: {
     marginTop: 12,
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     borderRadius: borderRadius.xl,
-    backgroundColor: colors.primary.light,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     columnGap: 8,
     rowGap: 4,
+  },
+  salaryLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 1,
+  },
+  rupeeHalo: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.primary.soft,
   },
   salaryText: {
     fontSize: typography.fontSize.base,
@@ -299,6 +328,12 @@ const styles = StyleSheet.create({
   },
   salaryTextCompact: {
     fontSize: typography.fontSize.sm + 1,
+  },
+  postedPill: {
+    backgroundColor: colors.surface,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: borderRadius.full,
   },
   postedText: {
     fontSize: 11,
@@ -310,13 +345,19 @@ const styles = StyleSheet.create({
     marginTop: 10,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 8,
   },
   detailChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     maxWidth: '100%',
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#EEF2F6',
+    borderRadius: borderRadius.full,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
   },
   detailChipText: {
     fontSize: typography.fontSize.xs + 1,
@@ -365,6 +406,9 @@ const styles = StyleSheet.create({
     color: colors.text.secondary,
   },
   payMatchTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: colors.status.successBg,
     borderWidth: 1,
     borderColor: colors.status.successBorder,
@@ -378,10 +422,18 @@ const styles = StyleSheet.create({
     color: colors.status.successText,
   },
   applyPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     backgroundColor: colors.primary.DEFAULT,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: borderRadius.xl,
+    shadowColor: colors.primary.DEFAULT,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 2,
   },
   applyPillText: {
     color: colors.text.inverse,

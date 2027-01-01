@@ -15,6 +15,10 @@ import circularLogo from '@/assets/images/circularLogo.jpg';
 import Logo from '@/assets/images/Logo.png';
 import { useApp } from '@/context/AppContext';
 import { getLanguageOption, SUPPORTED_LANGUAGES } from '@/localization';
+import {
+  GradientSurface,
+  InteractiveScaleCard,
+} from '@/components/VisualKit';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 interface LanguageSelectScreenProps {
@@ -81,7 +85,7 @@ export const LanguageSelectScreen: React.FC<LanguageSelectScreenProps> = ({
           </View>
         </View>
 
-        <View style={styles.heroCard}>
+        <GradientSurface variant="blue" style={styles.heroCard}>
           <Text style={styles.badgeText}>
             {t('settings:languagePicker.badge')}
           </Text>
@@ -91,7 +95,7 @@ export const LanguageSelectScreen: React.FC<LanguageSelectScreenProps> = ({
           <Text style={styles.subtitle}>
             {t('settings:languagePicker.firstLaunchSubtitle')}
           </Text>
-        </View>
+        </GradientSurface>
 
         <View style={styles.listCard}>
           <View style={styles.searchBox}>
@@ -161,12 +165,11 @@ export const LanguageSelectScreen: React.FC<LanguageSelectScreenProps> = ({
           </Text>
         </View>
 
-        <TouchableOpacity
+        <InteractiveScaleCard
           onPress={() => {
             confirmInitialLanguage(language);
             onContinue?.();
           }}
-          activeOpacity={0.88}
           style={styles.continueBtn}
         >
           <Text
@@ -180,7 +183,7 @@ export const LanguageSelectScreen: React.FC<LanguageSelectScreenProps> = ({
             })}
           </Text>
           <ArrowRight size={20} color={colors.text.inverse} />
-        </TouchableOpacity>
+        </InteractiveScaleCard>
       </View>
     </SafeAreaView>
   );
@@ -250,10 +253,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   heroCard: {
-    backgroundColor: colors.primary.DEFAULT,
     borderRadius: borderRadius['2xl'],
     padding: spacing.md + 2,
     marginBottom: spacing.md,
+    shadowColor: colors.primary.DEFAULT,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    elevation: 4,
   },
   badgeText: {
     fontSize: typography.fontSize.xs,

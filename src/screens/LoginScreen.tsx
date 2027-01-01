@@ -19,6 +19,11 @@ import Logo from '@/assets/images/Logo.png';
 import { AuthStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import {
+  GradientSurface,
+  InteractiveScaleCard,
+  SpotlightVectorArtwork,
+} from '@/components/VisualKit';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
@@ -85,10 +90,19 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.heroCard}>
-            <Text style={styles.heroTitle}>{t('auth:login.welcomeTitle')}</Text>
-            <Text style={styles.heroSub}>{t('auth:login.welcomeSubtitle')}</Text>
-          </View>
+          <GradientSurface variant="blue" style={styles.heroCard}>
+            <View style={styles.heroRow}>
+              <View style={styles.heroTextCol}>
+                <Text style={styles.heroTitle}>
+                  {t('auth:login.welcomeTitle')}
+                </Text>
+                <Text style={styles.heroSub}>
+                  {t('auth:login.welcomeSubtitle')}
+                </Text>
+              </View>
+              <SpotlightVectorArtwork kind="verified" size={60} />
+            </View>
+          </GradientSurface>
 
           <View style={styles.formCard}>
             {postOnboardingLoginNotice ? (
@@ -162,10 +176,9 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
+            <InteractiveScaleCard
               onPress={handleLogin}
               disabled={loading}
-              activeOpacity={0.85}
               style={[styles.primaryBtn, loading && styles.disabled]}
             >
               {loading ? (
@@ -173,7 +186,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               ) : (
                 <Text style={styles.primaryBtnText}>{t('auth:login.loginBtn')}</Text>
               )}
-            </TouchableOpacity>
+            </InteractiveScaleCard>
 
             <View style={styles.switchRow}>
               <Text style={styles.switchText}>{t('auth:login.noAccount')}</Text>
@@ -237,10 +250,23 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   heroCard: {
-    backgroundColor: colors.primary.DEFAULT,
     borderRadius: borderRadius['2xl'],
     padding: spacing.lg,
     marginBottom: spacing.md,
+    shadowColor: colors.primary.DEFAULT,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  heroTextCol: {
+    flex: 1,
   },
   heroTitle: {
     fontSize: 22,

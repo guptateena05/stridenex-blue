@@ -11,11 +11,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { Bookmark } from 'lucide-react-native';
 import { MainStackParamList } from '@/navigation/types';
 import { useApp } from '@/context/AppContext';
 import { JobCard } from '@/components/JobCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { EmptyStateArtwork } from '@/components/VisualKit';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'SavedJobs'>;
@@ -99,9 +99,7 @@ export const SavedJobsScreen: React.FC<Props> = ({ navigation }) => {
           </>
         ) : (
           <View style={styles.emptyBox}>
-            <View style={styles.emptyIcon}>
-              <Bookmark size={34} color={colors.primary.DEFAULT} />
-            </View>
+            <EmptyStateArtwork kind="jobs" size={88} />
             <Text style={styles.emptyTitle}>{t('jobs:savedJobs.emptyTitle')}</Text>
             <Text style={styles.emptySub}>{t('jobs:savedJobs.emptySubtitle')}</Text>
             <TouchableOpacity

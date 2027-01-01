@@ -1,14 +1,17 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
   Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,15 +20,20 @@ import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import {
+  ArrowRight,
+  BadgeCheck,
   Bell,
   Bookmark,
+  Briefcase,
   ChevronDown,
   ChevronRight,
-  CircleCheck,
   FileText,
+  IndianRupee,
   MapPin,
   Navigation,
   Search,
+  ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react-native';
 import Logo from '@/assets/images/Logo.png';
@@ -51,6 +59,14 @@ import { CustomAlertHost } from '@/components/CustomAlertHost';
 import { JobCard } from '@/components/JobCard';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { SearchableDropdown } from '@/components/SearchableDropdown';
+import {
+  BannerVariant,
+  CircularProgressRing,
+  GradientSurface,
+  InteractiveScaleCard,
+  PulseStatusDot,
+  SpotlightVectorArtwork,
+} from '@/components/VisualKit';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type HomeNavProp = CompositeNavigationProp<
@@ -304,6 +320,104 @@ export const HomeScreen: React.FC = () => {
     `${userProfile.firstName.charAt(0)}${userProfile.lastName.charAt(0)}`.toUpperCase() ||
     'U';
 
+  const { width: screenWidth } = useWindowDimensions();
+  const spotlightWidth = Math.max(280, screenWidth - spacing.md * 2);
+  const spotlightScrollRef = useRef<ScrollView>(null);
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+
+  const profileCompleteness = useMemo(() => {
+    const checks = [
+      Boolean(userProfile.firstName?.trim()),
+      Boolean(userProfile.primaryTrade?.trim()),
+      Boolean(userProfile.city?.trim() || gpsLabel),
+      Boolean(userProfile.expectedSalary > 0),
+      Boolean(userProfile.skills && userProfile.skills.length > 0),
+      Boolean(userProfile.documents && userProfile.documents.length > 0),
+      Boolean(userProfile.profilePhoto),
+    ];
+    return Math.round(
+      (checks.filter(Boolean).length / checks.length) * 100,
+    );
+  }, [
+    gpsLabel,
+    userProfile.city,
+    userProfile.documents,
+    userProfile.expectedSalary,
+    userProfile.firstName,
+    userProfile.primaryTrade,
+    userProfile.profilePhoto,
+    userProfile.skills,
+  ]);
+
+  const spotlightSlides = useMemo(
+    () => [
+      {
+        id: 'trust',
+        variant: 'blue' as BannerVariant,
+        art: 'verified' as const,
+        title: t('home:carousel.trustTitle'),
+        subtitle: t('home:carousel.trustSub'),
+        cta: t('home:carousel.trustCta'),
+        onPress: () => navigation.navigate('FindJobsTab'),
+      },
+      {
+        id: 'nearby',
+        variant: 'emerald' as BannerVariant,
+        art: 'nearby' as const,
+        title: t('home:carousel.nearbyTitle'),
+        subtitle: t('home:carousel.nearbySub', { city: cityLabel }),
+        cta: t('home:carousel.nearbyCta'),
+        onPress: () =>
+          navigation.navigate('FindJobsTab', {
+            initialCity: userProfile.city,
+            initialSort: 'nearby',
+          }),
+      },
+      {
+        id: 'profile',
+        variant: 'violet' as BannerVariant,
+        art: 'profile' as const,
+        title: t('home:carousel.profileTitle', { percent: profileCompleteness }),
+        subtitle: t('home:carousel.profileSub'),
+        cta: t('home:carousel.profileCta'),
+        progressPercent: profileCompleteness,
+        onPress: () => navigation.navigate('EditProfile'),
+      },
+      {
+        id: 'salary',
+        variant: 'amber' as BannerVariant,
+        art: 'salary' as const,
+        title: t('home:carousel.salaryTitle'),
+        subtitle: t('home:carousel.salarySub'),
+        cta: t('home:carousel.salaryCta'),
+        onPress: () =>
+          navigation.navigate('FindJobsTab', {
+            initialSort: 'salary',
+          }),
+      },
+    ],
+    [cityLabel, navigation, profileCompleteness, t, userProfile.city],
+  );
+
+  const handleSpotlightScroll = (
+    e: NativeSyntheticEvent<NativeScrollEvent>,
+  ) => {
+    const x = e.nativeEvent.contentOffset.x;
+    const step = spotlightWidth + 12;
+    const idx = Math.round(x / step);
+    if (idx >= 0 && idx < spotlightSlides.length && idx !== spotlightIndex) {
+      setSpotlightIndex(idx);
+    }
+  };
+
+  const jumpToSlide = (idx: number) => {
+    setSpotlightIndex(idx);
+    spotlightScrollRef.current?.scrollTo({
+      x: idx * (spotlightWidth + 12),
+      animated: true,
+    });
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Clean White App Top Bar matching status bar icons */}
@@ -362,8 +476,8 @@ export const HomeScreen: React.FC = () => {
           />
         }
       >
-        {/* Featured Blue Welcome & Search Card */}
-        <View style={styles.heroCard}>
+        {/* Featured Gradient Welcome & Search Card */}
+        <GradientSurface variant="blue" style={styles.heroCard}>
           <View style={styles.heroHeaderRow}>
             <TouchableOpacity
               onPress={() => navigation.navigate('ProfileTab')}
@@ -398,10 +512,7 @@ export const HomeScreen: React.FC = () => {
                 {togglingAvailability ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <CircleCheck
-                    size={13}
-                    color={isAvailable ? '#A7F3D0' : '#FDE68A'}
-                  />
+                  <PulseStatusDot active={isAvailable} />
                 )}
                 <Text style={styles.availPillText} numberOfLines={1}>
                   {translateAvailability(userProfile.availabilityStatus)}
@@ -410,53 +521,153 @@ export const HomeScreen: React.FC = () => {
             </View>
           </View>
 
-          <TouchableOpacity
+          <InteractiveScaleCard
             onPress={() => navigation.navigate('FindJobsTab')}
-            activeOpacity={0.9}
             style={styles.searchBar}
           >
             <Search size={19} color={colors.primary.DEFAULT} />
             <Text style={styles.searchPlaceholder} numberOfLines={1}>
               {t('home:searchBarPh')}
             </Text>
-          </TouchableOpacity>
+            <View style={styles.searchActionCircle}>
+              <ArrowRight size={15} color={colors.text.inverse} />
+            </View>
+          </InteractiveScaleCard>
+        </GradientSurface>
+
+        {/* Trust Highlights Strip */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.trustStripScroll}
+        >
+          <View style={styles.trustPill}>
+            <ShieldCheck size={14} color={colors.status.successText} />
+            <Text style={styles.trustPillText}>
+              {t('home:trustStrip.verified')}
+            </Text>
+          </View>
+          <View style={styles.trustPill}>
+            <BadgeCheck size={14} color={colors.primary.DEFAULT} />
+            <Text style={styles.trustPillText}>
+              {t('home:trustStrip.freeApply')}
+            </Text>
+          </View>
+          <View style={styles.trustPill}>
+            <Sparkles size={14} color={colors.accent.DEFAULT} />
+            <Text style={styles.trustPillText}>
+              {t('home:trustStrip.directCalls')}
+            </Text>
+          </View>
+        </ScrollView>
+
+        {/* Interactive Spotlight Carousel (Internshala / WorkIndia Style) */}
+        <View style={styles.carouselSection}>
+          <ScrollView
+            ref={spotlightScrollRef}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={spotlightWidth + 12}
+            decelerationRate="fast"
+            onMomentumScrollEnd={handleSpotlightScroll}
+            onScrollEndDrag={handleSpotlightScroll}
+            contentContainerStyle={styles.carouselScrollContent}
+          >
+            {spotlightSlides.map(slide => (
+              <InteractiveScaleCard
+                key={slide.id}
+                onPress={slide.onPress}
+                style={{ width: spotlightWidth, marginRight: 12 }}
+              >
+                <GradientSurface
+                  variant={slide.variant}
+                  style={styles.spotlightCard}
+                >
+                  <View style={styles.spotlightTextCol}>
+                    <Text style={styles.spotlightTitle} numberOfLines={2}>
+                      {slide.title}
+                    </Text>
+                    <Text style={styles.spotlightSub} numberOfLines={2}>
+                      {slide.subtitle}
+                    </Text>
+                    <View style={styles.spotlightCtaPill}>
+                      <Text style={styles.spotlightCtaText}>{slide.cta}</Text>
+                      <ArrowRight size={13} color={colors.text.primary} />
+                    </View>
+                  </View>
+                  <View style={styles.spotlightArtCol}>
+                    {typeof slide.progressPercent === 'number' ? (
+                      <CircularProgressRing
+                        percent={slide.progressPercent}
+                        size={64}
+                        strokeWidth={6}
+                        fillColor="#FFFFFF"
+                        trackColor="rgba(255,255,255,0.28)"
+                      />
+                    ) : (
+                      <SpotlightVectorArtwork kind={slide.art} size={66} />
+                    )}
+                  </View>
+                </GradientSurface>
+              </InteractiveScaleCard>
+            ))}
+          </ScrollView>
+
+          <View style={styles.carouselDotsRow}>
+            {spotlightSlides.map((slide, idx) => {
+              const active = idx === spotlightIndex;
+              return (
+                <TouchableOpacity
+                  key={slide.id}
+                  onPress={() => jumpToSlide(idx)}
+                  hitSlop={8}
+                  style={[
+                    styles.carouselDot,
+                    active && styles.carouselDotActive,
+                  ]}
+                />
+              );
+            })}
+          </View>
         </View>
 
         {/* Quick Shortcuts Row */}
         <View style={styles.quickRow}>
-          <TouchableOpacity
+          <InteractiveScaleCard
             onPress={() => navigation.navigate('SavedJobs')}
-            activeOpacity={0.85}
-            style={styles.quickCard}
+            style={styles.quickCardWrap}
           >
-            <View style={[styles.quickIcon, styles.quickIconSaved]}>
-              <Bookmark size={20} color={colors.primary.DEFAULT} />
+            <View style={styles.quickCard}>
+              <View style={[styles.quickIcon, styles.quickIconSaved]}>
+                <Bookmark size={20} color={colors.primary.DEFAULT} />
+              </View>
+              <View style={styles.quickTextBlock}>
+                <Text style={styles.quickCount}>{savedJobIds.length}</Text>
+                <Text style={styles.quickLabel} numberOfLines={1}>
+                  {t('home:quickStats.saved')}
+                </Text>
+              </View>
+              <ChevronRight size={18} color={colors.text.muted} />
             </View>
-            <View style={styles.quickTextBlock}>
-              <Text style={styles.quickCount}>{savedJobIds.length}</Text>
-              <Text style={styles.quickLabel} numberOfLines={1}>
-                {t('home:quickStats.saved')}
-              </Text>
-            </View>
-            <ChevronRight size={18} color={colors.text.muted} />
-          </TouchableOpacity>
+          </InteractiveScaleCard>
 
-          <TouchableOpacity
+          <InteractiveScaleCard
             onPress={() => navigation.navigate('MyApplications')}
-            activeOpacity={0.85}
-            style={styles.quickCard}
+            style={styles.quickCardWrap}
           >
-            <View style={[styles.quickIcon, styles.quickIconApplied]}>
-              <FileText size={20} color={colors.status.successText} />
+            <View style={styles.quickCard}>
+              <View style={[styles.quickIcon, styles.quickIconApplied]}>
+                <FileText size={20} color={colors.status.successText} />
+              </View>
+              <View style={styles.quickTextBlock}>
+                <Text style={styles.quickCount}>{activeAppsCount}</Text>
+                <Text style={styles.quickLabel} numberOfLines={1}>
+                  {t('home:quickStats.applied')}
+                </Text>
+              </View>
+              <ChevronRight size={18} color={colors.text.muted} />
             </View>
-            <View style={styles.quickTextBlock}>
-              <Text style={styles.quickCount}>{activeAppsCount}</Text>
-              <Text style={styles.quickLabel} numberOfLines={1}>
-                {t('home:quickStats.applied')}
-              </Text>
-            </View>
-            <ChevronRight size={18} color={colors.text.muted} />
-          </TouchableOpacity>
+          </InteractiveScaleCard>
         </View>
 
         {/* Phase 2 Dashboard KPIs Strip (PDF 5.5) */}
@@ -466,7 +677,12 @@ export const HomeScreen: React.FC = () => {
             activeOpacity={0.85}
             style={styles.kpiChip}
           >
-            <Text style={styles.kpiValue}>{matchingJobsCount}</Text>
+            <View style={styles.kpiTopRow}>
+              <View style={[styles.kpiMiniIcon, styles.kpiMiniBlue]}>
+                <Briefcase size={12} color={colors.primary.DEFAULT} />
+              </View>
+              <Text style={styles.kpiValue}>{matchingJobsCount}</Text>
+            </View>
             <Text style={styles.kpiLabel} numberOfLines={1}>
               {t('home:quickStats.matchingJobs')}
             </Text>
@@ -479,7 +695,12 @@ export const HomeScreen: React.FC = () => {
             activeOpacity={0.85}
             style={styles.kpiChip}
           >
-            <Text style={styles.kpiValue}>{pendingOffersCount}</Text>
+            <View style={styles.kpiTopRow}>
+              <View style={[styles.kpiMiniIcon, styles.kpiMiniAmber]}>
+                <IndianRupee size={12} color={colors.status.warningText} />
+              </View>
+              <Text style={styles.kpiValue}>{pendingOffersCount}</Text>
+            </View>
             <Text style={styles.kpiLabel} numberOfLines={1}>
               {t('home:quickStats.pendingOffers')}
             </Text>
@@ -490,7 +711,12 @@ export const HomeScreen: React.FC = () => {
             activeOpacity={0.85}
             style={styles.kpiChip}
           >
-            <Text style={styles.kpiValue}>{unreadCount}</Text>
+            <View style={styles.kpiTopRow}>
+              <View style={[styles.kpiMiniIcon, styles.kpiMiniOrange]}>
+                <Bell size={12} color={colors.accent.DEFAULT} />
+              </View>
+              <Text style={styles.kpiValue}>{unreadCount}</Text>
+            </View>
             <Text style={styles.kpiLabel} numberOfLines={1}>
               {t('home:quickStats.unreadAlerts')}
             </Text>
@@ -561,7 +787,7 @@ export const HomeScreen: React.FC = () => {
                   item.trade_code,
                 );
                 return (
-                  <TouchableOpacity
+                  <InteractiveScaleCard
                     key={item.name}
                     onPress={() =>
                       navigation.navigate('FindJobsTab', {
@@ -569,7 +795,6 @@ export const HomeScreen: React.FC = () => {
                         initialCategory: mappedCat,
                       })
                     }
-                    activeOpacity={0.85}
                     style={styles.categoryCard}
                   >
                     <CategoryIcon
@@ -577,12 +802,12 @@ export const HomeScreen: React.FC = () => {
                       tradeName={tradeLabel}
                       tradeCode={item.trade_code}
                       size={24}
-                      boxSize={50}
+                      boxSize={54}
                     />
                     <Text style={styles.categoryName} numberOfLines={2}>
                       {tradeLabel}
                     </Text>
-                  </TouchableOpacity>
+                  </InteractiveScaleCard>
                 );
               })}
             </ScrollView>
@@ -945,14 +1170,119 @@ const styles = StyleSheet.create({
   heroCard: {
     marginHorizontal: spacing.md,
     marginTop: spacing.md,
-    backgroundColor: colors.primary.DEFAULT,
     borderRadius: borderRadius['2xl'],
     padding: spacing.md + 2,
     shadowColor: colors.primary.DEFAULT,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.22,
-    shadowRadius: 12,
+    shadowOpacity: 0.24,
+    shadowRadius: 14,
+    elevation: 5,
+  },
+  searchActionCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.primary.DEFAULT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trustStripScroll: {
+    paddingHorizontal: spacing.md,
+    paddingTop: 12,
+    gap: 8,
+  },
+  trustPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: borderRadius.full,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  trustPillText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  carouselSection: {
+    marginTop: spacing.md,
+  },
+  carouselScrollContent: {
+    paddingHorizontal: spacing.md,
+  },
+  spotlightCard: {
+    borderRadius: borderRadius['2xl'],
+    padding: spacing.md + 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    minHeight: 132,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
     elevation: 4,
+  },
+  spotlightTextCol: {
+    flex: 1,
+  },
+  spotlightTitle: {
+    fontSize: typography.fontSize.base + 1,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.inverse,
+    lineHeight: 22,
+  },
+  spotlightSub: {
+    fontSize: typography.fontSize.xs + 1,
+    color: 'rgba(255, 255, 255, 0.9)',
+    marginTop: 4,
+    lineHeight: 17,
+  },
+  spotlightCtaPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    marginTop: 10,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+  },
+  spotlightCtaText: {
+    fontSize: 11,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  spotlightArtCol: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  carouselDotsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 10,
+  },
+  carouselDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#CBD5E1',
+  },
+  carouselDotActive: {
+    width: 22,
+    backgroundColor: colors.primary.DEFAULT,
   },
   heroHeaderRow: {
     flexDirection: 'row',
@@ -1039,8 +1369,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     marginTop: spacing.md,
   },
-  quickCard: {
+  quickCardWrap: {
     flex: 1,
+  },
+  quickCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -1049,6 +1381,11 @@ const styles = StyleSheet.create({
     padding: 12,
     borderWidth: 1,
     borderColor: colors.border,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   quickIcon: {
     width: 40,
@@ -1104,19 +1441,27 @@ const styles = StyleSheet.create({
   categoriesScroll: {
     paddingHorizontal: spacing.md,
     gap: 10,
+    alignItems: 'stretch',
   },
   categoriesLoader: {
     marginLeft: spacing.md,
   },
   categoryCard: {
     width: 112,
+    height: 114,
     backgroundColor: colors.surface,
     borderRadius: borderRadius['2xl'],
     paddingVertical: 12,
     paddingHorizontal: 8,
     alignItems: 'center',
+    justifyContent: 'flex-start',
     borderWidth: 1,
     borderColor: colors.border,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   categoryName: {
     marginTop: 8,
@@ -1141,12 +1486,39 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 8,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   kpiChip: {
     flex: 1,
     alignItems: 'center',
+  },
+  kpiTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  kpiMiniIcon: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kpiMiniBlue: {
+    backgroundColor: '#EFF6FF',
+  },
+  kpiMiniAmber: {
+    backgroundColor: '#FFFBEB',
+  },
+  kpiMiniOrange: {
+    backgroundColor: '#FFF3E6',
   },
   kpiValue: {
     fontSize: typography.fontSize.base + 1,
@@ -1161,7 +1533,7 @@ const styles = StyleSheet.create({
   },
   kpiDivider: {
     width: 1,
-    height: 28,
+    height: 26,
     backgroundColor: colors.divider,
   },
   pendingReqCard: {

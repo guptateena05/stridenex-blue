@@ -98,18 +98,41 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({
         {
           width: boxSize,
           height: boxSize,
-          borderRadius: Math.round(boxSize * 0.28),
+          borderRadius: Math.round(boxSize * 0.3),
           backgroundColor: bgColor,
+          borderColor: `${accentColor}26`,
         },
       ]}
     >
-      <IconComponent size={size} color={accentColor} strokeWidth={2.2} />
+      <View
+        style={[
+          styles.innerHighlight,
+          {
+            width: Math.round(boxSize * 0.78),
+            height: Math.round(boxSize * 0.78),
+            borderRadius: Math.round(boxSize * 0.24),
+          },
+        ]}
+      >
+        <IconComponent size={size} color={accentColor} strokeWidth={2.2} />
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   box: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  innerHighlight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.52)',
     alignItems: 'center',
     justifyContent: 'center',
   },

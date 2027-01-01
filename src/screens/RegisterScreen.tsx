@@ -28,6 +28,10 @@ import {
   verifyRegistrationOtp,
 } from '@/api/blueApi';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import {
+  GradientSurface,
+  SpotlightVectorArtwork,
+} from '@/components/VisualKit';
 import { borderRadius, colors, spacing, typography } from '@/theme';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
@@ -176,10 +180,15 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.heroCard}>
-            <Text style={styles.heroTitle}>{t('auth:signup.title')}</Text>
-            <Text style={styles.heroSub}>{t('auth:signup.subtitle')}</Text>
-          </View>
+          <GradientSurface variant="blue" style={styles.heroCard}>
+            <View style={styles.heroRow}>
+              <View style={styles.heroTextCol}>
+                <Text style={styles.heroTitle}>{t('auth:signup.title')}</Text>
+                <Text style={styles.heroSub}>{t('auth:signup.subtitle')}</Text>
+              </View>
+              <SpotlightVectorArtwork kind="profile" size={58} />
+            </View>
+          </GradientSurface>
 
           <View style={styles.formCard}>
             {errorMsg ? (
@@ -452,10 +461,23 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   heroCard: {
-    backgroundColor: colors.primary.DEFAULT,
     borderRadius: borderRadius['2xl'],
     padding: spacing.md + 4,
     marginBottom: spacing.md,
+    shadowColor: colors.primary.DEFAULT,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  heroTextCol: {
+    flex: 1,
   },
   heroTitle: {
     fontSize: 22,
