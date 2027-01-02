@@ -41,7 +41,7 @@ function syncGeneratedEnvModule(rootDir) {
   };
   const prodDefaults = {
     API_BASE_URL: 'https://officestridenex.quantcloud.in/api/',
-    SITE_URL: 'https://stridenex.ai',
+    SITE_URL: 'https://officestridenex.quantcloud.in',
   };
 
   const devRaw = parseEnvFile(path.join(rootDir, '.env.development'));

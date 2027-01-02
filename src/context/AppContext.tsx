@@ -1126,7 +1126,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         const mappedRecs = data.recommended_jobs.map(item =>
           mapBlueJobToListing(item, { isRecommended: true }),
         );
-        setRecommendedJobs(prev => (mappedRecs.length > 0 ? mappedRecs : prev));
+        setRecommendedJobs(mappedRecs);
         syncSavedIdsFromListings(mappedRecs);
       }
     } catch (err) {
@@ -1193,6 +1193,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     refreshDashboard().catch(() => {});
     refreshJobs({ limit: 20, offset: 0 }).catch(() => {});
     refreshRecommendedJobs().catch(() => {});
+    refreshSavedJobs().catch(() => {});
+    refreshDirectRequests().catch(() => {});
     refreshMyWork().catch(() => {});
     refreshApplications('All').catch(() => {});
     refreshNotifications().catch(() => {});
@@ -1875,14 +1877,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const completeWorkItem = useCallback(
     (workId: string) => {
+      const completedLabel = i18n.t('work:current.completedBadge');
       setWorkItems(prev => {
         const next = prev.map(item =>
           item.id === workId
             ? {
                 ...item,
                 stage: 'completed' as const,
-                dateLabelEn: 'Completed • Today',
-                dateLabelHi: 'पूरा हुआ • आज',
+                dateLabelEn: completedLabel,
+                dateLabelHi: completedLabel,
               }
             : item,
         );

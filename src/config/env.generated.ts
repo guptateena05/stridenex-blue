@@ -7,7 +7,7 @@ export const GENERATED_ENV = {
   },
   "production": {
     "API_BASE_URL": "https://officestridenex.quantcloud.in/api/",
-    "SITE_URL": "https://stridenex.ai"
+    "SITE_URL": "https://officestridenex.quantcloud.in"
   },
   "forcedMode": null
 } as const;

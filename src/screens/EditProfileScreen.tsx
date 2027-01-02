@@ -151,7 +151,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   const [locationMode, setLocationMode] = useState<LocationMode>(
     userProfile.locationMode || 'Manual City',
   );
-  const [city, setCity] = useState(userProfile.city || 'Pune');
+  const [city, setCity] = useState(userProfile.city || '');
   const [district, setDistrict] = useState(userProfile.district || '');
   const [stateName, setStateName] = useState(userProfile.state || '');
   const [areaLocality, setAreaLocality] = useState(

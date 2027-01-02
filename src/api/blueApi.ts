@@ -157,6 +157,7 @@ export const CREDENTIAL_KEYS = {
 } as const;
 
 const GUEST_ROUTES = new Set<string>([
+  BLUE_ENDPOINTS.GET_EDUCATION_OPTIONS,
   BLUE_ENDPOINTS.GET_TRADE_CATEGORIES,
   BLUE_ENDPOINTS.GET_CITIES,
   BLUE_ENDPOINTS.SEND_OTP,
@@ -947,7 +948,9 @@ export function mapBlueJobToListing(
   const salaryMin = Number(item.salary_from ?? item.salary_to ?? 0);
   const salaryMax = Number(item.salary_to ?? item.salary_from ?? 0);
   const company =
-    item.company_name?.trim() || item.industry?.trim() || 'Verified Employer';
+    item.company_name?.trim() ||
+    item.industry?.trim() ||
+    i18n.t('jobs:details.verifiedEmployer');
   const city = item.site_city?.trim() || '';
   const area = item.location?.trim() || city;
 
@@ -982,8 +985,8 @@ export function mapBlueJobToListing(
     salaryMin,
     salaryMax,
     salaryPeriod: item.pay_unit === 'Per Day' ? 'day' : 'month',
-    workingHoursEn: item.shift_timing || item.shift_type || 'Day Shift',
-    workingHoursHi: item.shift_timing || item.shift_type || 'Day Shift',
+    workingHoursEn: item.shift_timing || item.shift_type || '',
+    workingHoursHi: item.shift_timing || item.shift_type || '',
     shift: mapShiftType(item.shift_type),
     experienceEn: rawExperience,
     experienceHi: rawExperience,

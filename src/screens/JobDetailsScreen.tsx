@@ -232,7 +232,7 @@ export const JobDetailsScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
             <View style={styles.infoBody}>
               <Text style={styles.infoLabel}>{t('jobs:details.hoursLabel')}</Text>
-              <Text style={styles.infoValue}>{workingHours}</Text>
+              <Text style={styles.infoValue}>{workingHours || shiftLabel}</Text>
             </View>
           </View>
 
